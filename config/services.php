@@ -41,7 +41,11 @@ return [
             'trim',
             explode(',', (string) env('GEMINI_API_KEYS', '')),
         )))),
-        'model' => env('GEMINI_MODEL', 'gemini-4-hydrogen'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        'fallback_models' => array_values(array_unique(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('GEMINI_FALLBACK_MODELS', 'gemini-3.5-flash-lite,gemini-3.5-flash,gemini-4-hydrogen')),
+        )))),
         'timeout' => (int) env('GEMINI_TIMEOUT', 60),
     ],
 

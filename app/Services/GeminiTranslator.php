@@ -50,6 +50,40 @@ class GeminiTranslator
     }
 
     /**
+     * Return ordered list of Gemini models to try (primary GEMINI_MODEL + GEMINI_FALLBACK_MODELS).
+     *
+     * @return array<int, string>
+     */
+    public function getModels(): array
+    {
+        $models = [];
+        $primary = config('services.gemini.model', 'gemini-3.5-flash-lite');
+
+        if (is_string($primary) && trim($primary) !== '') {
+            $models = array_merge($models, explode(',', $primary));
+        }
+
+        $fallbacks = config('services.gemini.fallback_models', [
+            'gemini-3.5-flash-lite',
+            'gemini-3.5-flash',
+            'gemini-4-hydrogen',
+        ]);
+
+        if (is_string($fallbacks)) {
+            $fallbacks = explode(',', $fallbacks);
+        }
+
+        if (is_array($fallbacks)) {
+            $models = array_merge($models, $fallbacks);
+        }
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn ($model): string => is_string($model) ? trim($model) : '',
+            $models,
+        ))));
+    }
+
+    /**
      * Translate a single text or HTML string.
      */
     public function translateText(
@@ -96,9 +130,8 @@ class GeminiTranslator
             throw new RuntimeException('Chưa cấu hình GEMINI_API_KEY hoặc GEMINI_API_KEYS trong tệp .env.');
         }
 
-        $model = (string) config('services.gemini.model', 'gemini-4-hydrogen');
+        $models = $this->getModels();
         $timeout = max(10, (int) config('services.gemini.timeout', 60));
-        $url = sprintf(self::ENDPOINT_TEMPLATE, rawurlencode($model));
 
         $sourceName = $this->localeName($sourceLocale);
         $targetName = $this->localeName($targetLocale);
@@ -120,28 +153,7 @@ class GeminiTranslator
             ."Input JSON:\n"
             .json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 
-        $requestBody = [
-            'systemInstruction' => [
-                'parts' => [
-                    ['text' => $systemInstruction],
-                ],
-            ],
-            'contents' => [
-                [
-                    'role' => 'user',
-                    'parts' => [
-                        ['text' => $userPrompt],
-                    ],
-                ],
-            ],
-            'generationConfig' => [
-                'temperature' => 0.2,
-                'maxOutputTokens' => 8192,
-                'responseMimeType' => 'application/json',
-            ],
-        ];
-
-        $response = $this->postWithKeyRotation($url, $requestBody, $apiKeys, $timeout);
+        $response = $this->postWithModelAndKeyRotation($models, $systemInstruction, $userPrompt, $apiKeys, $timeout);
 
         $rawText = (string) data_get($response->json(), 'candidates.0.content.parts.0.text', '');
 
@@ -175,15 +187,101 @@ class GeminiTranslator
     }
 
     /**
+     * Try each configured model in order; for each model, rotate across all API keys.
+     * Automatically falls back to the next free model when all keys hit 429/503/404.
+     *
+     * @param  array<int, string>  $models
+     * @param  array<int, string>  $apiKeys
+     */
+    private function postWithModelAndKeyRotation(
+        array $models,
+        string $systemInstruction,
+        string $userPrompt,
+        array $apiKeys,
+        int $timeout,
+    ): Response {
+        $lastError = null;
+        $totalModels = count($models);
+
+        foreach ($models as $modelIndex => $model) {
+            $url = sprintf(self::ENDPOINT_TEMPLATE, rawurlencode($model));
+            $requestBody = $this->buildRequestBody($model, $systemInstruction, $userPrompt);
+
+            try {
+                return $this->postWithKeyRotation($model, $url, $requestBody, $apiKeys, $timeout);
+            } catch (RuntimeException $e) {
+                $lastError = $e->getMessage();
+                $canFallbackModel = str_contains($lastError, '(429)')
+                    || str_contains($lastError, 'HTTP 503')
+                    || str_contains($lastError, 'HTTP 404');
+
+                if ($canFallbackModel && $modelIndex + 1 < $totalModels) {
+                    continue;
+                }
+
+                throw $e;
+            }
+        }
+
+        throw new RuntimeException($lastError ?? 'Không thể gọi Gemini API.');
+    }
+
+    /**
+     * Build request payload compatible with both Gemini and Gemma models.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildRequestBody(string $model, string $systemInstruction, string $userPrompt): array
+    {
+        if (str_starts_with(strtolower($model), 'gemma-')) {
+            return [
+                'contents' => [
+                    [
+                        'role' => 'user',
+                        'parts' => [
+                            ['text' => $systemInstruction."\n\n".$userPrompt],
+                        ],
+                    ],
+                ],
+                'generationConfig' => [
+                    'temperature' => 0.2,
+                    'maxOutputTokens' => 8192,
+                ],
+            ];
+        }
+
+        return [
+            'systemInstruction' => [
+                'parts' => [
+                    ['text' => $systemInstruction],
+                ],
+            ],
+            'contents' => [
+                [
+                    'role' => 'user',
+                    'parts' => [
+                        ['text' => $userPrompt],
+                    ],
+                ],
+            ],
+            'generationConfig' => [
+                'temperature' => 0.2,
+                'maxOutputTokens' => 8192,
+                'responseMimeType' => 'application/json',
+            ],
+        ];
+    }
+
+    /**
      * Send request to Gemini API, automatically rotating across configured API keys
      * and failing over immediately when a key hits 429/401/403.
      *
      * @param  array<string, mixed>  $requestBody
      * @param  array<int, string>  $apiKeys
      */
-    private function postWithKeyRotation(string $url, array $requestBody, array $apiKeys, int $timeout): Response
+    private function postWithKeyRotation(string $model, string $url, array $requestBody, array $apiKeys, int $timeout): Response
     {
-        $orderedKeys = $this->orderKeysForRequest($apiKeys);
+        $orderedKeys = $this->orderKeysForRequest($model, $apiKeys);
         $lastError = null;
         $totalKeys = count($orderedKeys);
 
@@ -208,10 +306,10 @@ class GeminiTranslator
             $apiMessage = data_get($response->json(), 'error.message');
 
             if ($status === 429) {
-                $this->markKeyCooldown($apiKey, 60);
+                $this->markKeyCooldown($model, $apiKey, 60);
                 $lastError = $totalKeys > 1
-                    ? "Tất cả {$totalKeys} Gemini API key đang vượt giới hạn tốc độ (429). Vui lòng thử lại sau ít phút hoặc thêm API key mới."
-                    : 'Gemini API đang vượt giới hạn tốc độ (429). Vui lòng thử lại sau ít phút.';
+                    ? "Tất cả {$totalKeys} Gemini API key đang vượt giới hạn tốc độ (429) trên model {$model}. Vui lòng thử lại sau ít phút hoặc thêm API key mới."
+                    : "Gemini API đang vượt giới hạn tốc độ (429) trên model {$model}. Vui lòng thử lại sau ít phút.";
 
                 if ($index + 1 < $totalKeys) {
                     continue;
@@ -221,7 +319,7 @@ class GeminiTranslator
             }
 
             if ($status === 401 || $status === 403) {
-                $this->markKeyCooldown($apiKey, 300);
+                $this->markKeyCooldown($model, $apiKey, 300);
                 $lastError = 'Gemini API Key không hợp lệ hoặc chưa được cấp quyền ('.$status.').'.($apiMessage ? ' '.$apiMessage : '');
 
                 if ($index + 1 < $totalKeys) {
@@ -243,7 +341,7 @@ class GeminiTranslator
      * @param  array<int, string>  $apiKeys
      * @return array<int, string>
      */
-    private function orderKeysForRequest(array $apiKeys): array
+    private function orderKeysForRequest(string $model, array $apiKeys): array
     {
         $count = count($apiKeys);
 
@@ -262,7 +360,7 @@ class GeminiTranslator
         $cooling = [];
 
         foreach ($rotated as $key) {
-            if ($this->isKeyCoolingDown($key)) {
+            if ($this->isKeyCoolingDown($model, $key)) {
                 $cooling[] = $key;
             } else {
                 $ready[] = $key;
@@ -298,27 +396,27 @@ class GeminiTranslator
         }
     }
 
-    private function markKeyCooldown(string $apiKey, int $seconds): void
+    private function markKeyCooldown(string $model, string $apiKey, int $seconds): void
     {
         if (app()->runningUnitTests()) {
             return;
         }
 
         try {
-            Cache::put(self::COOLDOWN_PREFIX.sha1($apiKey), true, now()->addSeconds($seconds));
+            Cache::put(self::COOLDOWN_PREFIX.sha1($model.'|'.$apiKey), true, now()->addSeconds($seconds));
         } catch (\Throwable) {
             // Ignore cache failures; in-request rotation still works.
         }
     }
 
-    private function isKeyCoolingDown(string $apiKey): bool
+    private function isKeyCoolingDown(string $model, string $apiKey): bool
     {
         if (app()->runningUnitTests()) {
             return false;
         }
 
         try {
-            return Cache::has(self::COOLDOWN_PREFIX.sha1($apiKey));
+            return Cache::has(self::COOLDOWN_PREFIX.sha1($model.'|'.$apiKey));
         } catch (\Throwable) {
             return false;
         }

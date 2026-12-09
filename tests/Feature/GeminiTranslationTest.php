@@ -34,6 +34,7 @@ class GeminiTranslationTest extends TestCase
             'services.gemini.api_key' => 'test-gemini-key',
             'services.gemini.api_keys' => [],
             'services.gemini.model' => 'gemini-4-hydrogen',
+            'services.gemini.fallback_models' => [],
             'services.gemini.timeout' => 30,
         ]);
     }
@@ -385,5 +386,32 @@ class GeminiTranslationTest extends TestCase
 
         $this->assertSame('Green Economy', $translated);
         Http::assertSentCount(2);
+    }
+
+    public function test_falls_back_to_next_model_when_all_keys_hit_429_on_primary_model(): void
+    {
+        config([
+            'services.gemini.api_key' => 'key-1,key-2',
+            'services.gemini.api_keys' => [],
+            'services.gemini.model' => 'gemini-4-hydrogen',
+            'services.gemini.fallback_models' => ['gemini-3.5-flash-lite', 'gemini-3.5-flash'],
+        ]);
+
+        Http::fake([
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent' => Http::response(
+                ['error' => ['message' => 'Quota exceeded']],
+                429,
+            ),
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => json_encode(['text' => 'Sustainable Development'])]]],
+                ]],
+            ], 200),
+        ]);
+
+        $translated = app(GeminiTranslator::class)->translateText('Phát triển bền vững');
+
+        $this->assertSame('Sustainable Development', $translated);
+        Http::assertSentCount(3); // 2 keys on gemini-4-hydrogen + 1 key on gemini-3.5-flash-lite
     }
 }

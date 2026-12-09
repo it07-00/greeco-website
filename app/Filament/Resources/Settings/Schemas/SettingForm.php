@@ -2,15 +2,22 @@
 
 namespace App\Filament\Resources\Settings\Schemas;
 
+use App\Services\GeminiTranslator;
 use App\Support\OptimizedImageUpload;
+use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Throwable;
 
 class SettingForm
 {
@@ -19,7 +26,56 @@ class SettingForm
         return $schema
             ->components([
                 Section::make('English / Tiếng Anh')
-                    ->description('Bản dịch tiếng Anh cho cấu hình văn bản. Để trống để dùng bản gốc.')
+                    ->description('Bản dịch tiếng Anh cho cấu hình văn bản. Có thể dùng nút dịch AI từ giá trị tiếng Việt. Để trống để dùng bản gốc.')
+                    ->headerActions([
+                        Action::make('translate_setting_en')
+                            ->label('Dịch tự động AI (VI → EN)')
+                            ->icon(Heroicon::OutlinedSparkles)
+                            ->color('success')
+                            ->size('sm')
+                            ->outlined()
+                            ->action(function (Get $get, Set $set): void {
+                                $type = (string) ($get('type') ?? 'text');
+                                $source = match ($type) {
+                                    'textarea' => $get('textarea_value'),
+                                    'editor' => $get('editor_value'),
+                                    default => $get('text_value'),
+                                };
+
+                                if (! is_string($source) || blank($source)) {
+                                    Notification::make()
+                                        ->title('Chưa có giá trị tiếng Việt để dịch')
+                                        ->warning()
+                                        ->send();
+
+                                    return;
+                                }
+
+                                try {
+                                    $translated = app(GeminiTranslator::class)->translateText(
+                                        $source,
+                                        'vi',
+                                        'en',
+                                        $type === 'editor',
+                                        'Website Setting ('.($get('key') ?: $type).')',
+                                    );
+
+                                    $set('value_en', $translated);
+
+                                    Notification::make()
+                                        ->title('Đã dịch giá trị sang tiếng Anh')
+                                        ->body('Vui lòng rà soát trước khi lưu.')
+                                        ->success()
+                                        ->send();
+                                } catch (Throwable $e) {
+                                    Notification::make()
+                                        ->title('Không thể dịch tự động')
+                                        ->body($e->getMessage())
+                                        ->danger()
+                                        ->send();
+                                }
+                            }),
+                    ])
                     ->schema([Textarea::make('value_en')->label('Giá trị (EN)')->rows(4)])
                     ->visible(fn (callable $get) => in_array($get('type'), ['text', 'textarea', 'editor']))
                     ->collapsible()->columnSpanFull(),

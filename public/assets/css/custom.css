@@ -2850,23 +2850,37 @@ p, .lead {
 @media (max-width: 767px) {
     .header-tools-group {
         gap: 6px;
-        margin-right: 8px;
+        margin-right: 10px;
     }
 
     .header-search-btn {
-        width: 36px;
-        height: 36px;
+        width: 34px;
+        height: 34px;
     }
 
     .lang-pill-btn {
-        height: 36px;
-        padding: 0 6px 0 9px;
+        height: 34px;
+        padding: 0 5px 0 8px;
+        gap: 5px;
+    }
+
+    .lang-pill-btn .lang-flag-svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    header .menu_side_area a.btn-line {
+        display: none !important;
     }
 
     .header-search-popover {
-        right: -52px;
-        width: 320px;
+        right: -46px;
+        width: 300px;
     }
+}
+
+header .menu_side_area a.btn-line {
+    white-space: nowrap !important;
 }
 
 /* ==========================================================================

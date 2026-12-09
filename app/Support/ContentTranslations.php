@@ -8,6 +8,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -56,6 +57,7 @@ class ContentTranslations
     public static function section(string $model): Section
     {
         return Section::make('English / Tiếng Anh')
+            ->key('translations_en_section')
             ->description('Nhập nội dung tiếng Anh hoặc dùng nút dịch AI từ tiếng Việt. Để trống để hiển thị bản gốc tiếng Việt. Slug, tên riêng và tệp dùng chung.')
             ->headerActions([
                 self::translateAction($model, overwrite: false),
@@ -96,12 +98,22 @@ class ContentTranslations
         $translated = 0;
 
         foreach ($fields as $field) {
-            if (blank($record->getAttribute($field))) {
+            $source = $record->getAttribute($field);
+            $sourceIsEmpty = $field === 'content'
+                ? self::isRichContentEmpty($source)
+                : blank($source);
+
+            if ($sourceIsEmpty) {
                 continue;
             }
 
             $total++;
-            if (filled($existingEn[$field] ?? null)) {
+            $existing = $existingEn[$field] ?? null;
+            $hasExisting = $field === 'content'
+                ? ! self::isRichContentEmpty($existing)
+                : filled($existing);
+
+            if ($hasExisting) {
                 $translated++;
             }
         }
@@ -237,6 +249,40 @@ class ContentTranslations
         return true;
     }
 
+    public static function richContentToHtml(mixed $value): string
+    {
+        if (is_array($value) && ($value['type'] ?? null) === 'doc') {
+            return RichContentRenderer::make($value)->toHtml();
+        }
+
+        return is_string($value) ? $value : '';
+    }
+
+    public static function isRichContentEmpty(mixed $value): bool
+    {
+        $html = self::richContentToHtml($value);
+
+        if (trim($html) === '') {
+            return true;
+        }
+
+        $plainText = trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        if ($plainText !== '' && preg_replace('/[\s\x{00A0}]+/u', '', $plainText) !== '') {
+            return false;
+        }
+
+        return ! preg_match('/<(?:img|iframe|video|audio|embed|object|hr)\b/i', $html);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function htmlToRichContentDocument(string $html): array
+    {
+        return RichContentRenderer::make($html)->getEditor()->getDocument();
+    }
+
     private static function translateAction(string $model, bool $overwrite): Action
     {
         $action = Action::make($overwrite ? 'translate_en_overwrite' : 'translate_en_missing')
@@ -251,15 +297,28 @@ class ContentTranslations
                 $hasAnySource = false;
 
                 foreach ($fields as $field) {
-                    $sourceValue = $get($field);
-                    if (blank($sourceValue)) {
-                        continue;
+                    $rawSource = $get($field);
+                    $isRichContent = $field === 'content';
+
+                    if ($isRichContent) {
+                        if (self::isRichContentEmpty($rawSource)) {
+                            continue;
+                        }
+                        $sourceValue = self::richContentToHtml($rawSource);
+                    } else {
+                        if (blank($rawSource)) {
+                            continue;
+                        }
+                        $sourceValue = $rawSource;
                     }
 
                     $hasAnySource = true;
                     $existingTranslation = $get('translations.en.'.$field);
+                    $existingIsEmpty = $isRichContent
+                        ? self::isRichContentEmpty($existingTranslation)
+                        : blank($existingTranslation);
 
-                    if ($overwrite || blank($existingTranslation)) {
+                    if ($overwrite || $existingIsEmpty) {
                         $sourceToTranslate[$field] = $sourceValue;
                     }
                 }
@@ -293,7 +352,11 @@ class ContentTranslations
                     );
 
                     foreach ($translated as $field => $value) {
-                        $set('translations.en.'.$field, $value);
+                        if ($field === 'content' && is_string($value)) {
+                            $set('translations.en.'.$field, self::htmlToRichContentDocument($value));
+                        } else {
+                            $set('translations.en.'.$field, $value);
+                        }
                     }
 
                     Notification::make()

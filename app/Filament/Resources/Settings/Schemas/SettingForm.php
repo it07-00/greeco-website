@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Settings\Schemas;
 
 use App\Services\GeminiTranslator;
+use App\Support\ContentTranslations;
 use App\Support\OptimizedImageUpload;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -36,13 +37,17 @@ class SettingForm
                             ->outlined()
                             ->action(function (Get $get, Set $set): void {
                                 $type = (string) ($get('type') ?? 'text');
-                                $source = match ($type) {
+                                $rawSource = match ($type) {
                                     'textarea' => $get('textarea_value'),
                                     'editor' => $get('editor_value'),
                                     default => $get('text_value'),
                                 };
 
-                                if (! is_string($source) || blank($source)) {
+                                $source = $type === 'editor'
+                                    ? ContentTranslations::richContentToHtml($rawSource)
+                                    : (is_string($rawSource) ? $rawSource : '');
+
+                                if ($type === 'editor' ? ContentTranslations::isRichContentEmpty($rawSource) : blank($source)) {
                                     Notification::make()
                                         ->title('Chưa có giá trị tiếng Việt để dịch')
                                         ->warning()

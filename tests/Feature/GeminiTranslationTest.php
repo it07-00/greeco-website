@@ -15,6 +15,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\GeminiTranslator;
 use App\Support\ContentTranslations;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
@@ -304,5 +305,58 @@ class GeminiTranslationTest extends TestCase
         Livewire::test(EditSetting::class, ['record' => $setting->getRouteKey()])
             ->assertSuccessful()
             ->assertSee('Dịch tự động AI (VI → EN)');
+    }
+
+    public function test_edit_post_ai_translate_action_translates_content_and_saves(): void
+    {
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $post = Post::create([
+            'title' => 'Tin tức kinh tế xanh',
+            'slug' => 'tin-tuc-kinh-te-xanh-ai',
+            'excerpt' => 'Tóm tắt tin tức',
+            'content' => '<h2>Giới thiệu</h2><p>Nội dung bài viết về <strong>GREECO</strong>.</p>',
+            'content_type' => 'text',
+            'is_published' => true,
+        ]);
+
+        Http::fake([
+            '*' => Http::response([
+                'candidates' => [[
+                    'content' => ['parts' => [['text' => json_encode([
+                        'title' => 'Green Economy News',
+                        'excerpt' => 'News summary',
+                        'content' => '<h2>Introduction</h2><p>Article content about <strong>GREECO</strong>.</p>',
+                        'meta_title' => 'Green Economy News | GREECO',
+                        'meta_description' => 'News summary',
+                        'meta_keywords' => 'Green Economy, GREECO',
+                    ])]]],
+                ]],
+            ], 200),
+        ]);
+
+        $component = Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
+            ->callAction(TestAction::make('translate_en_missing')->schemaComponent('translations_en_section', schema: 'form'))
+            ->assertNotified();
+
+        $data = $component->get('data');
+        $this->assertSame('Green Economy News', data_get($data, 'translations.en.title'));
+        $this->assertStringContainsString(
+            'Article content about <strong>GREECO</strong>.',
+            ContentTranslations::richContentToHtml(data_get($data, 'translations.en.content')),
+        );
+
+        $component->call('save')->assertHasNoFormErrors();
+
+        $post->refresh();
+        $this->assertStringContainsString('<h2>Introduction</h2>', $post->translations['en']['content']);
+        $this->assertStringContainsString('Article content about <strong>GREECO</strong>.', $post->translations['en']['content']);
+
+        // Verify frontend renders the translated post content at ?lang=en
+        $this->get('/tin-tuc-kinh-te-xanh-ai?lang=en')
+            ->assertOk()
+            ->assertSee('Green Economy News')
+            ->assertSee('Article content about', false);
     }
 }

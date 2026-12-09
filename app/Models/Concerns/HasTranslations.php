@@ -17,7 +17,11 @@ trait HasTranslations
         if (app()->getLocale() === 'en'
             && in_array($key, ContentTranslations::FIELDS[class_basename($this)] ?? [], true)) {
             $translated = parent::getAttribute('translations')['en'][$key] ?? null;
-            if (filled($translated)) {
+            $hasTranslation = $key === 'content'
+                ? ! ContentTranslations::isRichContentEmpty($translated)
+                : filled($translated);
+
+            if ($hasTranslation) {
                 return $translated;
             }
 

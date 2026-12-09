@@ -516,14 +516,10 @@
                         <div class="col-lg-6">
                             <div class="hover project-card-custom rounded-1 overflow-hidden relative text-light wow fadeInRight"
                                 data-wow-delay="{{ ($loop->index % 2) * 0.3 }}s">
-                                <a href="{{ website_route('slug.show', $project->slug) }}" class="abs w-100 h-100 z-5"></a>
+                                <a href="{{ website_route('slug.show', $project->slug) }}" class="abs w-100 h-100 z-5" aria-label="{{ $project->title }}"></a>
                                 <img src="{{ $project->thumbnail ? asset('storage/' . $project->thumbnail) : asset('assets/images/projects/' . (($loop->index % 2) + 1) . '.jpg') }}"
                                      width="1024" height="1024" class="hover-scale-1-1 w-100" style="height: auto;" alt="{{ $project->title }}" loading="lazy" decoding="async">
-                                <div class="abs w-100 px-4 hover-op-1 z-4 hover-mt-40 abs-centered">
-                                    <div class="mb-3">{{ Str::limit($project->excerpt, 150) }}</div>
-                                </div>
-                                <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1"></div>
-                                <div class="abs z-2 bottom-0 w-100 hover-op-0">
+                                <div class="abs z-2 bottom-0 w-100">
                                     <div class="bg-blur d-flex m-4 p-3 px-4 rounded-1 justify-content-between align-items-center">
                                         <div class="d-flex">
                                             <div class="me-5">
@@ -549,12 +545,11 @@
                     <!-- Fallback static projects -->
                     <div class="col-lg-6">
                         <div class="hover project-card-custom rounded-1 overflow-hidden relative text-light wow fadeInRight" data-wow-delay=".3s">
-                            <a href="{{ website_route('projects.index') }}" class="abs w-100 h-100 z-5"></a>
+                            <a href="{{ website_route('projects.index') }}" class="abs w-100 h-100 z-5" aria-label="{{ __('Ứng dụng Kinh tế Tuần hoàn') }}"></a>
                             <img src="{{ asset('assets/images/projects/1.jpg') }}" width="1024" height="1024" class="hover-scale-1-1 w-100"
                                 style="height: auto;" loading="lazy" decoding="async"
                                 alt="{{ __('Ứng dụng Kinh tế Tuần hoàn') }}">
-                            <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1"></div>
-                            <div class="abs z-2 bottom-0 w-100 hover-op-0">
+                            <div class="abs z-2 bottom-0 w-100">
                                 <div class="bg-blur d-flex m-4 p-3 px-4 rounded-1 justify-content-between align-items-center">
                                     <div class="d-flex">
                                         <div class="me-5">
@@ -571,6 +566,7 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="gradient-trans-color-bottom abs w-100 h-40 bottom-0"></div>
                         </div>
                     </div>
                 @endif

@@ -369,7 +369,7 @@
                         <h2 class="text-uppercase wow fadeInUp" data-wow-delay=".2s">{{ __('Tin tức &') }} <span class="id-color-2">{{ __('Sự kiện') }}</span></h2>
                     </div>
                 </div>
-                <div class="row g-4">
+                <div class="row g-4 mobile-posts-slider">
                     @foreach($latestPosts as $post)
                         @php
                             $postImg = $post->thumbnail ? asset('storage/' . $post->thumbnail) : asset('assets/images/blog/' . (($loop->index % 3) + 1) . '.webp');

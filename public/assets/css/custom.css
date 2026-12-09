@@ -924,12 +924,17 @@ section[style*="background"] a.btn-main.btn-line {
 }
 
 @media only screen and (max-width: 991px) {
+    /* Prevent FOUC flash of desktop menu on mobile before designesia.js runs */
+    header:not(.menu-open) #mainmenu {
+        display: none !important;
+    }
+
     #section-intro {
         margin-top: 0 !important;
         height: auto !important;
         min-height: 0 !important;
         max-height: none !important;
-        padding-top: 68px !important;
+        padding-top: 86px !important;
     }
 
     #section-intro .v-center,
@@ -3029,4 +3034,35 @@ header #mainmenu > li > a.is-active {
     background: #008f79;
     border-color: #008f79;
     color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Mobile Horizontal Swipe Slider for Homepage Latest Posts
+   ========================================================================== */
+@media (max-width: 767px) {
+    .mobile-posts-slider {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 4px 4px 14px;
+        margin-left: -4px !important;
+        margin-right: -4px !important;
+    }
+
+    .mobile-posts-slider::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-posts-slider > .col-lg-6 {
+        flex: 0 0 85% !important;
+        max-width: 85% !important;
+        scroll-snap-align: start;
+    }
+
+    .mobile-posts-slider .blog-post-card {
+        height: 100%;
+    }
 }

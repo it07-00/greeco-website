@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Filament\Widgets;
+
+use App\Filament\Resources\Contacts\ContactResource;
+use App\Models\Contact;
+use Filament\Actions\Action;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget;
+
+class LatestContactsWidget extends TableWidget
+{
+    protected static ?int $sort = 5;
+
+    protected static bool $isLazy = false;
+
+    protected int|string|array $columnSpan = [
+        'default' => 'full',
+        'xl' => 1,
+    ];
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->heading('Liên hệ & Yêu cầu tư vấn gần đây')
+            ->description('6 tin nhắn liên hệ mới nhất từ khách hàng.')
+            ->query(
+                Contact::query()
+                    ->latest('created_at')
+                    ->limit(6),
+            )
+            ->paginated(false)
+            ->headerActions([
+                Action::make('viewAllContacts')
+                    ->label('Xem tất cả')
+                    ->url(ContactResource::getUrl('index'))
+                    ->color('gray')
+                    ->size('sm'),
+            ])
+            ->columns([
+                TextColumn::make('name')
+                    ->label('Khách hàng')
+                    ->description(fn (Contact $record): string => $record->phone ?: ($record->email ?: '—'))
+                    ->weight('semibold')
+                    ->limit(26),
+                TextColumn::make('subject')
+                    ->label('Nội dung')
+                    ->state(fn (Contact $record): string => $record->subject ?: (string) $record->message)
+                    ->limit(36),
+                TextColumn::make('is_read')
+                    ->label('Trạng thái')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Đã đọc' : 'Chưa đọc')
+                    ->color(fn (bool $state): string => $state ? 'gray' : 'warning'),
+                TextColumn::make('created_at')
+                    ->label('Thời gian')
+                    ->since()
+                    ->color('gray'),
+            ])
+            ->recordUrl(fn (Contact $record): string => ContactResource::getUrl('edit', ['record' => $record]))
+            ->emptyStateHeading('Chưa có liên hệ nào')
+            ->emptyStateDescription('Tin nhắn từ trang Liên hệ sẽ hiển thị tại đây.');
+    }
+}

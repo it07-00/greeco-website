@@ -3,8 +3,12 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Widgets\ActivityChartWidget;
+use App\Filament\Widgets\ContentPerformanceWidget;
 use App\Filament\Widgets\DetailedActivityBreakdownWidget;
+use App\Filament\Widgets\LatestContactsWidget;
+use App\Filament\Widgets\LatestCourseRegistrationsWidget;
 use App\Filament\Widgets\StatsOverview;
+use App\Filament\Widgets\TranslationCoverageWidget;
 use App\Models\EduQuiz\Room;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -60,6 +64,10 @@ class AdminPanelProvider extends PanelProvider
                 StatsOverview::class,
                 DetailedActivityBreakdownWidget::class,
                 ActivityChartWidget::class,
+                LatestCourseRegistrationsWidget::class,
+                LatestContactsWidget::class,
+                ContentPerformanceWidget::class,
+                TranslationCoverageWidget::class,
                 AccountWidget::class,
             ])
             ->middleware([

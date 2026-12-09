@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 
 class ActivityChartWidget extends ChartWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 6;
 
     protected static bool $isLazy = false;
 

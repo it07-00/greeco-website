@@ -11,7 +11,7 @@ use Filament\Widgets\TableWidget;
 
 class LatestCourseRegistrationsWidget extends TableWidget
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 7;
 
     protected static bool $isLazy = false;
 

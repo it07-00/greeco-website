@@ -203,6 +203,65 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                     multiPhoneBtn.classList.remove('active');
                 });
             }
+
+            // Lightweight CTA click tracking (Hotline, Zalo, Messenger, Registration, Contact, Download)
+            var ctaEndpoint = @json(route('analytics.cta'));
+            var ctaToken = @json(csrf_token());
+            var ctaLocale = @json(app()->getLocale());
+
+            function detectCta(el) {
+                if (!el) return null;
+                var explicitType = el.getAttribute('data-cta-type');
+                var href = (el.getAttribute('href') || '').trim();
+                var lowerHref = href.toLowerCase();
+                var text = (el.getAttribute('data-cta-label') || el.getAttribute('data-tooltip') || el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim();
+
+                if (explicitType) {
+                    return { type: explicitType, label: text || explicitType, target: href };
+                }
+                if (lowerHref.indexOf('tel:') === 0) {
+                    return { type: 'phone', label: text || 'Gọi Hotline', target: href };
+                }
+                if (lowerHref.indexOf('zalo.me') !== -1) {
+                    return { type: 'zalo', label: text || 'Chat Zalo', target: href };
+                }
+                if (lowerHref.indexOf('m.me/') !== -1 || lowerHref.indexOf('messenger.com') !== -1) {
+                    return { type: 'messenger', label: text || 'Chat Messenger', target: href };
+                }
+                if (lowerHref.indexOf('mailto:') === 0) {
+                    return { type: 'email', label: text || 'Gửi Email', target: href };
+                }
+                if (lowerHref.indexOf('/dang-ky-khoa-hoc') !== -1) {
+                    return { type: 'course_registration', label: text || 'Đăng ký khóa học', target: href };
+                }
+                if (el.hasAttribute('download') || /\.pdf(\?|$)/i.test(lowerHref)) {
+                    return { type: 'download', label: text || 'Tải tài liệu PDF', target: href };
+                }
+                if (lowerHref.indexOf('/lien-he') !== -1 && (el.classList.contains('btn') || el.classList.contains('btn-main') || el.classList.contains('course-button'))) {
+                    return { type: 'contact', label: text || 'Liên hệ tư vấn', target: href };
+                }
+                return null;
+            }
+
+            document.addEventListener('click', function(e) {
+                var target = e.target.closest('a, button, [data-cta-type]');
+                var cta = detectCta(target);
+                if (!cta) return;
+
+                var formData = new FormData();
+                formData.append('_token', ctaToken);
+                formData.append('cta_type', cta.type);
+                formData.append('cta_label', cta.label.slice(0, 190));
+                formData.append('target_url', (cta.target || '').slice(0, 490));
+                formData.append('source_path', window.location.pathname || '/');
+                formData.append('locale', ctaLocale);
+
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon(ctaEndpoint, formData);
+                } else {
+                    fetch(ctaEndpoint, { method: 'POST', body: formData, keepalive: true }).catch(function() {});
+                }
+            }, true);
         });
     </script>
 </body>

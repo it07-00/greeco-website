@@ -32,7 +32,7 @@ use Filament\Widgets\Widget;
 
 class TranslationCoverageWidget extends Widget
 {
-    protected static ?int $sort = 7;
+    protected static ?int $sort = 10;
 
     protected static bool $isLazy = false;
 

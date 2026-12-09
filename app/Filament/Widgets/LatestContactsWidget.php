@@ -11,7 +11,7 @@ use Filament\Widgets\TableWidget;
 
 class LatestContactsWidget extends TableWidget
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 8;
 
     protected static bool $isLazy = false;
 

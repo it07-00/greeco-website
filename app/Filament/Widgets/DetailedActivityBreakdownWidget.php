@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DetailedActivityBreakdownWidget extends Widget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 5;
 
     protected static bool $isLazy = false;
 

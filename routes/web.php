@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseRegistrationController;
@@ -85,6 +86,11 @@ Route::get('/tin-tuc/{post:slug}', fn (Post $post) => redirect('/' . $post->slug
 // Liên hệ
 Route::get('/lien-he', [ContactController::class, 'index'])->name('contact');
 Route::post('/lien-he', [ContactController::class, 'store'])->name('contact.store');
+
+// Theo dõi lượt nhấn nút Call-to-Action (CTA)
+Route::post('/analytics/cta', [AnalyticsController::class, 'trackCta'])
+    ->middleware('throttle:120,1')
+    ->name('analytics.cta');
 
 // Sitemap.xml
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

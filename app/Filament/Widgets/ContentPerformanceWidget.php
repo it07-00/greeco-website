@@ -11,7 +11,7 @@ use Filament\Widgets\Widget;
 
 class ContentPerformanceWidget extends Widget
 {
-    protected static ?int $sort = 6;
+    protected static ?int $sort = 9;
 
     protected static bool $isLazy = false;
 

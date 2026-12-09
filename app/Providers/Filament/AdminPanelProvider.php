@@ -4,11 +4,14 @@ namespace App\Providers\Filament;
 
 use App\Filament\Widgets\ActivityChartWidget;
 use App\Filament\Widgets\ContentPerformanceWidget;
+use App\Filament\Widgets\CtaClicksBreakdownWidget;
 use App\Filament\Widgets\DetailedActivityBreakdownWidget;
 use App\Filament\Widgets\LatestContactsWidget;
 use App\Filament\Widgets\LatestCourseRegistrationsWidget;
 use App\Filament\Widgets\StatsOverview;
+use App\Filament\Widgets\TopViewedPagesWidget;
 use App\Filament\Widgets\TranslationCoverageWidget;
+use App\Filament\Widgets\WebsiteTrafficChartWidget;
 use App\Models\EduQuiz\Room;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -62,6 +65,9 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 StatsOverview::class,
+                WebsiteTrafficChartWidget::class,
+                TopViewedPagesWidget::class,
+                CtaClicksBreakdownWidget::class,
                 DetailedActivityBreakdownWidget::class,
                 ActivityChartWidget::class,
                 LatestCourseRegistrationsWidget::class,

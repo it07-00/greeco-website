@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TeamMembers\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -30,6 +31,7 @@ class TeamMembersTable
                 ToggleColumn::make('is_active')
                     ->label('Hiển thị')
                     ->sortable(),
+                ContentTranslations::statusColumn('TeamMember'),
             ])
             ->reorderable('order_column')
             ->defaultSort('created_at', 'desc')
@@ -41,6 +43,7 @@ class TeamMembersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('TeamMember'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

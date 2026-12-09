@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\Setting;
 use App\Services\GeminiTranslator;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TagsInput;
@@ -14,10 +16,29 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Throwable;
 
 class ContentTranslations
 {
+    public const NON_TRANSLATABLE_SETTING_KEYS = [
+        'phone',
+        'phone_2',
+        'phone_name',
+        'phone_2_name',
+        'email',
+        'facebook_url',
+        'twitter_url',
+        'youtube_url',
+        'pinterest_url',
+        'instagram_url',
+        'whatsapp_url',
+        'zalo_url',
+        'messenger_url',
+    ];
+
     public const FIELDS = [
         'Page' => ['title', 'excerpt', 'content', 'meta_title', 'meta_description', 'meta_keywords'],
         'Post' => ['title', 'excerpt', 'content', 'meta_title', 'meta_description', 'meta_keywords', 'tags'],
@@ -55,11 +76,165 @@ class ContentTranslations
                             TextInput::make('duration')->label('Duration'),
                         ]),
                     ])->columnSpanFull(),
-                    'excerpt', 'description', 'meta_description', 'instructor_description' => Textarea::make($name)->label($label)->rows(4),
+                    'excerpt', 'description', 'short_description', 'meta_description', 'instructor_description' => Textarea::make($name)->label($label)->rows(4),
                     default => TextInput::make($name)->label($label)->maxLength(in_array($field, ['title', 'name', 'meta_title', 'meta_keywords', 'tag', 'instructor_role'], true) ? 500 : 191),
                 };
             }, self::FIELDS[$model]))
             ->collapsible()->collapsed()->columnSpanFull();
+    }
+
+    /**
+     * @return array{translated: int, total: int}
+     */
+    public static function translationProgress(Model $record, string $model): array
+    {
+        $fields = self::FIELDS[$model] ?? [];
+        $translations = is_array($record->translations ?? null) ? $record->translations : [];
+        $existingEn = is_array($translations['en'] ?? null) ? $translations['en'] : [];
+
+        $total = 0;
+        $translated = 0;
+
+        foreach ($fields as $field) {
+            if (blank($record->getAttribute($field))) {
+                continue;
+            }
+
+            $total++;
+            if (filled($existingEn[$field] ?? null)) {
+                $translated++;
+            }
+        }
+
+        return [
+            'translated' => $translated,
+            'total' => $total,
+        ];
+    }
+
+    public static function statusColumn(string $model): TextColumn
+    {
+        return TextColumn::make('en_translation_status')
+            ->label('Tiếng Anh (EN)')
+            ->badge()
+            ->state(function (Model $record) use ($model): string {
+                $progress = self::translationProgress($record, $model);
+
+                if ($progress['total'] === 0) {
+                    return '—';
+                }
+
+                if ($progress['translated'] === 0) {
+                    return 'Chưa dịch';
+                }
+
+                if ($progress['translated'] >= $progress['total']) {
+                    return 'Đủ EN';
+                }
+
+                return "EN {$progress['translated']}/{$progress['total']}";
+            })
+            ->color(function (Model $record) use ($model): string {
+                $progress = self::translationProgress($record, $model);
+
+                if ($progress['total'] === 0 || $progress['translated'] === 0) {
+                    return 'gray';
+                }
+
+                return $progress['translated'] >= $progress['total'] ? 'success' : 'warning';
+            });
+    }
+
+    public static function bulkTranslateAction(string $model): BulkAction
+    {
+        return BulkAction::make('bulk_translate_en')
+            ->label('Dịch tự động AI (VI → EN)')
+            ->icon(Heroicon::OutlinedSparkles)
+            ->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('Dịch các bản ghi đã chọn sang tiếng Anh?')
+            ->modalDescription('Hệ thống sẽ dùng Gemini AI dịch các trường tiếng Anh còn trống của các bản ghi đã chọn. Bản dịch tiếng Anh đã có sẵn sẽ được giữ nguyên.')
+            ->modalSubmitActionLabel('Bắt đầu dịch')
+            ->deselectRecordsAfterCompletion()
+            ->action(function (EloquentCollection $records) use ($model): void {
+                $translator = app(GeminiTranslator::class);
+                $fields = self::FIELDS[$model] ?? [];
+
+                $translatedCount = 0;
+                $skippedCount = 0;
+                $failedCount = 0;
+                $lastError = null;
+
+                foreach ($records as $record) {
+                    $translations = is_array($record->translations ?? null) ? $record->translations : [];
+                    $existingEn = is_array($translations['en'] ?? null) ? $translations['en'] : [];
+                    $sourceFields = [];
+
+                    foreach ($fields as $field) {
+                        $value = $record->getAttribute($field);
+                        if (blank($value) || filled($existingEn[$field] ?? null)) {
+                            continue;
+                        }
+
+                        $sourceFields[$field] = $value;
+                    }
+
+                    if ($sourceFields === []) {
+                        $skippedCount++;
+
+                        continue;
+                    }
+
+                    try {
+                        $result = $translator->translateFields($sourceFields, 'vi', 'en', $model);
+
+                        if ($result === []) {
+                            $skippedCount++;
+
+                            continue;
+                        }
+
+                        $translations['en'] = array_merge($existingEn, $result);
+                        $record->translations = $translations;
+                        $record->save();
+                        $translatedCount++;
+                    } catch (Throwable $e) {
+                        $failedCount++;
+                        $lastError = $e->getMessage();
+                    }
+                }
+
+                $notification = Notification::make()
+                    ->title("Đã dịch {$translatedCount} bản ghi sang tiếng Anh")
+                    ->body("Bỏ qua: {$skippedCount} bản ghi. Lỗi: {$failedCount}.".($lastError ? " Chi tiết lỗi: {$lastError}" : ''));
+
+                if ($failedCount > 0 && $translatedCount === 0) {
+                    $notification->danger()->send();
+                } elseif ($failedCount > 0) {
+                    $notification->warning()->send();
+                } else {
+                    $notification->success()->send();
+                }
+            });
+    }
+
+    public static function isTranslatableSetting(Setting $setting): bool
+    {
+        if (! in_array($setting->type, ['text', 'textarea', 'editor'], true)) {
+            return false;
+        }
+
+        if (in_array($setting->key, self::NON_TRANSLATABLE_SETTING_KEYS, true)) {
+            return false;
+        }
+
+        $value = trim((string) $setting->value);
+
+        if ($value === '' || preg_match('/^https?:\/\//i', $value) || preg_match('/^[\d\s.,+%+-]+$/', $value)) {
+            return false;
+        }
+
+        return true;
     }
 
     private static function translateAction(string $model, bool $overwrite): Action

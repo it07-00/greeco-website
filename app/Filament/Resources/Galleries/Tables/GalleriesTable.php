@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Galleries\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -30,6 +31,7 @@ class GalleriesTable
                 ToggleColumn::make('is_active')
                     ->label('Hiển thị')
                     ->sortable(),
+                ContentTranslations::statusColumn('Gallery'),
                 TextColumn::make('sort_order')
                     ->label('Thứ tự hiển thị')
                     ->numeric()
@@ -47,6 +49,7 @@ class GalleriesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('Gallery'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

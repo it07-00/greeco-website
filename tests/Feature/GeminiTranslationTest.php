@@ -2,12 +2,22 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Posts\Pages\EditPost;
+use App\Filament\Resources\Posts\Pages\ListPosts;
+use App\Filament\Resources\Services\Pages\EditService;
+use App\Filament\Resources\Services\Pages\ListServices;
+use App\Filament\Resources\Settings\Pages\EditSetting;
+use App\Filament\Resources\Settings\Pages\ListSettings;
 use App\Models\Course;
 use App\Models\Post;
+use App\Models\Service;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\GeminiTranslator;
+use App\Support\ContentTranslations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Livewire\Livewire;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -207,5 +217,92 @@ class GeminiTranslationTest extends TestCase
             ->assertExitCode(0);
 
         Http::assertNothingSent();
+    }
+
+    public function test_translation_progress_and_translatable_setting_helpers(): void
+    {
+        $service = Service::create([
+            'name' => 'Tư vấn ESG',
+            'slug' => 'tu-van-esg',
+            'short_description' => 'Mô tả ngắn về dịch vụ ESG',
+            'translations' => [
+                'en' => [
+                    'name' => 'ESG Consulting',
+                ],
+            ],
+        ]);
+
+        $progress = ContentTranslations::translationProgress($service, 'Service');
+        $this->assertSame(['translated' => 1, 'total' => 2], $progress);
+
+        $service->translations = [
+            'en' => [
+                'name' => 'ESG Consulting',
+                'short_description' => 'Short description about ESG service',
+            ],
+        ];
+        $this->assertSame(['translated' => 2, 'total' => 2], ContentTranslations::translationProgress($service, 'Service'));
+
+        $textSetting = new Setting(['key' => 'site_name', 'type' => 'text', 'value' => 'Viện Kinh tế Xanh']);
+        $phoneSetting = new Setting(['key' => 'phone', 'type' => 'text', 'value' => '0901234567']);
+        $urlSetting = new Setting(['key' => 'custom_link', 'type' => 'text', 'value' => 'https://greeco.vn']);
+        $countSetting = new Setting(['key' => 'journey_box2_count', 'type' => 'text', 'value' => '500+']);
+        $imageSetting = new Setting(['key' => 'logo_dark', 'type' => 'image', 'value' => 'settings/logo.png']);
+
+        $this->assertTrue(ContentTranslations::isTranslatableSetting($textSetting));
+        $this->assertFalse(ContentTranslations::isTranslatableSetting($phoneSetting));
+        $this->assertFalse(ContentTranslations::isTranslatableSetting($urlSetting));
+        $this->assertFalse(ContentTranslations::isTranslatableSetting($countSetting));
+        $this->assertFalse(ContentTranslations::isTranslatableSetting($imageSetting));
+    }
+
+    public function test_filament_admin_tables_and_forms_render_translation_controls(): void
+    {
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $post = Post::create([
+            'title' => 'Tin tức kinh tế xanh',
+            'slug' => 'tin-tuc-kinh-te-xanh',
+            'excerpt' => 'Tóm tắt tin tức',
+        ]);
+
+        $service = Service::create([
+            'name' => 'Dịch vụ kiểm kê carbon',
+            'slug' => 'dich-vu-kiem-ke-carbon',
+            'short_description' => 'Mô tả ngắn dịch vụ',
+        ]);
+
+        $setting = Setting::create([
+            'key' => 'site_name',
+            'value' => 'Viện Kinh tế Xanh',
+            'type' => 'text',
+            'group' => 'general',
+        ]);
+
+        Livewire::test(ListPosts::class)
+            ->assertSuccessful()
+            ->assertSee('Tiếng Anh (EN)')
+            ->assertSee('Chưa dịch');
+
+        Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
+            ->assertSuccessful()
+            ->assertSee('Dịch tự động AI (VI → EN)');
+
+        Livewire::test(ListServices::class)
+            ->assertSuccessful()
+            ->assertSee('Tiếng Anh (EN)');
+
+        Livewire::test(EditService::class, ['record' => $service->getRouteKey()])
+            ->assertSuccessful()
+            ->assertSee('Dịch tự động AI (VI → EN)');
+
+        Livewire::test(ListSettings::class)
+            ->assertSuccessful()
+            ->assertSee('Tiếng Anh (EN)');
+
+        Livewire::test(EditSetting::class, ['record' => $setting->getRouteKey()])
+            ->assertSuccessful()
+            ->assertSee('Dịch tự động AI (VI → EN)');
     }
 }

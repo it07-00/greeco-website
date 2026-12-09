@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DocumentResource\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -35,6 +36,7 @@ class DocumentsTable
                 IconColumn::make('is_active')
                     ->label('Hiển thị')
                     ->boolean(),
+                ContentTranslations::statusColumn('Document'),
                 TextColumn::make('sort_order')
                     ->label('Thứ tự')
                     ->numeric()
@@ -52,6 +54,7 @@ class DocumentsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('Document'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

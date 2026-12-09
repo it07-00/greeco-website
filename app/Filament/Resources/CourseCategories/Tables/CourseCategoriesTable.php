@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CourseCategories\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -22,6 +23,7 @@ class CourseCategoriesTable
                 TextColumn::make('slug')
                     ->label('Slug')
                     ->searchable(),
+                ContentTranslations::statusColumn('CourseCategory'),
                 TextColumn::make('icon')
                     ->label('Icon Class')
                     ->searchable(),
@@ -54,6 +56,7 @@ class CourseCategoriesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('CourseCategory'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

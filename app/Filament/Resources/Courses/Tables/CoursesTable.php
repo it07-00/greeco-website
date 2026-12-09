@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Courses\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -60,6 +61,7 @@ class CoursesTable
                     ->label('Hiển thị')
                     ->boolean()
                     ->sortable(),
+                ContentTranslations::statusColumn('Course'),
                 TextColumn::make('sort_order')
                     ->label('Thứ tự')
                     ->numeric()
@@ -83,6 +85,7 @@ class CoursesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('Course'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

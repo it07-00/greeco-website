@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Posts\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -36,6 +37,7 @@ class PostsTable
                 IconColumn::make('is_featured')
                     ->label('Nổi bật')
                     ->boolean(),
+                ContentTranslations::statusColumn('Post'),
                 TextColumn::make('views_count')
                     ->label('Lượt xem')
                     ->numeric()
@@ -57,6 +59,7 @@ class PostsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('Post'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

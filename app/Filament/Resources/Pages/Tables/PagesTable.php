@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -32,6 +33,7 @@ class PagesTable
                 IconColumn::make('is_indexable')
                     ->label('Google Index')
                     ->boolean(),
+                ContentTranslations::statusColumn('Page'),
                 TextColumn::make('sort_order')
                     ->label('Thứ tự')
                     ->numeric()
@@ -49,6 +51,7 @@ class PagesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('Page'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

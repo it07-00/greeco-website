@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PostCategories\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -29,6 +30,7 @@ class PostCategoriesTable
                 IconColumn::make('is_active')
                     ->label('Hiển thị')
                     ->boolean(),
+                ContentTranslations::statusColumn('PostCategory'),
                 TextColumn::make('sort_order')
                     ->label('Thứ tự')
                     ->numeric()
@@ -46,6 +48,7 @@ class PostCategoriesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('PostCategory'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

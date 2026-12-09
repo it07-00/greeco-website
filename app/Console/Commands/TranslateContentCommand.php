@@ -20,22 +20,6 @@ class TranslateContentCommand extends Command
 
     protected $description = 'Dịch tự động nội dung CMS song ngữ (VI → EN) bằng Gemini API';
 
-    private const NON_TRANSLATABLE_SETTING_KEYS = [
-        'phone',
-        'phone_2',
-        'phone_name',
-        'phone_2_name',
-        'email',
-        'facebook_url',
-        'twitter_url',
-        'youtube_url',
-        'pinterest_url',
-        'instagram_url',
-        'whatsapp_url',
-        'zalo_url',
-        'messenger_url',
-    ];
-
     public function handle(GeminiTranslator $translator): int
     {
         $dryRun = (bool) $this->option('dry-run');
@@ -206,7 +190,7 @@ class TranslateContentCommand extends Command
     ): array {
         $query = Setting::query()
             ->whereIn('type', ['text', 'textarea', 'editor'])
-            ->whereNotIn('key', self::NON_TRANSLATABLE_SETTING_KEYS)
+            ->whereNotIn('key', ContentTranslations::NON_TRANSLATABLE_SETTING_KEYS)
             ->orderBy('id');
 
         if (filled($recordId)) {
@@ -230,13 +214,13 @@ class TranslateContentCommand extends Command
         $failedCount = 0;
 
         foreach ($settings as $setting) {
-            $value = trim((string) $setting->value);
-
-            if ($value === '' || preg_match('/^https?:\/\//i', $value) || preg_match('/^[\d\s.,+%+-]+$/', $value)) {
+            if (! ContentTranslations::isTranslatableSetting($setting)) {
                 $skippedCount++;
 
                 continue;
             }
+
+            $value = trim((string) $setting->value);
 
             if (! $force && filled($setting->value_en)) {
                 $skippedCount++;

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Services\Tables;
 
+use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -36,6 +37,7 @@ class ServicesTable
                 IconColumn::make('is_active')
                     ->label('Hiển thị')
                     ->boolean(),
+                ContentTranslations::statusColumn('Service'),
                 TextColumn::make('sort_order')
                     ->label('Thứ tự')
                     ->numeric()
@@ -53,6 +55,7 @@ class ServicesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ContentTranslations::bulkTranslateAction('Service'),
                     DeleteBulkAction::make(),
                 ]),
             ]);

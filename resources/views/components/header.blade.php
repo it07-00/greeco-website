@@ -105,7 +105,7 @@
 
                                     <div class="header-search-popover" data-search-popover>
                                         <div class="header-search-tabs" role="tablist">
-                                            <button type="button" class="header-search-tab is-active" data-search-action="{{ website_route('services.dao-tao') }}">{{ __('Đào tạo & Bồi dưỡng') }}</button>
+                                            <button type="button" class="header-search-tab is-active" data-search-action="{{ website_route('services.dao-tao') }}">{{ __('Khóa học') }}</button>
                                             <button type="button" class="header-search-tab" data-search-action="{{ website_route('posts.index') }}">{{ __('Tin tức') }}</button>
                                         </div>
                                         <form method="GET" action="{{ website_route('services.dao-tao') }}" class="header-search-form" data-search-form>

@@ -2582,31 +2582,19 @@ p, .lead {
     width: 40px;
     height: 40px;
     border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
+    border: 1px solid #d1d5db;
+    background: #ffffff;
+    color: #4b5563;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
+    flex-shrink: 0;
     transition: all 0.2s ease;
 }
 
 .header-search-btn:hover {
-    background: rgba(255, 255, 255, 0.24);
-    border-color: rgba(255, 255, 255, 0.65);
-}
-
-header.smaller .header-search-btn,
-header.header-light .header-search-btn {
-    background: #ffffff;
-    border-color: #d1d5db;
-    color: #4b5563;
-}
-
-header.smaller .header-search-btn:hover,
-header.header-light .header-search-btn:hover {
     border-color: #008f79;
     color: #008f79;
     background: #f0fdfa;
@@ -2616,30 +2604,20 @@ header.header-light .header-search-btn:hover {
     height: 40px;
     padding: 0 7px 0 12px;
     border-radius: 9999px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
+    border: 1px solid #e5e7eb;
+    background: #f3f4f6;
+    color: #6b7280;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     cursor: pointer;
+    flex-shrink: 0;
     transition: all 0.2s ease;
 }
 
 .lang-pill-btn:hover {
-    background: rgba(255, 255, 255, 0.26);
-}
-
-header.smaller .lang-pill-btn,
-header.header-light .lang-pill-btn {
-    background: #f3f4f6;
-    border-color: #e5e7eb;
-    color: #6b7280;
-}
-
-header.smaller .lang-pill-btn:hover,
-header.header-light .lang-pill-btn:hover {
     background: #e5e7eb;
+    color: #374151;
 }
 
 .lang-pill-chevron {

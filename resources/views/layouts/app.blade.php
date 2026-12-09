@@ -204,6 +204,75 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                 });
             }
 
+            // Header Language Dropdown & Search Popover
+            var langDropdown = document.querySelector('[data-lang-dropdown]');
+            var langToggle = langDropdown ? langDropdown.querySelector('[data-lang-toggle]') : null;
+            var searchWrap = document.querySelector('[data-header-search]');
+            var searchToggle = searchWrap ? searchWrap.querySelector('[data-search-toggle]') : null;
+            var searchInput = searchWrap ? searchWrap.querySelector('[data-search-input]') : null;
+            var searchForm = searchWrap ? searchWrap.querySelector('[data-search-form]') : null;
+
+            function closeHeaderPopovers() {
+                if (langDropdown) {
+                    langDropdown.classList.remove('is-open');
+                    if (langToggle) langToggle.setAttribute('aria-expanded', 'false');
+                }
+                if (searchWrap) {
+                    searchWrap.classList.remove('is-open');
+                    if (searchToggle) searchToggle.setAttribute('aria-expanded', 'false');
+                }
+            }
+
+            if (langToggle && langDropdown) {
+                langToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var willOpen = !langDropdown.classList.contains('is-open');
+                    closeHeaderPopovers();
+                    if (willOpen) {
+                        langDropdown.classList.add('is-open');
+                        langToggle.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            }
+
+            if (searchToggle && searchWrap) {
+                searchToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var willOpen = !searchWrap.classList.contains('is-open');
+                    closeHeaderPopovers();
+                    if (willOpen) {
+                        searchWrap.classList.add('is-open');
+                        searchToggle.setAttribute('aria-expanded', 'true');
+                        if (searchInput) setTimeout(function() { searchInput.focus(); }, 60);
+                    }
+                });
+
+                searchWrap.querySelectorAll('[data-search-action]').forEach(function(tabBtn) {
+                    tabBtn.addEventListener('click', function() {
+                        searchWrap.querySelectorAll('[data-search-action]').forEach(function(b) {
+                            b.classList.remove('is-active');
+                        });
+                        tabBtn.classList.add('is-active');
+                        if (searchForm) {
+                            searchForm.setAttribute('action', tabBtn.getAttribute('data-search-action'));
+                        }
+                        if (searchInput) searchInput.focus();
+                    });
+                });
+            }
+
+            document.addEventListener('click', function(e) {
+                if (langDropdown && !langDropdown.contains(e.target) && searchWrap && !searchWrap.contains(e.target)) {
+                    closeHeaderPopovers();
+                }
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeHeaderPopovers();
+                }
+            });
+
             // Lightweight CTA click tracking (Hotline, Zalo, Messenger, Registration, Contact, Download)
             var ctaEndpoint = @json(route('analytics.cta'));
             var ctaToken = @json(csrf_token());

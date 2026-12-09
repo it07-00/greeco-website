@@ -10,12 +10,15 @@ class PostController extends Controller
 {
     public function index(Request $request)
     {
-        $filters = $request->validate(['tag' => ['nullable', 'string', 'max:100']]);
+        $filters = $request->validate([
+            'tag' => ['nullable', 'string', 'max:100'],
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
         $query = Post::query()
             ->with('category')
             ->published();
 
-        $activeTag = trim($filters['tag'] ?? '');
+        $activeTag = trim((string) ($filters['tag'] ?? $filters['search'] ?? ''));
 
         if ($activeTag !== '') {
             $query->where(function ($q) use ($activeTag) {

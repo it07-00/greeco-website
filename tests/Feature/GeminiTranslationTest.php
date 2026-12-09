@@ -364,12 +364,12 @@ class GeminiTranslationTest extends TestCase
     public function test_rotates_and_fails_over_across_multiple_api_keys_on_429(): void
     {
         config([
-            'services.gemini.api_key' => 'key-primary',
+            'services.gemini.api_key' => 'key-primary, key-extra',
             'services.gemini.api_keys' => ['key-1', 'key-2', 'key-primary'],
         ]);
 
         $translator = app(GeminiTranslator::class);
-        $this->assertSame(['key-1', 'key-2', 'key-primary'], $translator->getApiKeys());
+        $this->assertSame(['key-1', 'key-2', 'key-primary', 'key-extra'], $translator->getApiKeys());
 
         Http::fake([
             '*' => Http::sequence()

@@ -35,7 +35,7 @@ class GeminiTranslator
         $single = config('services.gemini.api_key');
 
         if (is_string($single) && trim($single) !== '') {
-            $keys[] = $single;
+            $keys = array_merge($keys, explode(',', $single));
         }
 
         return array_values(array_unique(array_filter(array_map(

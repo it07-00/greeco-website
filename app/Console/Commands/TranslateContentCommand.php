@@ -7,6 +7,7 @@ use App\Services\GeminiTranslator;
 use App\Support\ContentTranslations;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 class TranslateContentCommand extends Command
@@ -16,7 +17,8 @@ class TranslateContentCommand extends Command
         {--id= : ID bản ghi cụ thể (dùng kèm --model)}
         {--force : Dịch đè lại cả các trường đã có bản dịch tiếng Anh}
         {--dry-run : Chỉ xem trước số bản ghi cần dịch, không gọi API và không lưu}
-        {--limit=0 : Giới hạn số bản ghi mỗi model (0 = không giới hạn)}';
+        {--limit=0 : Giới hạn số bản ghi mỗi model (0 = không giới hạn)}
+        {--delay=4 : Số giây nghỉ giữa các lần gọi Gemini API để tránh vượt giới hạn tốc độ (429)}';
 
     protected $description = 'Dịch tự động nội dung CMS song ngữ (VI → EN) bằng Gemini API';
 
@@ -29,6 +31,12 @@ class TranslateContentCommand extends Command
 
         if (! $dryRun && ! $translator->isConfigured()) {
             $this->error('Chưa cấu hình GEMINI_API_KEY trong tệp .env.');
+
+            return self::FAILURE;
+        }
+
+        if (! $dryRun && (! Schema::hasColumn('posts', 'translations') || ! Schema::hasColumn('settings', 'value_en'))) {
+            $this->error('Cơ sở dữ liệu chưa có cột translations / value_en. Vui lòng chạy "php artisan migrate" trước.');
 
             return self::FAILURE;
         }
@@ -155,7 +163,7 @@ class TranslateContentCommand extends Command
             }
 
             try {
-                $result = $translator->translateFields($sourceFields, 'vi', 'en', $modelName);
+                $result = $this->callWithRetry(fn () => $translator->translateFields($sourceFields, 'vi', 'en', $modelName));
 
                 if ($result === []) {
                     $skippedCount++;
@@ -169,6 +177,7 @@ class TranslateContentCommand extends Command
 
                 $this->info("  ✓ #{$record->getKey()}: đã dịch ".count($result).' trường.');
                 $translatedCount++;
+                $this->pauseBetweenRequests();
             } catch (Throwable $e) {
                 $this->error("  ✗ #{$record->getKey()}: {$e->getMessage()}");
                 $failedCount++;
@@ -236,13 +245,13 @@ class TranslateContentCommand extends Command
             }
 
             try {
-                $translated = $translator->translateText(
+                $translated = $this->callWithRetry(fn () => $translator->translateText(
                     $value,
                     'vi',
                     'en',
                     $setting->type === 'editor',
                     'Website Setting ('.$setting->key.')',
-                );
+                ));
 
                 if (blank($translated)) {
                     $skippedCount++;
@@ -255,6 +264,7 @@ class TranslateContentCommand extends Command
 
                 $this->info("  ✓ #{$setting->id} ({$setting->key}): đã dịch.");
                 $translatedCount++;
+                $this->pauseBetweenRequests();
             } catch (Throwable $e) {
                 $this->error("  ✗ #{$setting->id} ({$setting->key}): {$e->getMessage()}");
                 $failedCount++;
@@ -262,5 +272,44 @@ class TranslateContentCommand extends Command
         }
 
         return [$translatedCount, $skippedCount, $failedCount];
+    }
+
+    /**
+     * Retry transient 429 / 503 Gemini API errors with backoff.
+     */
+    private function callWithRetry(callable $callback): mixed
+    {
+        $maxAttempts = app()->runningUnitTests() ? 1 : 4;
+        $attempt = 0;
+
+        while (true) {
+            $attempt++;
+            try {
+                return $callback();
+            } catch (Throwable $e) {
+                $message = $e->getMessage();
+                $isTransient = str_contains($message, '(429)') || str_contains($message, 'HTTP 503');
+
+                if (! $isTransient || $attempt >= $maxAttempts) {
+                    throw $e;
+                }
+
+                $waitSeconds = str_contains($message, '(429)') ? (20 * $attempt) : (8 * $attempt);
+                $this->warn("    ⏳ Gặp giới hạn tạm thời, đợi {$waitSeconds}s rồi thử lại (lần {$attempt}/{$maxAttempts})...");
+                sleep($waitSeconds);
+            }
+        }
+    }
+
+    private function pauseBetweenRequests(): void
+    {
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
+        $delay = max(0, (int) $this->option('delay'));
+        if ($delay > 0) {
+            sleep($delay);
+        }
     }
 }

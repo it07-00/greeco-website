@@ -670,7 +670,7 @@
                 <div class="course-shell">
                     <article class="course-instructor-card">
                         <img
-                            src="{{ $course->instructor_image ? asset('storage/' . $course->instructor_image) : asset('assets/images/team/team-1.jpg') }}"
+                            src="{{ $course->instructor_image ? asset('storage/' . $course->instructor_image) : asset('assets/images/team/1.webp') }}"
                             width="640"
                             height="640"
                             alt="{{ $course->instructor_name }}"

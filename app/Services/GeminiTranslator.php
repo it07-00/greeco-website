@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -10,9 +12,41 @@ class GeminiTranslator
 {
     private const ENDPOINT_TEMPLATE = 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent';
 
+    private const CURSOR_CACHE_KEY = 'gemini_translator:key_cursor';
+
+    private const COOLDOWN_PREFIX = 'gemini_translator:cooldown:';
+
+    private static int $inProcessCursor = 0;
+
+    /**
+     * Return all configured Gemini API keys (merging GEMINI_API_KEYS and GEMINI_API_KEY).
+     *
+     * @return array<int, string>
+     */
+    public function getApiKeys(): array
+    {
+        $configuredList = config('services.gemini.api_keys', []);
+
+        if (is_string($configuredList)) {
+            $configuredList = explode(',', $configuredList);
+        }
+
+        $keys = is_array($configuredList) ? $configuredList : [];
+        $single = config('services.gemini.api_key');
+
+        if (is_string($single) && trim($single) !== '') {
+            $keys[] = $single;
+        }
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn ($key): string => is_string($key) ? trim($key) : '',
+            $keys,
+        ))));
+    }
+
     public function isConfigured(): bool
     {
-        return filled(config('services.gemini.api_key'));
+        return $this->getApiKeys() !== [];
     }
 
     /**
@@ -56,10 +90,10 @@ class GeminiTranslator
             return [];
         }
 
-        $apiKey = (string) config('services.gemini.api_key');
+        $apiKeys = $this->getApiKeys();
 
-        if (blank($apiKey)) {
-            throw new RuntimeException('Chưa cấu hình GEMINI_API_KEY trong tệp .env.');
+        if ($apiKeys === []) {
+            throw new RuntimeException('Chưa cấu hình GEMINI_API_KEY hoặc GEMINI_API_KEYS trong tệp .env.');
         }
 
         $model = (string) config('services.gemini.model', 'gemini-4-hydrogen');
@@ -86,50 +120,28 @@ class GeminiTranslator
             ."Input JSON:\n"
             .json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
 
-        try {
-            $response = Http::timeout($timeout)
-                ->withHeaders([
-                    'x-goog-api-key' => $apiKey,
-                ])
-                ->acceptJson()
-                ->asJson()
-                ->post($url, [
-                    'systemInstruction' => [
-                        'parts' => [
-                            ['text' => $systemInstruction],
-                        ],
+        $requestBody = [
+            'systemInstruction' => [
+                'parts' => [
+                    ['text' => $systemInstruction],
+                ],
+            ],
+            'contents' => [
+                [
+                    'role' => 'user',
+                    'parts' => [
+                        ['text' => $userPrompt],
                     ],
-                    'contents' => [
-                        [
-                            'role' => 'user',
-                            'parts' => [
-                                ['text' => $userPrompt],
-                            ],
-                        ],
-                    ],
-                    'generationConfig' => [
-                        'temperature' => 0.2,
-                        'responseMimeType' => 'application/json',
-                    ],
-                ]);
-        } catch (ConnectionException $e) {
-            throw new RuntimeException('Không thể kết nối tới Gemini API: '.$e->getMessage(), 0, $e);
-        }
+                ],
+            ],
+            'generationConfig' => [
+                'temperature' => 0.2,
+                'maxOutputTokens' => 8192,
+                'responseMimeType' => 'application/json',
+            ],
+        ];
 
-        if ($response->failed()) {
-            $apiMessage = data_get($response->json(), 'error.message');
-            $status = $response->status();
-
-            if ($status === 429) {
-                throw new RuntimeException('Gemini API đang vượt giới hạn tốc độ (429). Vui lòng thử lại sau ít phút.');
-            }
-
-            if ($status === 401 || $status === 403) {
-                throw new RuntimeException('Gemini API Key không hợp lệ hoặc chưa được cấp quyền ('.$status.').'.($apiMessage ? ' '.$apiMessage : ''));
-            }
-
-            throw new RuntimeException('Lỗi Gemini API (HTTP '.$status.'): '.($apiMessage ?: $response->body()));
-        }
+        $response = $this->postWithKeyRotation($url, $requestBody, $apiKeys, $timeout);
 
         $rawText = (string) data_get($response->json(), 'candidates.0.content.parts.0.text', '');
 
@@ -160,6 +172,151 @@ class GeminiTranslator
         }
 
         return $translated;
+    }
+
+    /**
+     * Send request to Gemini API, automatically rotating across configured API keys
+     * and failing over immediately when a key hits 429/401/403.
+     *
+     * @param  array<string, mixed>  $requestBody
+     * @param  array<int, string>  $apiKeys
+     */
+    private function postWithKeyRotation(string $url, array $requestBody, array $apiKeys, int $timeout): Response
+    {
+        $orderedKeys = $this->orderKeysForRequest($apiKeys);
+        $lastError = null;
+        $totalKeys = count($orderedKeys);
+
+        foreach ($orderedKeys as $index => $apiKey) {
+            try {
+                $response = Http::timeout($timeout)
+                    ->withHeaders([
+                        'x-goog-api-key' => $apiKey,
+                    ])
+                    ->acceptJson()
+                    ->asJson()
+                    ->post($url, $requestBody);
+            } catch (ConnectionException $e) {
+                throw new RuntimeException('Không thể kết nối tới Gemini API: '.$e->getMessage(), 0, $e);
+            }
+
+            if ($response->successful()) {
+                return $response;
+            }
+
+            $status = $response->status();
+            $apiMessage = data_get($response->json(), 'error.message');
+
+            if ($status === 429) {
+                $this->markKeyCooldown($apiKey, 60);
+                $lastError = $totalKeys > 1
+                    ? "Tất cả {$totalKeys} Gemini API key đang vượt giới hạn tốc độ (429). Vui lòng thử lại sau ít phút hoặc thêm API key mới."
+                    : 'Gemini API đang vượt giới hạn tốc độ (429). Vui lòng thử lại sau ít phút.';
+
+                if ($index + 1 < $totalKeys) {
+                    continue;
+                }
+
+                throw new RuntimeException($lastError);
+            }
+
+            if ($status === 401 || $status === 403) {
+                $this->markKeyCooldown($apiKey, 300);
+                $lastError = 'Gemini API Key không hợp lệ hoặc chưa được cấp quyền ('.$status.').'.($apiMessage ? ' '.$apiMessage : '');
+
+                if ($index + 1 < $totalKeys) {
+                    continue;
+                }
+
+                throw new RuntimeException($lastError);
+            }
+
+            throw new RuntimeException('Lỗi Gemini API (HTTP '.$status.'): '.($apiMessage ?: $response->body()));
+        }
+
+        throw new RuntimeException($lastError ?? 'Không thể gọi Gemini API.');
+    }
+
+    /**
+     * Order keys using round-robin cursor, pushing keys on cooldown to the end.
+     *
+     * @param  array<int, string>  $apiKeys
+     * @return array<int, string>
+     */
+    private function orderKeysForRequest(array $apiKeys): array
+    {
+        $count = count($apiKeys);
+
+        if ($count <= 1) {
+            return $apiKeys;
+        }
+
+        $startIndex = $this->nextCursor($count);
+        $rotated = [];
+
+        for ($i = 0; $i < $count; $i++) {
+            $rotated[] = $apiKeys[($startIndex + $i) % $count];
+        }
+
+        $ready = [];
+        $cooling = [];
+
+        foreach ($rotated as $key) {
+            if ($this->isKeyCoolingDown($key)) {
+                $cooling[] = $key;
+            } else {
+                $ready[] = $key;
+            }
+        }
+
+        return array_merge($ready, $cooling);
+    }
+
+    private function nextCursor(int $count): int
+    {
+        if (app()->runningUnitTests()) {
+            $index = self::$inProcessCursor % $count;
+            self::$inProcessCursor++;
+
+            return $index;
+        }
+
+        try {
+            $next = (int) Cache::increment(self::CURSOR_CACHE_KEY);
+
+            return ($next - 1) % $count;
+        } catch (\Throwable) {
+            $index = self::$inProcessCursor % $count;
+            self::$inProcessCursor++;
+
+            return $index;
+        }
+    }
+
+    private function markKeyCooldown(string $apiKey, int $seconds): void
+    {
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
+        try {
+            Cache::put(self::COOLDOWN_PREFIX.sha1($apiKey), true, now()->addSeconds($seconds));
+        } catch (\Throwable) {
+            // Ignore cache failures; in-request rotation still works.
+        }
+    }
+
+    private function isKeyCoolingDown(string $apiKey): bool
+    {
+        if (app()->runningUnitTests()) {
+            return false;
+        }
+
+        try {
+            return Cache::has(self::COOLDOWN_PREFIX.sha1($apiKey));
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

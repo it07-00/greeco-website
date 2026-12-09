@@ -32,6 +32,7 @@ class GeminiTranslationTest extends TestCase
 
         config([
             'services.gemini.api_key' => 'test-gemini-key',
+            'services.gemini.api_keys' => [],
             'services.gemini.model' => 'gemini-4-hydrogen',
             'services.gemini.timeout' => 30,
         ]);
@@ -358,5 +359,31 @@ class GeminiTranslationTest extends TestCase
             ->assertOk()
             ->assertSee('Green Economy News')
             ->assertSee('Article content about', false);
+    }
+
+    public function test_rotates_and_fails_over_across_multiple_api_keys_on_429(): void
+    {
+        config([
+            'services.gemini.api_key' => 'key-primary',
+            'services.gemini.api_keys' => ['key-1', 'key-2', 'key-primary'],
+        ]);
+
+        $translator = app(GeminiTranslator::class);
+        $this->assertSame(['key-1', 'key-2', 'key-primary'], $translator->getApiKeys());
+
+        Http::fake([
+            '*' => Http::sequence()
+                ->push(['error' => ['message' => 'Quota exceeded']], 429)
+                ->push([
+                    'candidates' => [[
+                        'content' => ['parts' => [['text' => json_encode(['text' => 'Green Economy'])]]],
+                    ]],
+                ], 200),
+        ]);
+
+        $translated = $translator->translateText('Kinh tế xanh');
+
+        $this->assertSame('Green Economy', $translated);
+        Http::assertSentCount(2);
     }
 }

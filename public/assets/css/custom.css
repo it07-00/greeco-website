@@ -2600,6 +2600,24 @@ p, .lead {
     background: #f0fdfa;
 }
 
+.header-search-icon-close {
+    display: none;
+}
+
+.header-search-wrap.is-open .header-search-btn {
+    border-color: #ef4444;
+    color: #ef4444;
+    background: #ffffff;
+}
+
+.header-search-wrap.is-open .header-search-icon-open {
+    display: none;
+}
+
+.header-search-wrap.is-open .header-search-icon-close {
+    display: block;
+}
+
 .lang-pill-btn {
     height: 40px;
     padding: 0 7px 0 12px;
@@ -2695,20 +2713,21 @@ p, .lead {
 /* Header Search Popover */
 .header-search-popover {
     position: absolute;
-    top: calc(100% + 10px);
+    top: calc(100% + 12px);
     right: 0;
-    width: 320px;
-    max-width: calc(100vw - 32px);
+    width: 410px;
+    max-width: calc(100vw - 24px);
     background: #ffffff;
     border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
-    padding: 12px;
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.16);
+    padding: 18px 18px 14px;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-6px);
     transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
     z-index: 1200;
+    text-align: left;
 }
 
 .header-search-wrap.is-open .header-search-popover {
@@ -2717,48 +2736,33 @@ p, .lead {
     transform: translateY(0);
 }
 
-.header-search-tabs {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 10px;
-}
-
-.header-search-tab {
-    flex: 1;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #475569;
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 5px 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.header-search-tab.is-active {
-    background: #008f79;
-    border-color: #008f79;
-    color: #ffffff;
-}
-
 .header-search-form {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 6px;
+    margin-bottom: 16px;
+}
+
+.header-search-input-icon {
+    position: absolute;
+    left: 16px;
+    color: #6b7280;
+    display: inline-flex;
+    align-items: center;
+    pointer-events: none;
 }
 
 .header-search-input {
-    flex: 1;
-    min-width: 0;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid #d1d5db;
+    width: 100%;
+    height: 44px;
+    padding: 0 16px 0 44px;
+    border: 1px solid #9ca3af;
     border-radius: 9999px;
-    font-size: 0.875rem;
-    color: #0f172a;
+    font-size: 0.94rem;
+    color: #111827;
     background: #ffffff;
     outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .header-search-input:focus {
@@ -2766,23 +2770,81 @@ p, .lead {
     box-shadow: 0 0 0 3px rgba(0, 143, 121, 0.14);
 }
 
-.header-search-submit {
-    width: 38px;
-    height: 38px;
-    flex-shrink: 0;
-    border: none;
+.header-search-heading {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 12px;
+}
+
+.header-search-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 310px;
+    overflow-y: auto;
+}
+
+.header-search-item {
+    display: flex !important;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 9px 8px;
+    border-radius: 10px;
+    color: #1f2937 !important;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.header-search-item:hover {
+    background-color: #f3f4f6;
+    color: #008f79 !important;
+}
+
+.header-search-check {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
     border-radius: 9999px;
-    background: #008f79;
+    background: #111827;
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
+    flex-shrink: 0;
 }
 
-.header-search-submit:hover {
-    background: #047857;
+.header-search-item:hover .header-search-check {
+    background: #008f79;
+}
+
+.header-search-item-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.header-search-item-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #047857;
+    background: #ecfdf5;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.header-search-empty {
+    padding: 14px 8px;
+    font-size: 0.875rem;
+    color: #6b7280;
+    text-align: center;
 }
 
 @media (max-width: 767px) {
@@ -2803,6 +2865,6 @@ p, .lead {
 
     .header-search-popover {
         right: -52px;
-        width: 280px;
+        width: 320px;
     }
 }

@@ -88,8 +88,11 @@
                     </div>
                     <div class="de-flex-col">
                         <div class="menu_side_area">
+                            @php
+                                $featuredHeaderServices = \App\Support\MainServiceCategories::get()->take(5);
+                            @endphp
                             <div class="header-tools-group">
-                                <div class="header-search-wrap" data-header-search>
+                                <div class="header-search-wrap" data-header-search data-suggest-url="{{ website_route('search.suggest') }}">
                                     <button
                                         type="button"
                                         class="header-search-btn"
@@ -97,37 +100,60 @@
                                         aria-expanded="false"
                                         data-search-toggle
                                     >
-                                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg class="header-search-icon-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <circle cx="11" cy="11" r="7" />
                                             <line x1="20" y1="20" x2="16.65" y2="16.65" />
+                                        </svg>
+                                        <svg class="header-search-icon-close" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
                                         </svg>
                                     </button>
 
                                     <div class="header-search-popover" data-search-popover>
-                                        <div class="header-search-tabs" role="tablist">
-                                            <button type="button" class="header-search-tab is-active" data-search-action="{{ website_route('services.dao-tao') }}">{{ __('Khóa học') }}</button>
-                                            <button type="button" class="header-search-tab" data-search-action="{{ website_route('posts.index') }}">{{ __('Tin tức') }}</button>
-                                        </div>
                                         <form method="GET" action="{{ website_route('services.dao-tao') }}" class="header-search-form" data-search-form>
                                             @if (app()->getLocale() === 'en')
                                                 <input type="hidden" name="lang" value="en">
                                             @endif
+                                            <span class="header-search-input-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <circle cx="11" cy="11" r="7" />
+                                                    <line x1="20" y1="20" x2="16.65" y2="16.65" />
+                                                </svg>
+                                            </span>
                                             <input
                                                 type="search"
                                                 name="search"
                                                 class="header-search-input"
-                                                placeholder="{{ __('Tìm kiếm khóa học, bài viết...') }}"
+                                                placeholder="{{ __('Tìm kiếm...') }}"
                                                 autocomplete="off"
                                                 data-search-input
-                                                required
                                             >
-                                            <button type="submit" class="header-search-submit" aria-label="{{ __('Tìm kiếm') }}">
-                                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <circle cx="11" cy="11" r="7" />
-                                                    <line x1="20" y1="20" x2="16.65" y2="16.65" />
-                                                </svg>
-                                            </button>
                                         </form>
+
+                                        <div class="header-search-section" data-search-default>
+                                            <div class="header-search-heading">{{ __('Dịch vụ nổi bật') }}</div>
+                                            <ul class="header-search-list">
+                                                @foreach ($featuredHeaderServices as $item)
+                                                    <li>
+                                                        <a href="{{ $item['url'] }}" class="header-search-item">
+                                                            <span class="header-search-check" aria-hidden="true">
+                                                                <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                                    <path d="M3.5 8.5L6.5 11.5L12.5 5" />
+                                                                </svg>
+                                                            </span>
+                                                            <span class="header-search-item-title">{{ $item['name'] }}</span>
+                                                        </a>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+
+                                        <div class="header-search-section d-none" data-search-results-wrap>
+                                            <div class="header-search-heading">{{ __('Kết quả tìm kiếm') }}</div>
+                                            <ul class="header-search-list" data-search-results></ul>
+                                            <div class="header-search-empty d-none" data-search-empty>{{ __('Không tìm thấy kết quả phù hợp.') }}</div>
+                                        </div>
                                     </div>
                                 </div>
 

@@ -236,6 +236,13 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
             }
 
             if (searchToggle && searchWrap) {
+                var searchDefault = searchWrap.querySelector('[data-search-default]');
+                var searchResultsWrap = searchWrap.querySelector('[data-search-results-wrap]');
+                var searchResultsList = searchWrap.querySelector('[data-search-results]');
+                var searchEmpty = searchWrap.querySelector('[data-search-empty]');
+                var suggestUrl = searchWrap.getAttribute('data-suggest-url');
+                var searchTimer = null;
+
                 searchToggle.addEventListener('click', function(e) {
                     e.stopPropagation();
                     var willOpen = !searchWrap.classList.contains('is-open');
@@ -247,18 +254,66 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                     }
                 });
 
-                searchWrap.querySelectorAll('[data-search-action]').forEach(function(tabBtn) {
-                    tabBtn.addEventListener('click', function() {
-                        searchWrap.querySelectorAll('[data-search-action]').forEach(function(b) {
-                            b.classList.remove('is-active');
-                        });
-                        tabBtn.classList.add('is-active');
-                        if (searchForm) {
-                            searchForm.setAttribute('action', tabBtn.getAttribute('data-search-action'));
+                if (searchInput && suggestUrl) {
+                    searchInput.addEventListener('input', function() {
+                        var q = searchInput.value.trim();
+                        clearTimeout(searchTimer);
+
+                        if (q.length < 2) {
+                            if (searchDefault) searchDefault.classList.remove('d-none');
+                            if (searchResultsWrap) searchResultsWrap.classList.add('d-none');
+                            return;
                         }
-                        if (searchInput) searchInput.focus();
+
+                        searchTimer = setTimeout(function() {
+                            var url = new URL(suggestUrl, window.location.origin);
+                            url.searchParams.set('q', q);
+
+                            fetch(url.toString(), { headers: { 'Accept': 'application/json' } })
+                                .then(function(r) { return r.json(); })
+                                .then(function(data) {
+                                    if (searchDefault) searchDefault.classList.add('d-none');
+                                    if (searchResultsWrap) searchResultsWrap.classList.remove('d-none');
+                                    if (!searchResultsList) return;
+
+                                    searchResultsList.innerHTML = '';
+                                    var items = (data && Array.isArray(data.items)) ? data.items : [];
+
+                                    if (items.length === 0) {
+                                        if (searchEmpty) searchEmpty.classList.remove('d-none');
+                                        return;
+                                    }
+
+                                    if (searchEmpty) searchEmpty.classList.add('d-none');
+                                    items.forEach(function(item) {
+                                        var li = document.createElement('li');
+                                        var a = document.createElement('a');
+                                        a.className = 'header-search-item';
+                                        a.href = item.url;
+
+                                        var check = document.createElement('span');
+                                        check.className = 'header-search-check';
+                                        check.innerHTML = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5L6.5 11.5L12.5 5" /></svg>';
+
+                                        var title = document.createElement('span');
+                                        title.className = 'header-search-item-title';
+                                        title.textContent = item.title;
+
+                                        var badge = document.createElement('span');
+                                        badge.className = 'header-search-item-badge';
+                                        badge.textContent = item.badge;
+
+                                        a.appendChild(check);
+                                        a.appendChild(title);
+                                        a.appendChild(badge);
+                                        li.appendChild(a);
+                                        searchResultsList.appendChild(li);
+                                    });
+                                })
+                                .catch(function() {});
+                        }, 220);
                     });
-                });
+                }
             }
 
             document.addEventListener('click', function(e) {

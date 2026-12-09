@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SlugController;
@@ -91,6 +92,11 @@ Route::post('/lien-he', [ContactController::class, 'store'])->name('contact.stor
 Route::post('/analytics/cta', [AnalyticsController::class, 'trackCta'])
     ->middleware('throttle:120,1')
     ->name('analytics.cta');
+
+// Tìm kiếm nhanh trên header
+Route::get('/tim-kiem-nhanh', [SearchController::class, 'suggest'])
+    ->middleware('throttle:60,1')
+    ->name('search.suggest');
 
 // Sitemap.xml
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');

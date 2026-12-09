@@ -59,7 +59,7 @@
             align-items: center;
             display: grid;
             gap: clamp(36px, 4vw, 60px);
-            grid-template-columns: minmax(0, 1.35fr) minmax(320px, .65fr);
+            grid-template-columns: minmax(0, 1.15fr) minmax(340px, .85fr);
         }
 
         .course-breadcrumbs {
@@ -181,45 +181,26 @@
         }
 
         .course-hero-visual {
-            aspect-ratio: 4 / 5;
-            border-radius: 4px 32px 4px 32px;
-            box-shadow: 24px 24px 0 var(--course-mint);
-            max-height: 430px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 143, 121, .12);
+            border-radius: 16px;
+            box-shadow: 18px 18px 0 var(--course-mint);
             overflow: hidden;
             position: relative;
         }
 
-        .course-hero-visual::after {
-            background: linear-gradient(180deg, transparent 60%, rgba(3, 34, 28, .36));
-            content: '';
-            inset: 0;
-            pointer-events: none;
-            position: absolute;
-            z-index: 2;
-        }
-
-        .course-hero-visual::before {
-            background: linear-gradient(90deg, #f8fbfa 0%, #f8fbfa 45%, rgba(248, 251, 250, 0) 100%);
-            content: '';
-            inset: 0 auto 0 0;
-            pointer-events: none;
-            position: absolute;
-            width: 18%;
-            z-index: 3;
-        }
-
         .course-hero-visual img {
-            height: 100%;
-            object-fit: cover;
-            object-position: 78% center;
-            transform: scale(1.85);
-            transform-origin: 78% center;
-            transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+            display: block;
+            height: auto;
+            max-height: 440px;
+            object-fit: contain;
+            object-position: center;
+            transition: transform .5s cubic-bezier(.2, .8, .2, 1);
             width: 100%;
         }
 
         .course-hero-visual:hover img {
-            transform: scale(1.9);
+            transform: scale(1.03);
         }
 
         .course-curriculum {
@@ -609,9 +590,9 @@
 
                     <div class="course-hero-visual" data-scale-reveal>
                         <img
-                            src="{{ $ogImage }}"
-                            width="900"
-                            height="1100"
+                            src="{{ $course->image ? asset('storage/' . $course->image) : asset('assets/images/services/iso-9001-course.png') }}"
+                            width="1200"
+                            height="800"
                             alt="{{ $course->title }}"
                             fetchpriority="high"
                             decoding="async"

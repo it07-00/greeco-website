@@ -2546,3 +2546,16 @@ blockquote .blockquote-footer {
     transform: none !important;
     box-shadow: none !important;
 }
+
+/* ==========================================================================
+   Typography Line-Wrapping Balance (Prevent Single Orphan Words)
+   ========================================================================== */
+h1, h2, h3, h4,
+.h1, .h2, .h3, .h4,
+.subtitle {
+    text-wrap: balance;
+}
+
+p, .lead {
+    text-wrap: pretty;
+}

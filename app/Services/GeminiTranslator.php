@@ -282,9 +282,14 @@ class GeminiTranslator
         }
 
         try {
-            $next = (int) Cache::increment(self::CURSOR_CACHE_KEY);
+            $next = Cache::increment(self::CURSOR_CACHE_KEY);
 
-            return ($next - 1) % $count;
+            if ($next === false || (int) $next < 1) {
+                Cache::put(self::CURSOR_CACHE_KEY, 1, now()->addDay());
+                $next = 1;
+            }
+
+            return (((int) $next - 1) % $count + $count) % $count;
         } catch (\Throwable) {
             $index = self::$inProcessCursor % $count;
             self::$inProcessCursor++;

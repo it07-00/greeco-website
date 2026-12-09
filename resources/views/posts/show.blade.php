@@ -26,9 +26,25 @@
 
 @push('styles')
     <style>
+        #wrapper:has(.posts-show-page) {
+            overflow: visible !important;
+            overflow-x: clip !important;
+        }
+
         .posts-show-page {
             padding-bottom: 90px;
             background-color: #f8fafc;
+        }
+
+        .posts-show-page > section:not(#subheader) {
+            overflow: visible !important;
+        }
+
+        @media (min-width: 992px) {
+            .post-sidebar-sticky {
+                position: sticky;
+                top: 100px;
+            }
         }
 
         #subheader.article-hero-header {
@@ -134,8 +150,7 @@
 
         .post-text h2 {
             font-size: 1.6rem;
-            border-left: 4px solid #008f79;
-            padding-left: 14px;
+            border-left: none;
         }
 
         .post-text h3 {
@@ -458,49 +473,51 @@
 
                     <!-- Sidebar -->
                     <div class="col-lg-4">
-                        <!-- Related Posts Card -->
-                        <div class="sidebar-widget-card">
-                            <h4 class="sidebar-widget-title">{{ __('Bài viết liên quan') }}</h4>
-                            @if($relatedPosts->isNotEmpty())
-                                <div class="d-flex flex-column">
-                                    @foreach($relatedPosts as $relPost)
-                                        <div class="related-post-item">
-                                            <img src="{{ $relPost->thumbnail ? asset('storage/' . $relPost->thumbnail) : asset('assets/images/blog-thumbnail/2.webp') }}" alt="{{ $relPost->title }}" class="related-post-img" loading="lazy" decoding="async">
-                                            <div>
-                                                <a href="{{ website_route('slug.show', $relPost->slug) }}" class="related-post-title">{{ $relPost->title }}</a>
-                                                <small class="text-muted d-block mt-1">
-                                                    <i class="fa-regular fa-eye me-1"></i>{{ number_format($relPost->views_count ?? 0) }} {{ __('lượt xem') }}
-                                                </small>
+                        <div class="post-sidebar-sticky">
+                            <!-- Related Posts Card -->
+                            <div class="sidebar-widget-card">
+                                <h4 class="sidebar-widget-title">{{ __('Bài viết liên quan') }}</h4>
+                                @if($relatedPosts->isNotEmpty())
+                                    <div class="d-flex flex-column">
+                                        @foreach($relatedPosts as $relPost)
+                                            <div class="related-post-item">
+                                                <img src="{{ $relPost->thumbnail ? asset('storage/' . $relPost->thumbnail) : asset('assets/images/blog-thumbnail/2.webp') }}" alt="{{ $relPost->title }}" class="related-post-img" loading="lazy" decoding="async">
+                                                <div>
+                                                    <a href="{{ website_route('slug.show', $relPost->slug) }}" class="related-post-title">{{ $relPost->title }}</a>
+                                                    <small class="text-muted d-block mt-1">
+                                                        <i class="fa-regular fa-eye me-1"></i>{{ number_format($relPost->views_count ?? 0) }} {{ __('lượt xem') }}
+                                                    </small>
+                                                </div>
                                             </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @else
-                                <p class="text-muted small mb-0">{{ __('Không có bài viết liên quan khác.') }}</p>
-                            @endif
-                        </div>
-                        
-                        <!-- Popular Tags Card -->
-                        <div class="sidebar-widget-card">
-                            <h4 class="sidebar-widget-title">{{ __('Từ khóa phổ biến') }}</h4>
-                            <div class="d-flex flex-wrap">
-                                <a href="{{ website_route('posts.index', ['tag' => __('Kinh tế xanh')]) }}" rel="nofollow" class="tag-pill">{{ __('Kinh tế xanh') }}</a>
-                                <a href="{{ website_route('posts.index', ['tag' => 'ESG']) }}" rel="nofollow" class="tag-pill">ESG</a>
-                                <a href="{{ website_route('posts.index', ['tag' => 'Net Zero']) }}" rel="nofollow" class="tag-pill">Net Zero</a>
-                                <a href="{{ website_route('posts.index', ['tag' => 'Carbon']) }}" rel="nofollow" class="tag-pill">Carbon</a>
-                                <a href="{{ website_route('posts.index', ['tag' => __('Môi trường')]) }}" rel="nofollow" class="tag-pill">{{ __('Môi trường') }}</a>
-                                <a href="{{ website_route('posts.index', ['tag' => __('Tái chế')]) }}" rel="nofollow" class="tag-pill">{{ __('Tái chế') }}</a>
-                                <a href="{{ website_route('posts.index', ['tag' => __('Bền vững')]) }}" rel="nofollow" class="tag-pill">{{ __('Bền vững') }}</a>
-                                <a href="{{ website_route('posts.index', ['tag' => __('Tuần hoàn')]) }}" rel="nofollow" class="tag-pill">{{ __('Tuần hoàn') }}</a>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <p class="text-muted small mb-0">{{ __('Không có bài viết liên quan khác.') }}</p>
+                                @endif
                             </div>
-                        </div>
 
-                        <!-- Consultation CTA Card -->
-                        <div class="sidebar-widget-card bg-light border-0 text-center py-4">
-                            <i class="fa-solid fa-lightbulb text-success fs-1 mb-3"></i>
-                            <h5 class="fw-bold text-dark mb-2">{{ __('Tư vấn Phát triển Bền vững') }}</h5>
-                            <p class="text-secondary small mb-4">{{ __('Liên hệ Viện GREECO để được tư vấn chuyên sâu về tín chỉ carbon, ESG và chuẩn hóa quốc tế.') }}</p>
-                            <a href="{{ website_route('contact') }}" class="btn btn-success text-white rounded-pill px-4 py-2 fw-bold w-100 shadow-sm">{{ __('Liên hệ ngay') }}</a>
+                            <!-- Popular Tags Card -->
+                            <div class="sidebar-widget-card">
+                                <h4 class="sidebar-widget-title">{{ __('Từ khóa phổ biến') }}</h4>
+                                <div class="d-flex flex-wrap">
+                                    <a href="{{ website_route('posts.index', ['tag' => __('Kinh tế xanh')]) }}" rel="nofollow" class="tag-pill">{{ __('Kinh tế xanh') }}</a>
+                                    <a href="{{ website_route('posts.index', ['tag' => 'ESG']) }}" rel="nofollow" class="tag-pill">ESG</a>
+                                    <a href="{{ website_route('posts.index', ['tag' => 'Net Zero']) }}" rel="nofollow" class="tag-pill">Net Zero</a>
+                                    <a href="{{ website_route('posts.index', ['tag' => 'Carbon']) }}" rel="nofollow" class="tag-pill">Carbon</a>
+                                    <a href="{{ website_route('posts.index', ['tag' => __('Môi trường')]) }}" rel="nofollow" class="tag-pill">{{ __('Môi trường') }}</a>
+                                    <a href="{{ website_route('posts.index', ['tag' => __('Tái chế')]) }}" rel="nofollow" class="tag-pill">{{ __('Tái chế') }}</a>
+                                    <a href="{{ website_route('posts.index', ['tag' => __('Bền vững')]) }}" rel="nofollow" class="tag-pill">{{ __('Bền vững') }}</a>
+                                    <a href="{{ website_route('posts.index', ['tag' => __('Tuần hoàn')]) }}" rel="nofollow" class="tag-pill">{{ __('Tuần hoàn') }}</a>
+                                </div>
+                            </div>
+
+                            <!-- Consultation CTA Card -->
+                            <div class="sidebar-widget-card bg-light border-0 text-center py-4">
+                                <i class="fa-solid fa-lightbulb text-success fs-1 mb-3"></i>
+                                <h5 class="fw-bold text-dark mb-2">{{ __('Tư vấn Phát triển Bền vững') }}</h5>
+                                <p class="text-secondary small mb-4">{{ __('Liên hệ Viện GREECO để được tư vấn chuyên sâu về tín chỉ carbon, ESG và chuẩn hóa quốc tế.') }}</p>
+                                <a href="{{ website_route('contact') }}" class="btn btn-success text-white rounded-pill px-4 py-2 fw-bold w-100 shadow-sm">{{ __('Liên hệ ngay') }}</a>
+                            </div>
                         </div>
                     </div>
                 </div>

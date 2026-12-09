@@ -28,7 +28,7 @@ class HomeController extends Controller
 
         $featuredProjects = Project::query()
             ->where('is_active', true)
-            ->where('is_featured', true)
+            ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->limit(6)
             ->get();

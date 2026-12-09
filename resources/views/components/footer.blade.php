@@ -8,15 +8,26 @@
                         width="678" height="222" class="footer-logo-text" alt="GREECO Logo">
                 </div>
                 <div class="spacer-20"></div>
-                <p style="font-weight: 800;">{{ __('Viện Nghiên cứu và Phát triển Kinh tế Xanh (GREECO) là đơn vị khoa học công nghệ hàng đầu, chuyên nghiên cứu, tư vấn và chuyển giao các giải pháp phát triển bền vững, kinh tế tuần hoàn và ứng phó biến đổi khí hậu.') }}</p>
+                <p style="font-weight: 400; color: #475569; line-height: 1.75;">{{ __('Viện Nghiên cứu và Phát triển Kinh tế Xanh (GREECO) là đơn vị khoa học công nghệ hàng đầu, chuyên nghiên cứu, tư vấn và chuyển giao các giải pháp phát triển bền vững, kinh tế tuần hoàn và ứng phó biến đổi khí hậu.') }}</p>
 
-                <div class="social-icons mb-sm-30">
-                    <a href="{{ setting('facebook_url', 'https://www.facebook.com/greecoofficial?locale=vi_VN') }}" aria-label="{{ __('GREECO trên Facebook') }}"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
-                    <a href="{{ setting('twitter_url', '#') }}" aria-label="{{ __('GREECO trên X (Twitter)') }}"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
-                    <a href="{{ setting('instagram_url', '#') }}" aria-label="{{ __('GREECO trên Instagram') }}"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
-                    <a href="{{ setting('youtube_url', '#') }}" aria-label="{{ __('GREECO trên YouTube') }}"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
-                    <a href="{{ setting('whatsapp_url', '#') }}" aria-label="{{ __('Liên hệ GREECO qua WhatsApp') }}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
-                </div>
+                @php
+                    $footerSocials = array_filter([
+                        ['url' => setting('facebook_url', 'https://www.facebook.com/greecoofficial?locale=vi_VN'), 'icon' => 'fa-brands fa-facebook-f', 'label' => __('GREECO trên Facebook')],
+                        ['url' => setting('twitter_url'), 'icon' => 'fa-brands fa-x-twitter', 'label' => __('GREECO trên X (Twitter)')],
+                        ['url' => setting('instagram_url'), 'icon' => 'fa-brands fa-instagram', 'label' => __('GREECO trên Instagram')],
+                        ['url' => setting('youtube_url'), 'icon' => 'fa-brands fa-youtube', 'label' => __('GREECO trên YouTube')],
+                        ['url' => setting('whatsapp_url'), 'icon' => 'fa-brands fa-whatsapp', 'label' => __('Liên hệ GREECO qua WhatsApp')],
+                    ], fn (array $item) => filled($item['url']) && trim((string) $item['url']) !== '#');
+                @endphp
+                @if ($footerSocials !== [])
+                    <div class="social-icons mb-sm-30">
+                        @foreach ($footerSocials as $social)
+                            <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ $social['label'] }}">
+                                <i class="{{ $social['icon'] }}" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <div class="col-lg-4 col-sm-12">

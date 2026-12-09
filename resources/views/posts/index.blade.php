@@ -70,6 +70,61 @@
 
         <section>
             <div class="container">
+                @php
+                    $activeCategory = $activeCategory ?? '';
+                @endphp
+                <div class="posts-filter-bar mb-4">
+                    <div class="posts-category-chips">
+                        <a href="{{ website_route('posts.index', array_filter(['search' => $activeTag ?: null])) }}"
+                            class="posts-cat-chip {{ $activeCategory === '' ? 'is-active' : '' }}">
+                            {{ __('Tất cả') }}
+                        </a>
+                        @foreach($categories as $category)
+                            <a href="{{ website_route('posts.index', array_filter(['category' => $category->slug, 'search' => $activeTag ?: null])) }}"
+                                class="posts-cat-chip {{ $activeCategory === $category->slug ? 'is-active' : '' }}">
+                                {{ $category->name }}
+                            </a>
+                        @endforeach
+                    </div>
+
+                    <form method="GET" action="{{ website_route('posts.index') }}" class="posts-search-form">
+                        @if (app()->getLocale() === 'en')
+                            <input type="hidden" name="lang" value="en">
+                        @endif
+                        @if ($activeCategory !== '')
+                            <input type="hidden" name="category" value="{{ $activeCategory }}">
+                        @endif
+                        <input
+                            type="search"
+                            name="search"
+                            value="{{ $activeTag }}"
+                            placeholder="{{ __('Tìm kiếm bài viết...') }}"
+                            class="posts-search-input"
+                        >
+                        <button type="submit" class="posts-search-btn" aria-label="{{ __('Tìm kiếm') }}">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+                </div>
+
+                @if ($hasActiveTag || $activeCategory !== '')
+                    <div class="posts-active-filter mb-4">
+                        <span>
+                            {{ __('Đang lọc theo:') }}
+                            @if ($activeCategory !== '')
+                                <strong>{{ optional($categories->firstWhere('slug', $activeCategory))->name ?? $activeCategory }}</strong>
+                            @endif
+                            @if ($hasActiveTag)
+                                @if ($activeCategory !== '') • @endif
+                                <strong>"{{ $activeTag }}"</strong>
+                            @endif
+                        </span>
+                        <a href="{{ website_route('posts.index') }}" class="posts-clear-filter">
+                            <i class="fa-solid fa-xmark me-1"></i>{{ __('Xóa lọc') }}
+                        </a>
+                    </div>
+                @endif
+
                 <div class="row g-4">
                     @if($posts->isNotEmpty())
                         @foreach($posts as $post)

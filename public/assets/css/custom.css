@@ -2868,3 +2868,151 @@ p, .lead {
         width: 320px;
     }
 }
+
+/* ==========================================================================
+   Header Active Menu Highlight, Posts Filter Bar & Service Card Hover Scrim
+   ========================================================================== */
+header #mainmenu > li > a.is-active {
+    color: #1f8a45 !important;
+    font-weight: 700 !important;
+    position: relative;
+}
+
+@media (min-width: 992px) {
+    header #mainmenu > li > a.is-active::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 6px;
+        bottom: 22px;
+        height: 2.5px;
+        border-radius: 9999px;
+        background: #1f8a45;
+    }
+}
+
+.service-hover-scrim {
+    background: linear-gradient(180deg, rgba(9, 44, 34, 0.35) 0%, rgba(9, 44, 34, 0.72) 100%) !important;
+}
+
+.posts-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+}
+
+.posts-category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.posts-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 15px;
+    border-radius: 9999px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155 !important;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.18s ease;
+}
+
+.posts-cat-chip:hover {
+    border-color: #008f79;
+    color: #008f79 !important;
+    background: #f0fdfa;
+}
+
+.posts-cat-chip.is-active {
+    background: #008f79;
+    border-color: #008f79;
+    color: #ffffff !important;
+}
+
+.posts-search-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 240px;
+    flex: 0 1 300px;
+}
+
+.posts-search-input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    color: #0f172a;
+    outline: none;
+}
+
+.posts-search-input:focus {
+    border-color: #008f79;
+    box-shadow: 0 0 0 3px rgba(0, 143, 121, 0.14);
+}
+
+.posts-search-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 9999px;
+    background: #008f79;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.posts-search-btn:hover {
+    background: #047857;
+}
+
+.posts-active-filter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    color: #115e59;
+}
+
+.posts-clear-filter {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid #5eead4;
+    color: #0f766e !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none !important;
+}
+
+.posts-clear-filter:hover {
+    background: #008f79;
+    border-color: #008f79;
+    color: #ffffff !important;
+}

@@ -487,6 +487,10 @@
             .course-mobile-action .course-button {
                 width: 100%;
             }
+
+            .floating-contact-buttons {
+                bottom: 84px !important;
+            }
         }
 
         @media (max-width: 575px) {

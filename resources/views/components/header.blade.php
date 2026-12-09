@@ -61,8 +61,8 @@
                     <div class="de-flex-col header-col-mid">
                         <!-- mainmenu begin -->
                         <ul id="mainmenu">
-                            <li><a class="menu-item" href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li><a class="menu-item" href="{{ website_route('about') }}">{{ __('Giới thiệu') }}</a>
+                            <li><a class="menu-item {{ request()->routeIs('home') ? 'is-active' : '' }}" href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
+                            <li><a class="menu-item {{ request()->routeIs('about', 'team', 'capability-profile', 'gallery') ? 'is-active' : '' }}" href="{{ website_route('about') }}">{{ __('Giới thiệu') }}</a>
                                 <ul>
                                     <li><a href="{{ website_route('about') }}">{{ __('Giới thiệu') }}</a></li>
                                     <li><a href="{{ website_route('team') }}">{{ __('Ban lãnh đạo & Chuyên gia') }}</a></li>
@@ -70,8 +70,8 @@
                                     <li><a href="{{ website_route('gallery') }}">{{ __('Thư viện ảnh') }}</a></li>
                                 </ul>
                             </li>
-                            <li><a class="menu-item" href="{{ website_route('posts.index') }}">{{ __('Tin tức') }}</a></li>
-                            <li><a class="menu-item" href="{{ website_route('services.index') }}">{{ __('Lĩnh vực hoạt động') }}</a>
+                            <li><a class="menu-item {{ request()->routeIs('posts.*') ? 'is-active' : '' }}" href="{{ website_route('posts.index') }}">{{ __('Tin tức') }}</a></li>
+                            <li><a class="menu-item {{ request()->routeIs('services.*', 'course-registration.*') ? 'is-active' : '' }}" href="{{ website_route('services.index') }}">{{ __('Lĩnh vực hoạt động') }}</a>
                                 <ul>
                                     <li><a href="{{ website_route('services.dao-tao') }}">{{ __('Đào tạo & Bồi dưỡng') }}</a></li>
                                     <li><a href="{{ website_route('services.tu-van') }}">{{ __('Dịch vụ Tư vấn') }}</a></li>
@@ -80,9 +80,8 @@
                                     <li><a href="{{ website_route('services.hoi-thao') }}">{{ __('Hội thảo & Truyền thông') }}</a></li>
                                 </ul>
                             </li>
-                            <li><a class="menu-item" href="{{ website_route('library') }}">{{ __('Văn bản pháp luật') }}</a></li>
-                            <li><a class="menu-item" href="{{ website_route('projects.index') }}">{{ __('Dự án & Nghiên cứu') }}</a></li>
-                            <li><a class="menu-item" href="{{ website_route('contact') }}">{{ __('Liên hệ') }}</a></li>
+                            <li><a class="menu-item {{ request()->routeIs('library') ? 'is-active' : '' }}" href="{{ website_route('library') }}">{{ __('Văn bản pháp luật') }}</a></li>
+                            <li><a class="menu-item {{ request()->routeIs('projects.*') ? 'is-active' : '' }}" href="{{ website_route('projects.index') }}">{{ __('Dự án & Nghiên cứu') }}</a></li>
                         </ul>
                         <!-- mainmenu end -->
                     </div>

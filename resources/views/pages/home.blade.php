@@ -163,7 +163,7 @@
                                         <img src="{{ setting('logo_icon') ? asset('storage/' . setting('logo_icon')) : asset('assets/images/logo-icon.webp') }}" width="166" height="166" class="abs abs-centered w-20"
                                             style="height: auto;" loading="lazy" decoding="async"
                                             alt="GREECO icon">
-                                        <div class="abs bg-color z-2 top-0 w-100 h-100 hover-op-1"></div>
+                                        <div class="abs z-2 top-0 w-100 h-100 hover-op-1 service-hover-scrim"></div>
                                         <div class="abs z-2 bottom-0 mb-3 w-100 text-center hover-op-0">
                                             <h4 class="mb-3">{{ $category['name'] }}</h4>
                                         </div>

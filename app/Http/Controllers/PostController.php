@@ -13,12 +13,18 @@ class PostController extends Controller
         $filters = $request->validate([
             'tag' => ['nullable', 'string', 'max:100'],
             'search' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:150'],
         ]);
         $query = Post::query()
             ->with('category')
             ->published();
 
         $activeTag = trim((string) ($filters['tag'] ?? $filters['search'] ?? ''));
+        $activeCategory = trim((string) ($filters['category'] ?? ''));
+
+        if ($activeCategory !== '') {
+            $query->whereHas('category', fn ($q) => $q->where('slug', $activeCategory));
+        }
 
         if ($activeTag !== '') {
             $query->where(function ($q) use ($activeTag) {
@@ -48,7 +54,7 @@ class PostController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return view('posts.index', compact('posts', 'categories', 'activeTag'));
+        return view('posts.index', compact('posts', 'categories', 'activeTag', 'activeCategory'));
     }
 
     public function show(Post $post)

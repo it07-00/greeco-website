@@ -42,6 +42,7 @@
                                 <li><a href="{{ website_route('services.index') }}">{{ __('Lĩnh vực hoạt động') }}</a></li>
                                 <li><a href="{{ website_route('projects.index') }}">{{ __('Dự án nghiên cứu') }}</a></li>
                                 <li><a href="{{ website_route('posts.index') }}">{{ __('Tin tức') }}</a></li>
+                                <li><a href="{{ website_route('qa.index') }}">{{ __('Hỏi đáp') }}</a></li>
                                 <li><a href="{{ website_route('contact') }}">{{ __('Liên hệ') }}</a></li>
                             </ul>
                         </div>

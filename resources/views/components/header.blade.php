@@ -82,6 +82,7 @@
                             </li>
                             <li><a class="menu-item {{ request()->routeIs('library') ? 'is-active' : '' }}" href="{{ website_route('library') }}">{{ __('Văn bản pháp luật') }}</a></li>
                             <li><a class="menu-item {{ request()->routeIs('projects.*') ? 'is-active' : '' }}" href="{{ website_route('projects.index') }}">{{ __('Dự án & Nghiên cứu') }}</a></li>
+                            <li><a class="menu-item {{ request()->routeIs('qa.*') ? 'is-active' : '' }}" href="{{ website_route('qa.index') }}">{{ __('Hỏi đáp') }}</a></li>
                             <li class="d-lg-none"><a class="menu-item {{ request()->routeIs('contact') ? 'is-active' : '' }}" href="{{ website_route('contact') }}">{{ __('Liên hệ') }}</a></li>
                         </ul>
                         <!-- mainmenu end -->

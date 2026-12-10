@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\QaController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
@@ -83,6 +84,12 @@ Route::get('/du-an/{project:slug}', fn (Project $project) => redirect('/' . $pro
 // Tin tức & Sự kiện
 Route::get('/tin-tuc', [PostController::class, 'index'])->name('posts.index');
 Route::get('/tin-tuc/{post:slug}', fn (Post $post) => redirect('/' . $post->slug, 301));
+
+// Hỏi đáp Chuyên gia & Doanh nghiệp / KCN
+Route::get('/hoi-dap', [QaController::class, 'index'])->name('qa.index');
+Route::post('/hoi-dap', [QaController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('qa.store');
 
 // Liên hệ
 Route::get('/lien-he', [ContactController::class, 'index'])->name('contact');

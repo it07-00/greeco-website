@@ -91,17 +91,71 @@
         }
 
         @media (max-width: 767px) {
+            .posts-show-page > section.py-5 {
+                padding-top: 24px !important;
+                padding-bottom: 32px !important;
+            }
+
             .article-read-card {
-                padding: 20px;
+                padding: 16px 14px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+            }
+
+            .article-read-card > h1 {
+                font-size: 1.4rem !important;
+                line-height: 1.35 !important;
+                margin-bottom: 12px !important;
+            }
+
+            .post-detail-meta {
+                padding: 10px 12px !important;
+                font-size: 0.8rem !important;
+                margin-bottom: 16px !important;
+            }
+
+            .article-lead-box {
+                padding: 14px 16px;
+                font-size: 0.94rem;
+                line-height: 1.6;
+                margin-bottom: 20px;
+            }
+
+            .post-text {
+                font-size: 0.96rem;
+                line-height: 1.75;
+            }
+
+            .post-text h2 {
+                font-size: 1.25rem;
+                margin-top: 24px;
+                margin-bottom: 12px;
+            }
+
+            .post-text h3 {
+                font-size: 1.1rem;
+                margin-top: 20px;
+                margin-bottom: 10px;
+            }
+
+            .post-text h4 {
+                font-size: 1rem;
+                margin-top: 16px;
+                margin-bottom: 8px;
+            }
+
+            .sidebar-widget-card {
+                padding: 18px 16px;
+                margin-bottom: 18px;
             }
         }
 
         .post-detail-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 18px;
+            gap: 8px 0;
             align-items: center;
-            padding: 14px 20px;
+            padding: 12px 18px;
             background: #f8fafc;
             border-radius: 12px;
             border: 1px solid #edf2f7;
@@ -353,22 +407,18 @@
 
                             <!-- Article Metadata Bar -->
                             <div class="post-detail-meta mb-3">
-                                <span class="post-detail-meta__item">
-                                    <i class="fa-solid fa-building me-1"></i>
-                                    <span class="fw-semibold text-dark">{{ __('Viện GREECO') }}</span>
-                                </span>
                                 @if($post->published_at)
                                     <span class="post-detail-meta__item">
-                                        <i class="fa-regular fa-calendar me-1"></i>
+                                        <i class="fa-regular fa-calendar"></i>
                                         <time datetime="{{ $post->published_at->format('Y-m-d') }}">{{ $post->published_at->format('d/m/Y') }}</time>
                                     </span>
                                 @endif
                                 <span class="post-detail-meta__item">
-                                    <i class="fa-regular fa-eye me-1"></i>
+                                    <i class="fa-regular fa-eye"></i>
                                     <span>{{ number_format($post->views_count ?? 0) }} {{ __('lượt xem') }}</span>
                                 </span>
                                 <span class="post-detail-meta__item">
-                                    <i class="fa-regular fa-clock me-1"></i>
+                                    <i class="fa-regular fa-clock"></i>
                                     <span>{{ $readTime }} {{ __('phút đọc') }}</span>
                                 </span>
                             </div>

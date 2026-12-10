@@ -29,14 +29,19 @@ document.addEventListener('DOMContentLoaded', function () {
     const tocHeader = document.createElement('div');
     tocHeader.className = 'post-toc-header d-flex justify-content-between align-items-center';
 
+    const isEnglish = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    const tocHeadingText = isEnglish ? 'Table of Contents' : 'Mục lục bài viết';
+    const tocHideLabel = isEnglish ? '[Hide]' : '[Ẩn]';
+    const tocShowLabel = isEnglish ? '[Show]' : '[Hiện]';
+
     const tocTitle = document.createElement('h5');
     tocTitle.className = 'h6 mb-0 fw-bold d-flex align-items-center text-dark';
-    tocTitle.innerHTML = '<i class="fa-solid fa-list-ol me-2 post-toc-title-icon"></i>Mục lục bài viết';
+    tocTitle.innerHTML = `<i class="fa-solid fa-list-ol me-2 post-toc-title-icon"></i>${tocHeadingText}`;
 
     const toggleBtn = document.createElement('button');
     toggleBtn.className = 'btn btn-link btn-sm text-decoration-none fw-semibold p-1';
     toggleBtn.id = 'toc-toggle-btn';
-    toggleBtn.textContent = '[Ẩn]';
+    toggleBtn.textContent = tocHideLabel;
     toggleBtn.setAttribute('type', 'button');
     toggleBtn.setAttribute('data-bs-toggle', 'collapse');
     toggleBtn.setAttribute('data-bs-target', '#post-toc-list');
@@ -99,13 +104,16 @@ document.addEventListener('DOMContentLoaded', function () {
         a.className = 'text-decoration-none text-secondary d-inline-flex align-items-start post-toc-link';
         a.href = `#${heading.id}`;
 
+        const rawHeadingText = heading.textContent.trim();
+        const cleanedHeadingText = rawHeadingText.replace(/^\d+(?:\.\d+)*\.?\s+/, '').trim() || rawHeadingText;
+
         const numSpan = document.createElement('span');
-        numSpan.className = 'fw-semibold me-2';
+        numSpan.className = 'fw-semibold me-2 flex-shrink-0';
         numSpan.textContent = numbering;
 
         const textSpan = document.createElement('span');
         textSpan.className = 'toc-text';
-        textSpan.textContent = heading.textContent.trim();
+        textSpan.textContent = cleanedHeadingText;
 
         a.appendChild(numSpan);
         a.appendChild(textSpan);
@@ -120,10 +128,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Toggle functionality on Bootstrap collapse events
     tocList.addEventListener('show.bs.collapse', function () {
-        toggleBtn.textContent = '[Ẩn]';
+        toggleBtn.textContent = tocHideLabel;
     });
     tocList.addEventListener('hide.bs.collapse', function () {
-        toggleBtn.textContent = '[Hiện]';
+        toggleBtn.textContent = tocShowLabel;
     });
 
     // Smooth scrolling to headings with offset

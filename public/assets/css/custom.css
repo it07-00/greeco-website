@@ -656,8 +656,23 @@ footer.footer-light .subfooter a:hover {
 
 @media (max-width: 991px) {
     .floating-contact-buttons {
-        bottom: 30px; /* shift down to fit layout on mobile screens */
-        right: 15px;
+        bottom: 24px; /* shift down to fit layout on mobile screens */
+        right: 10px;
+        gap: 8px;
+    }
+
+    .floating-contact-buttons .contact-btn {
+        width: 42px;
+        height: 42px;
+    }
+
+    .floating-contact-buttons .contact-btn i {
+        font-size: 19px;
+    }
+
+    .floating-contact-buttons .contact-btn svg {
+        width: 22px !important;
+        height: 22px !important;
     }
 
     /* Shift contact buttons up on mobile if the bottom action bar is active */
@@ -1695,11 +1710,17 @@ section[style*="background"] a.btn-main.btn-line {
 
 @media (max-width: 576px) {
     .post-detail-meta {
-        row-gap: 0.45rem;
+        row-gap: 0.4rem;
+        column-gap: 0.25rem;
+    }
+
+    .post-detail-meta__item {
+        gap: 0.35rem;
     }
 
     .post-detail-meta__item + .post-detail-meta__item::before {
-        margin: 0 0.75rem;
+        margin: 0 0.55rem;
+        height: 13px;
     }
 }
 
@@ -2384,6 +2405,45 @@ blockquote .blockquote-footer {
 
 /* Mobile spacing & alignment for TOC and consultation rows */
 @media (max-width: 767px) {
+    .post-toc-container {
+        padding: 12px 14px !important;
+        margin-bottom: 18px !important;
+    }
+
+    .post-toc-container h5 {
+        font-size: 0.92rem !important;
+    }
+
+    #toc-toggle-btn {
+        font-size: 0.8rem !important;
+    }
+
+    .post-toc-list {
+        margin-top: 10px;
+        padding-top: 10px;
+    }
+
+    .post-toc-list li {
+        margin-bottom: 5px !important;
+    }
+
+    .post-toc-list li.ps-3 {
+        padding-left: 12px !important;
+    }
+
+    .post-toc-list li.ps-4 {
+        padding-left: 20px !important;
+    }
+
+    .post-toc-list li.ps-5 {
+        padding-left: 26px !important;
+    }
+
+    .post-toc-link {
+        font-size: 0.875rem !important;
+        line-height: 1.4 !important;
+    }
+
     .consult-item-row {
         flex-direction: column !important;
         align-items: flex-start !important;

@@ -632,5 +632,10 @@
     "VD: nguyenvana@congty.vn": "e.g. nguyenvana@company.com",
     "VD: 0909 123 456": "e.g. +84 909 123 456",
     "VD: ketoan@congty.vn": "e.g. accounting@company.com",
-    "VD: Doanh nghiệp muốn tư vấn lộ trình kiểm kê khí nhà kính theo ISO 14064-1...": "e.g. Our company would like guidance on a GHG inventory roadmap under ISO 14064-1..."
+    "VD: Doanh nghiệp muốn tư vấn lộ trình kiểm kê khí nhà kính theo ISO 14064-1...": "e.g. Our company would like guidance on a GHG inventory roadmap under ISO 14064-1...",
+    "Hình thức đăng ký": "Registration type",
+    "Doanh nghiệp": "Company / Organization",
+    "Cá nhân": "Individual",
+    "Đăng ký theo tổ chức, xuất hóa đơn VAT": "Register as a company with VAT invoice",
+    "Đăng ký tự do, không cần thông tin công ty": "Personal registration, no company details required"
 }

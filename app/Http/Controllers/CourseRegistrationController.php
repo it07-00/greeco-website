@@ -66,17 +66,20 @@ class CourseRegistrationController extends Controller
             $attendees,
             $primaryAttendee
         ): CourseRegistration {
+            $isCompany = ($validated['registration_type'] ?? 'company') === 'company';
+
             $registration = CourseRegistration::create([
                 'course_id' => $course->id,
                 'code' => $this->generateCode(),
-                'company_name' => $validated['company_name'],
-                'company_address' => $validated['company_address'],
-                'tax_code' => $validated['tax_code'],
+                'registration_type' => $validated['registration_type'] ?? 'company',
+                'company_name' => $isCompany ? $validated['company_name'] : null,
+                'company_address' => $isCompany ? $validated['company_address'] : null,
+                'tax_code' => $isCompany ? $validated['tax_code'] : null,
                 'contact_name' => $primaryAttendee['full_name'],
                 'contact_email' => $primaryAttendee['email'],
                 'contact_phone' => $primaryAttendee['phone'],
                 'attendee_count' => count($attendees),
-                'invoice_email' => $validated['invoice_email'],
+                'invoice_email' => $validated['invoice_email'] ?? null,
                 'consultation_question' => $validated['consultation_question'] ?? null,
                 'source' => $validated['source'],
                 'status' => 'new',

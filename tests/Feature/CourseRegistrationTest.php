@@ -200,6 +200,42 @@ class CourseRegistrationTest extends TestCase
             );
     }
 
+    public function test_individual_registration_succeeds_without_company_fields(): void
+    {
+        $course = $this->createCourse([
+            'slug' => 'khoa-hoc-ca-nhan',
+        ]);
+
+        $response = $this->post(route('course-registration.store', $course), [
+            'registration_type' => 'individual',
+            'attendee_count' => 1,
+            'attendees' => [
+                [
+                    'full_name' => 'Trần Minh Quân',
+                    'job_title' => 'Chuyên viên môi trường',
+                    'email' => 'quan@example.com',
+                    'phone' => '0909123456',
+                ],
+            ],
+            'consultation_question' => 'Tôi muốn hỏi về lịch học cuối tuần.',
+            'source' => 'website',
+            'consent' => '1',
+        ]);
+
+        $registration = CourseRegistration::query()->latest('id')->firstOrFail();
+
+        $response->assertRedirect(route('course-registration.success', $registration));
+        $this->assertSame('individual', $registration->registration_type);
+        $this->assertNull($registration->company_name);
+        $this->assertNull($registration->tax_code);
+        $this->assertSame('Trần Minh Quân', $registration->contact_name);
+
+        $this->get(route('course-registration.success', $registration))
+            ->assertOk()
+            ->assertSee('Trần Minh Quân')
+            ->assertSee($registration->code);
+    }
+
     private function createCourse(array $attributes = []): Course
     {
         return Course::query()->create(array_merge([

@@ -26,14 +26,22 @@ class CourseRegistrationForm
                             ->label('Khóa học')
                             ->relationship('course', 'title')
                             ->disabled(),
+                        TextInput::make('registration_type')
+                            ->label('Hình thức đăng ký')
+                            ->formatStateUsing(fn (?string $state): string => CourseRegistration::TYPES[$state] ?? CourseRegistration::TYPES['company'])
+                            ->dehydrated(false)
+                            ->readOnly(),
                         TextInput::make('company_name')
                             ->label('Tên công ty')
+                            ->placeholder('Đăng ký cá nhân')
                             ->readOnly(),
                         TextInput::make('tax_code')
                             ->label('Mã số thuế')
+                            ->placeholder('—')
                             ->readOnly(),
                         Textarea::make('company_address')
                             ->label('Địa chỉ')
+                            ->placeholder('—')
                             ->rows(2)
                             ->readOnly()
                             ->columnSpanFull(),

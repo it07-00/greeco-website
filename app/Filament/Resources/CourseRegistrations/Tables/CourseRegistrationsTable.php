@@ -31,8 +31,15 @@ class CourseRegistrationsTable
                     ->searchable()
                     ->sortable()
                     ->limit(40),
+                TextColumn::make('registration_type')
+                    ->label('Hình thức')
+                    ->formatStateUsing(fn (?string $state): string => CourseRegistration::TYPES[$state] ?? CourseRegistration::TYPES['company'])
+                    ->badge()
+                    ->color(fn (?string $state): string => $state === 'individual' ? 'info' : 'success')
+                    ->sortable(),
                 TextColumn::make('company_name')
-                    ->label('Doanh nghiệp')
+                    ->label('Đơn vị / Doanh nghiệp')
+                    ->placeholder('Cá nhân')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('contact_name')
@@ -81,6 +88,9 @@ class CourseRegistrationsTable
                     ->relationship('course', 'title')
                     ->searchable()
                     ->preload(),
+                SelectFilter::make('registration_type')
+                    ->label('Hình thức')
+                    ->options(CourseRegistration::TYPES),
                 SelectFilter::make('status')
                     ->label('Trạng thái')
                     ->options(CourseRegistration::STATUSES),

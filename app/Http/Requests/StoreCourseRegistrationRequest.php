@@ -21,6 +21,7 @@ class StoreCourseRegistrationRequest extends FormRequest
         }
 
         $this->merge([
+            'registration_type' => $this->input('registration_type') === 'individual' ? 'individual' : 'company',
             'source' => $this->input('source') === 'qr' ? 'qr' : 'website',
         ]);
     }
@@ -28,9 +29,10 @@ class StoreCourseRegistrationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'company_name' => ['required', 'string', 'max:191'],
-            'company_address' => ['required', 'string', 'max:1000'],
-            'tax_code' => ['required', 'string', 'max:50'],
+            'registration_type' => ['required', 'in:company,individual'],
+            'company_name' => ['required_if:registration_type,company', 'nullable', 'string', 'max:191'],
+            'company_address' => ['required_if:registration_type,company', 'nullable', 'string', 'max:1000'],
+            'tax_code' => ['required_if:registration_type,company', 'nullable', 'string', 'max:50'],
             'attendee_count' => ['required', 'integer', 'min:1', 'max:20'],
             'attendees' => ['required', 'array', 'min:1', 'max:20'],
             'attendees.*' => ['required', 'array'],
@@ -38,7 +40,7 @@ class StoreCourseRegistrationRequest extends FormRequest
             'attendees.*.job_title' => ['nullable', 'string', 'max:191'],
             'attendees.*.email' => ['required', 'email:rfc', 'max:191'],
             'attendees.*.phone' => ['required', 'string', 'max:50'],
-            'invoice_email' => ['required', 'email:rfc', 'max:191'],
+            'invoice_email' => ['required_if:registration_type,company', 'nullable', 'email:rfc', 'max:191'],
             'consultation_question' => ['nullable', 'string', 'max:5000'],
             'source' => ['required', 'in:website,qr'],
             'consent' => ['accepted'],
@@ -66,9 +68,9 @@ class StoreCourseRegistrationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'company_name.required' => __('Vui lòng nhập tên công ty.'),
-            'company_address.required' => __('Vui lòng nhập địa chỉ công ty.'),
-            'tax_code.required' => __('Vui lòng nhập mã số thuế.'),
+            'company_name.required_if' => __('Vui lòng nhập tên công ty.'),
+            'company_address.required_if' => __('Vui lòng nhập địa chỉ công ty.'),
+            'tax_code.required_if' => __('Vui lòng nhập mã số thuế.'),
             'attendee_count.required' => __('Vui lòng chọn số người tham dự.'),
             'attendee_count.max' => __('Mỗi lần chỉ có thể đăng ký tối đa 20 người.'),
             'attendees.required' => __('Vui lòng nhập thông tin người tham dự.'),
@@ -76,7 +78,7 @@ class StoreCourseRegistrationRequest extends FormRequest
             'attendees.*.email.required' => __('Vui lòng nhập email người tham dự.'),
             'attendees.*.email.email' => __('Email người tham dự không hợp lệ.'),
             'attendees.*.phone.required' => __('Vui lòng nhập số điện thoại người tham dự.'),
-            'invoice_email.required' => __('Vui lòng nhập email nhận hóa đơn.'),
+            'invoice_email.required_if' => __('Vui lòng nhập email nhận hóa đơn.'),
             'invoice_email.email' => __('Email nhận hóa đơn không hợp lệ.'),
             'consent.accepted' => __('Bạn cần đồng ý cung cấp thông tin để hoàn tất đăng ký.'),
             'website.prohibited' => __('Không thể gửi biểu mẫu này.'),

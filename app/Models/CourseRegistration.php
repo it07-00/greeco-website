@@ -11,6 +11,11 @@ class CourseRegistration extends Model
 {
     use HasFactory;
 
+    public const TYPES = [
+        'company' => 'Doanh nghiệp',
+        'individual' => 'Cá nhân',
+    ];
+
     public const STATUSES = [
         'new' => 'Mới đăng ký',
         'contacted' => 'Đã liên hệ',
@@ -21,6 +26,7 @@ class CourseRegistration extends Model
     protected $fillable = [
         'course_id',
         'code',
+        'registration_type',
         'company_name',
         'company_address',
         'tax_code',

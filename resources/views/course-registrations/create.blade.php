@@ -8,6 +8,7 @@
         ? array_values(array_map(fn ($attendee) => is_array($attendee) ? array_map('form_text', $attendee) : [], $oldAttendees))
         : [];
     $initialCount = max(1, min(20, (int) form_text(old('attendee_count', count($initialAttendees)))));
+    $initialType = old('registration_type', 'company') === 'individual' ? 'individual' : 'company';
 @endphp
 
 @extends('layouts.app')
@@ -49,6 +50,82 @@
         .registration-page .form-control::placeholder {
             color: #6b7280;
             opacity: 1;
+        }
+
+        .registration-type-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .registration-type-option {
+            position: relative;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .registration-type-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .registration-type-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 15px;
+            border-radius: 10px;
+            border: 1.5px solid #d5e2df;
+            background: #f9fbfa;
+            transition: all .2s ease;
+        }
+
+        .registration-type-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #e6f4f1;
+            color: #008f79;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .registration-type-title {
+            display: block;
+            font-weight: 700;
+            font-size: .92rem;
+            color: #000000;
+            line-height: 1.3;
+        }
+
+        .registration-type-desc {
+            display: block;
+            font-size: .78rem;
+            color: #475569;
+            line-height: 1.35;
+            margin-top: 2px;
+        }
+
+        .registration-type-option input:checked + .registration-type-card {
+            border-color: #008f79;
+            background: #eefaf7;
+            box-shadow: 0 0 0 3px rgba(0, 143, 121, .14);
+        }
+
+        .registration-type-option input:checked + .registration-type-card .registration-type-icon {
+            background: #008f79;
+            color: #ffffff;
+        }
+
+        @media (max-width: 575px) {
+            .registration-type-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .registration-back-link {
@@ -260,45 +337,83 @@
                             <input type="hidden" name="source" value="{{ request('source') === 'qr' ? 'qr' : 'website' }}">
                             <input type="text" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true" class="d-none">
 
-                            <h2 class="registration-section-title">{{ __('Thông tin doanh nghiệp') }}</h2>
+                            <h2 class="registration-section-title">{{ __('Hình thức đăng ký') }}</h2>
 
-                            <div class="mb-3">
-                                <label for="company_name" class="form-label fw-semibold">
-                                    {{ __('Tên công ty') }} <span class="required-mark">*</span>
+                            <div class="registration-type-grid" role="radiogroup" aria-label="{{ __('Hình thức đăng ký') }}">
+                                <label class="registration-type-option">
+                                    <input
+                                        type="radio"
+                                        name="registration_type"
+                                        value="company"
+                                        @checked($initialType === 'company')
+                                    >
+                                    <span class="registration-type-card">
+                                        <span class="registration-type-icon"><i class="fa-solid fa-building"></i></span>
+                                        <span>
+                                            <span class="registration-type-title">{{ __('Doanh nghiệp') }}</span>
+                                            <span class="registration-type-desc">{{ __('Đăng ký theo tổ chức, xuất hóa đơn VAT') }}</span>
+                                        </span>
+                                    </span>
                                 </label>
-                                <input
-                                    type="text"
-                                    class="form-control @error('company_name') is-invalid @enderror"
-                                    id="company_name"
-                                    name="company_name"
-                                    value="{{ form_text(old('company_name')) }}"
-                                    placeholder="{{ __('VD: Công ty TNHH Kinh tế Xanh Việt Nam') }}"
-                                    maxlength="191"
-                                    autocomplete="organization"
-                                    required
-                                >
-                                @error('company_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+
+                                <label class="registration-type-option">
+                                    <input
+                                        type="radio"
+                                        name="registration_type"
+                                        value="individual"
+                                        @checked($initialType === 'individual')
+                                    >
+                                    <span class="registration-type-card">
+                                        <span class="registration-type-icon"><i class="fa-solid fa-user"></i></span>
+                                        <span>
+                                            <span class="registration-type-title">{{ __('Cá nhân') }}</span>
+                                            <span class="registration-type-desc">{{ __('Đăng ký tự do, không cần thông tin công ty') }}</span>
+                                        </span>
+                                    </span>
+                                </label>
                             </div>
 
-                            <div class="mb-3">
-                                <label for="company_address" class="form-label fw-semibold">
-                                    {{ __('Địa chỉ') }} <span class="required-mark">*</span>
-                                </label>
-                                <textarea
-                                    class="form-control @error('company_address') is-invalid @enderror"
-                                    id="company_address"
-                                    name="company_address"
-                                    rows="2"
-                                    placeholder="{{ __('VD: 150 Đường 38-CL, Phường Cát Lái, TP. HCM') }}"
-                                    maxlength="1000"
-                                    autocomplete="street-address"
-                                    required
-                                >{{ form_text(old('company_address')) }}</textarea>
-                                @error('company_address')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
+                            <div id="company-info-section" class="{{ $initialType === 'individual' ? 'd-none' : '' }}">
+                                <h2 class="registration-section-title">{{ __('Thông tin doanh nghiệp') }}</h2>
 
-                            <div class="row g-3">
-                                <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="company_name" class="form-label fw-semibold">
+                                        {{ __('Tên công ty') }} <span class="required-mark">*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        class="form-control @error('company_name') is-invalid @enderror"
+                                        id="company_name"
+                                        name="company_name"
+                                        value="{{ form_text(old('company_name')) }}"
+                                        placeholder="{{ __('VD: Công ty TNHH Kinh tế Xanh Việt Nam') }}"
+                                        maxlength="191"
+                                        autocomplete="organization"
+                                        data-company-required
+                                        @if ($initialType === 'company') required @endif
+                                    >
+                                    @error('company_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="company_address" class="form-label fw-semibold">
+                                        {{ __('Địa chỉ') }} <span class="required-mark">*</span>
+                                    </label>
+                                    <textarea
+                                        class="form-control @error('company_address') is-invalid @enderror"
+                                        id="company_address"
+                                        name="company_address"
+                                        rows="2"
+                                        placeholder="{{ __('VD: 150 Đường 38-CL, Phường Cát Lái, TP. HCM') }}"
+                                        maxlength="1000"
+                                        autocomplete="street-address"
+                                        data-company-required
+                                        @if ($initialType === 'company') required @endif
+                                    >{{ form_text(old('company_address')) }}</textarea>
+                                    @error('company_address')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+
+                                <div class="mb-3">
                                     <label for="tax_code" class="form-label fw-semibold">
                                         {{ __('Mã số thuế') }} <span class="required-mark">*</span>
                                     </label>
@@ -310,10 +425,14 @@
                                         value="{{ form_text(old('tax_code')) }}"
                                         placeholder="{{ __('VD: 0312345678') }}"
                                         maxlength="50"
-                                        required
+                                        data-company-required
+                                        @if ($initialType === 'company') required @endif
                                     >
                                     @error('tax_code')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
+                            </div>
+
+                            <div class="row g-3 mb-2">
                                 <div class="col-md-6">
                                     <label for="attendee_count" class="form-label fw-semibold">
                                         {{ __('Số người tham dự') }} <span class="required-mark">*</span>
@@ -344,9 +463,9 @@
 
                             <h2 class="registration-section-title">{{ __('Hóa đơn và nội dung cần tư vấn') }}</h2>
 
-                            <div class="mb-3">
+                            <div class="mb-3" id="invoice-email-group">
                                 <label for="invoice_email" class="form-label fw-semibold">
-                                    {{ __('Email nhận hóa đơn') }} <span class="required-mark">*</span>
+                                    {{ __('Email nhận hóa đơn') }} <span class="required-mark {{ $initialType === 'individual' ? 'd-none' : '' }}" id="invoice-email-required-mark">*</span>
                                 </label>
                                 <input
                                     type="email"
@@ -357,7 +476,8 @@
                                     placeholder="{{ __('VD: ketoan@congty.vn') }}"
                                     maxlength="191"
                                     autocomplete="email"
-                                    required
+                                    data-company-required
+                                    @if ($initialType === 'company') required @endif
                                 >
                                 @error('invoice_email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
@@ -538,6 +658,31 @@
                 }
                 return parsed;
             }
+
+            const registrationTypeInputs = document.querySelectorAll('input[name="registration_type"]');
+            const companyInfoSection = document.getElementById('company-info-section');
+            const invoiceRequiredMark = document.getElementById('invoice-email-required-mark');
+            const companyRequiredFields = document.querySelectorAll('[data-company-required]');
+
+            function syncRegistrationType() {
+                const selected = document.querySelector('input[name="registration_type"]:checked');
+                const isCompany = !selected || selected.value === 'company';
+
+                if (companyInfoSection) {
+                    companyInfoSection.classList.toggle('d-none', !isCompany);
+                }
+                if (invoiceRequiredMark) {
+                    invoiceRequiredMark.classList.toggle('d-none', !isCompany);
+                }
+                companyRequiredFields.forEach(function (field) {
+                    field.required = isCompany;
+                });
+            }
+
+            registrationTypeInputs.forEach(function (radio) {
+                radio.addEventListener('change', syncRegistrationType);
+            });
+            syncRegistrationType();
 
             renderAttendees(clampAttendeeCount(attendeeCount.value), initialAttendees);
 

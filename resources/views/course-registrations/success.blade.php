@@ -72,7 +72,7 @@
                 </span>
                 <h1 class="h2 fw-bold text-dark mt-4">{{ __('Đăng ký thành công') }}</h1>
                 <p class="text-secondary">
-                    {{ __('GREECO đã nhận được đăng ký của') }} <strong>{{ $registration->company_name }}</strong>
+                    {{ __('GREECO đã nhận được đăng ký của') }} <strong>{{ $registration->company_name ?: $registration->contact_name }}</strong>
                     {{ __('cho khóa học') }} <strong>{{ $registration->course->title }}</strong>.
                 </p>
 

@@ -15,12 +15,12 @@ class QaPortalTest extends TestCase
     {
         $this->get(route('qa.index', ['kcn' => 'KCN VSIP 1']))
             ->assertOk()
-            ->assertSee('Cổng Hỏi đáp Doanh nghiệp & KCN', false)
+            ->assertSee('Cổng Hỏi đáp Doanh nghiệp & KCN')
             ->assertSee('KCN VSIP 1');
 
         $this->get(route('qa.index', ['lang' => 'en', 'kcn' => 'VSIP 1 IP']))
             ->assertOk()
-            ->assertSee('Enterprise & Industrial Park Q&A Portal', false)
+            ->assertSee('Enterprise & Industrial Park Q&A Portal')
             ->assertSee('VSIP 1 IP');
     }
 
@@ -39,7 +39,7 @@ class QaPortalTest extends TestCase
 
         $question = QaQuestion::query()->firstOrFail();
 
-        $response->assertRedirect(route('qa.index', ['kcn' => 'KCN Amata']) . '#qa-form-card');
+        $response->assertRedirect(website_route('qa.index', ['kcn' => 'KCN Amata']) . '#qa-form-card');
         $this->assertStringStartsWith('HD-', $question->code);
         $this->assertSame('pending', $question->status);
         $this->assertFalse($question->is_public);
@@ -111,7 +111,6 @@ class QaPortalTest extends TestCase
     {
         $admin = User::factory()->create([
             'email' => 'admin-qa@greeco.vn',
-            'is_admin' => true,
         ]);
 
         $this->actingAs($admin)

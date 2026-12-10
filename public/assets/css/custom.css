@@ -2852,6 +2852,22 @@ p, .lead {
     text-align: center;
 }
 
+/* Prevent mobile header from clipping Language Switcher & Search Popover dropdowns */
+header.header-mobile:not(.menu-open) {
+    overflow: visible !important;
+    z-index: 1030 !important;
+}
+
+header.header-mobile:not(.menu-open) #mainmenu {
+    display: none !important;
+}
+
+header.header-mobile.menu-open {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 1030 !important;
+}
+
 @media (max-width: 767px) {
     .header-tools-group {
         gap: 6px;
@@ -2879,8 +2895,8 @@ p, .lead {
     }
 
     .header-search-popover {
-        right: -46px;
-        width: 300px;
+        right: -86px;
+        width: min(330px, calc(100vw - 24px));
     }
 }
 

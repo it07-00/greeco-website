@@ -2,6 +2,33 @@ document.addEventListener('DOMContentLoaded', function () {
     const postText = document.querySelector('.post-text, .service-content, .project-content');
     if (!postText) return;
 
+    // Enhance tables inside rich-text content (responsive scroll wrapper + header row detection)
+    postText.querySelectorAll('table').forEach(function (table) {
+        if (!table.parentElement || !table.parentElement.classList.contains('post-table-scroll')) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'post-table-scroll';
+            table.parentNode.insertBefore(wrapper, table);
+            wrapper.appendChild(table);
+        }
+
+        if (!table.querySelector('th')) {
+            const firstRow = table.querySelector('tr');
+            if (firstRow) {
+                const cells = Array.from(firstRow.querySelectorAll('td'));
+                const looksLikeHeader = cells.length > 0 && cells.every(function (cell) {
+                    const text = cell.textContent.trim();
+                    if (!text) return true;
+                    const bold = cell.querySelector('strong, b');
+                    return bold && bold.textContent.trim().length >= text.length * 0.8;
+                });
+
+                if (looksLikeHeader) {
+                    firstRow.classList.add('is-header-row');
+                }
+            }
+        }
+    });
+
     // Select h2, h3, h4 headings inside the content container
     const headings = Array.from(postText.querySelectorAll('h2, h3, h4'));
     if (headings.length < 2) return; // Only show TOC if there are at least 2 headings

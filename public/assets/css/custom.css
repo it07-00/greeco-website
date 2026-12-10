@@ -1842,28 +1842,139 @@ blockquote .blockquote-footer {
     color: #0f291b;
 }
 
-/* Post text tables style overrides */
-.post-text table {
+/* Post/Service/Project Rich-Text Tables */
+.post-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1.75rem 0;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    background: #ffffff;
+}
+
+.post-text table,
+.service-content table,
+.project-content table {
     border-collapse: collapse;
     width: 100%;
-    margin: 2rem 0;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    margin: 1.75rem 0;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    font-size: 0.94rem;
+    line-height: 1.55;
 }
 
-.post-text table th {
+.post-table-scroll table {
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.post-text table th,
+.service-content table th,
+.project-content table th,
+.post-text table tr.is-header-row td,
+.service-content table tr.is-header-row td,
+.project-content table tr.is-header-row td {
     background-color: #1f8a45 !important;
     color: #ffffff !important;
-    font-weight: 600;
-    padding: 12px 16px;
-    border: none;
+    font-weight: 700 !important;
+    text-align: left !important;
+    padding: 12px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    vertical-align: middle;
 }
 
-.post-text table td {
-    padding: 12px 16px;
-    vertical-align: middle;
-    border-color: #e2e8f0;
+.post-text table th p,
+.service-content table th p,
+.project-content table th p,
+.post-text table tr.is-header-row td p,
+.service-content table tr.is-header-row td p,
+.project-content table tr.is-header-row td p {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+.post-text table td,
+.service-content table td,
+.project-content table td {
+    padding: 11px 15px;
+    vertical-align: top;
+    border: 1px solid #e2e8f0 !important;
+    color: #1e293b;
+    text-align: left !important;
+}
+
+.post-text table tbody tr:nth-child(even) td,
+.service-content table tbody tr:nth-child(even) td,
+.project-content table tbody tr:nth-child(even) td {
+    background-color: #f8fafc;
+}
+
+.post-text table tbody tr:hover td,
+.service-content table tbody tr:hover td,
+.project-content table tbody tr:hover td {
+    background-color: #f0fdfa;
+}
+
+.post-text table tr.is-header-row:hover td,
+.service-content table tr.is-header-row:hover td,
+.project-content table tr.is-header-row:hover td {
+    background-color: #1f8a45 !important;
+}
+
+.post-text table th p,
+.post-text table td p,
+.service-content table th p,
+.service-content table td p,
+.project-content table th p,
+.project-content table td p {
+    margin: 0 !important;
+    text-align: left !important;
+    line-height: 1.55 !important;
+}
+
+.post-text table td p + p,
+.service-content table td p + p,
+.project-content table td p + p {
+    margin-top: 0.45rem !important;
+}
+
+.post-text table td:first-child,
+.service-content table td:first-child,
+.project-content table td:first-child {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.post-text table tr.is-header-row td:first-child,
+.service-content table tr.is-header-row td:first-child,
+.project-content table tr.is-header-row td:first-child {
+    color: #ffffff !important;
+}
+
+@media (max-width: 767px) {
+    .post-table-scroll {
+        margin: 1.25rem 0;
+    }
+
+    .post-text table,
+    .service-content table,
+    .project-content table {
+        font-size: 0.85rem;
+        min-width: 500px;
+    }
+
+    .post-text table th,
+    .post-text table td,
+    .service-content table th,
+    .service-content table td,
+    .project-content table th,
+    .project-content table td {
+        padding: 9px 11px;
+    }
 }
 
 /* Post text Grid Box component hover interactions */

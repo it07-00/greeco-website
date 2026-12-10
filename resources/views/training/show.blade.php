@@ -627,6 +627,11 @@
 
                         <div class="accordion course-accordion" id="curriculumAccordion">
                             @foreach ($chapters as $index => $chapter)
+                                @php
+                                    $rawChapterTitle = trim((string) ($chapter['title'] ?? ''));
+                                    $cleanChapterTitle = trim((string) preg_replace('/^\d+(?:\.\d+)*\s*[\.\:\)\-–—]\s*/u', '', $rawChapterTitle));
+                                    $displayChapterTitle = $cleanChapterTitle !== '' ? $cleanChapterTitle : $rawChapterTitle;
+                                @endphp
                                 <article class="accordion-item">
                                     <h3 class="accordion-header" id="course-heading-{{ $index }}">
                                         <button
@@ -638,7 +643,7 @@
                                             aria-controls="course-collapse-{{ $index }}"
                                         >
                                             <span class="course-chapter-number">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                                            <span>{{ $chapter['title'] }}</span>
+                                            <span>{{ $displayChapterTitle }}</span>
                                         </button>
                                     </h3>
                                     <div

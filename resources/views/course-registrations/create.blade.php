@@ -33,7 +33,22 @@
         }
 
         .registration-card {
+            color: #000000;
             padding: clamp(20px, 3vw, 32px);
+        }
+
+        .registration-page .form-label,
+        .registration-page .form-control,
+        .registration-page .form-select,
+        .registration-page .form-check-label,
+        .registration-page .text-secondary,
+        .course-summary-card {
+            color: #000000 !important;
+        }
+
+        .registration-page .form-control::placeholder {
+            color: #6b7280;
+            opacity: 1;
         }
 
         .registration-back-link {
@@ -257,6 +272,7 @@
                                     id="company_name"
                                     name="company_name"
                                     value="{{ form_text(old('company_name')) }}"
+                                    placeholder="{{ __('VD: Công ty TNHH Kinh tế Xanh Việt Nam') }}"
                                     maxlength="191"
                                     autocomplete="organization"
                                     required
@@ -273,6 +289,7 @@
                                     id="company_address"
                                     name="company_address"
                                     rows="2"
+                                    placeholder="{{ __('VD: 150 Đường 38-CL, Phường Cát Lái, TP. HCM') }}"
                                     maxlength="1000"
                                     autocomplete="street-address"
                                     required
@@ -291,6 +308,7 @@
                                         id="tax_code"
                                         name="tax_code"
                                         value="{{ form_text(old('tax_code')) }}"
+                                        placeholder="{{ __('VD: 0312345678') }}"
                                         maxlength="50"
                                         required
                                     >
@@ -300,13 +318,20 @@
                                     <label for="attendee_count" class="form-label fw-semibold">
                                         {{ __('Số người tham dự') }} <span class="required-mark">*</span>
                                     </label>
-                                    <select class="form-select" id="attendee_count" name="attendee_count" required>
-                                        @for ($number = 1; $number <= 20; $number++)
-                                            <option value="{{ $number }}" @selected($initialCount === $number)>
-                                                {{ trans_choice('website.attendees', $number) }}
-                                            </option>
-                                        @endfor
-                                    </select>
+                                    <input
+                                        type="number"
+                                        class="form-control @error('attendee_count') is-invalid @enderror"
+                                        id="attendee_count"
+                                        name="attendee_count"
+                                        value="{{ $initialCount }}"
+                                        placeholder="{{ __('VD: 1 - 20') }}"
+                                        min="1"
+                                        max="20"
+                                        step="1"
+                                        inputmode="numeric"
+                                        required
+                                    >
+                                    @error('attendee_count')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                 </div>
                             </div>
 
@@ -329,6 +354,7 @@
                                     id="invoice_email"
                                     name="invoice_email"
                                     value="{{ form_text(old('invoice_email')) }}"
+                                    placeholder="{{ __('VD: ketoan@congty.vn') }}"
                                     maxlength="191"
                                     autocomplete="email"
                                     required
@@ -345,6 +371,7 @@
                                     id="consultation_question"
                                     name="consultation_question"
                                     rows="4"
+                                    placeholder="{{ __('VD: Doanh nghiệp muốn tư vấn lộ trình kiểm kê khí nhà kính theo ISO 14064-1...') }}"
                                     maxlength="5000"
                                 >{{ form_text(old('consultation_question')) }}</textarea>
                                 @error('consultation_question')<div class="invalid-feedback">{{ $message }}</div>@enderror
@@ -436,6 +463,10 @@
                 'name' => __('Họ và tên'),
                 'job' => __('Chức vụ'),
                 'phone' => __('Số điện thoại'),
+                'namePlaceholder' => __('VD: Nguyễn Văn A'),
+                'jobPlaceholder' => __('VD: Trưởng phòng HSE / ESG'),
+                'emailPlaceholder' => __('VD: nguyenvana@congty.vn'),
+                'phonePlaceholder' => __('VD: 0909 123 456'),
             ]) }};
 
             function escapeHtml(value) {
@@ -474,22 +505,22 @@
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">${escapeHtml(attendeeLabels.name)} <span class="required-mark">*</span></label>
                                 <input type="text" class="form-control" name="attendees[${index}][full_name]"
-                                    data-field="full_name" value="${escapeHtml(attendee.full_name)}" maxlength="191" required>
+                                    data-field="full_name" value="${escapeHtml(attendee.full_name)}" placeholder="${escapeHtml(attendeeLabels.namePlaceholder)}" maxlength="191" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">${escapeHtml(attendeeLabels.job)}</label>
                                 <input type="text" class="form-control" name="attendees[${index}][job_title]"
-                                    data-field="job_title" value="${escapeHtml(attendee.job_title)}" maxlength="191">
+                                    data-field="job_title" value="${escapeHtml(attendee.job_title)}" placeholder="${escapeHtml(attendeeLabels.jobPlaceholder)}" maxlength="191">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Email <span class="required-mark">*</span></label>
                                 <input type="email" class="form-control" name="attendees[${index}][email]"
-                                    data-field="email" value="${escapeHtml(attendee.email)}" maxlength="191" required>
+                                    data-field="email" value="${escapeHtml(attendee.email)}" placeholder="${escapeHtml(attendeeLabels.emailPlaceholder)}" maxlength="191" required>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">${escapeHtml(attendeeLabels.phone)} <span class="required-mark">*</span></label>
                                 <input type="tel" class="form-control" name="attendees[${index}][phone]"
-                                    data-field="phone" value="${escapeHtml(attendee.phone)}" maxlength="50" required>
+                                    data-field="phone" value="${escapeHtml(attendee.phone)}" placeholder="${escapeHtml(attendeeLabels.phonePlaceholder)}" maxlength="50" required>
                             </div>
                         </div>
                     `;
@@ -497,10 +528,34 @@
                 }
             }
 
-            renderAttendees(Number(attendeeCount.value), initialAttendees);
+            function clampAttendeeCount(rawValue) {
+                const parsed = parseInt(rawValue, 10);
+                if (Number.isNaN(parsed) || parsed < 1) {
+                    return 1;
+                }
+                if (parsed > 20) {
+                    return 20;
+                }
+                return parsed;
+            }
+
+            renderAttendees(clampAttendeeCount(attendeeCount.value), initialAttendees);
+
+            attendeeCount.addEventListener('input', function () {
+                const trimmed = this.value.trim();
+                if (trimmed === '') {
+                    return;
+                }
+                const parsed = parseInt(trimmed, 10);
+                if (!Number.isNaN(parsed) && parsed >= 1 && parsed <= 20) {
+                    renderAttendees(parsed, currentAttendees());
+                }
+            });
 
             attendeeCount.addEventListener('change', function () {
-                renderAttendees(Number(this.value), currentAttendees());
+                const clamped = clampAttendeeCount(this.value);
+                this.value = clamped;
+                renderAttendees(clamped, currentAttendees());
             });
         });
     </script>

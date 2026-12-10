@@ -10,13 +10,27 @@
                             ['iso', 'hse', 'esg', 'qhse', 'psm', 'pdca'],
                             ['ISO', 'HSE', 'ESG', 'QHSE', 'PSM', 'PDCA']
                         );
-                    $displayDescription = app()->getLocale() === 'en' ? strip_tags($program['description'] ?? '') : (string) \Illuminate\Support\Str::of(strip_tags($program['description']))
-                        ->lower()
-                        ->ucfirst()
-                        ->replace(
-                            ['iso', 'hse', 'esg', 'qhse', 'psm', 'pdca'],
-                            ['ISO', 'HSE', 'ESG', 'QHSE', 'PSM', 'PDCA']
-                        );
+                    $rawCardDesc = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($program['description'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                    $isCardAllCaps = $rawCardDesc !== ''
+                        && mb_strtoupper($rawCardDesc, 'UTF-8') === $rawCardDesc
+                        && mb_strtolower($rawCardDesc, 'UTF-8') !== $rawCardDesc;
+                    if ($isCardAllCaps && app()->getLocale() !== 'en') {
+                        $rawCardDesc = (string) \Illuminate\Support\Str::of($rawCardDesc)
+                            ->lower()
+                            ->ucfirst()
+                            ->replace(
+                                ['iso', 'hse', 'esg', 'qhse', 'psm', 'pdca', 'ghg'],
+                                ['ISO', 'HSE', 'ESG', 'QHSE', 'PSM', 'PDCA', 'GHG']
+                            );
+                    }
+                    if (preg_match_all('/(?:^|\s)\d+\s*[-–—\.\)]\s+([^\n\r]+?)(?=(?:\s+\d+\s*[-–—\.\)]\s+)|$)/u', $rawCardDesc, $cardMatches) && count($cardMatches[1]) >= 2) {
+                        $displayDescription = collect($cardMatches[1])
+                            ->map(fn ($item) => trim($item, " \t\n\r\0\x0B;.,-"))
+                            ->filter()
+                            ->implode(' • ');
+                    } else {
+                        $displayDescription = $rawCardDesc;
+                    }
                 @endphp
                 <div class="col course-catalog-item">
                     <article class="course-catalog-card h-100 d-flex flex-column">

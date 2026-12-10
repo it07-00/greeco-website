@@ -13,12 +13,38 @@
         ['name' => $course->title, 'url' => $canonical],
     ];
 
-    $plainDescription = trim(strip_tags($course->description ?: ''));
-    $heroDescription = app()->getLocale() === 'en' ? \Illuminate\Support\Str::limit($plainDescription, 230) : (string) \Illuminate\Support\Str::of($plainDescription)
-        ->lower()
-        ->ucfirst()
-        ->replace(['iso', 'pdca'], ['ISO', 'PDCA'])
-        ->limit(230);
+    $rawDescriptionHtml = (string) ($course->description ?? '');
+    $normalizedText = html_entity_decode(
+        strip_tags(preg_replace('/<(?:br\s*\/?|\/p|\/div|\/li)>/i', "\n", $rawDescriptionHtml)),
+        ENT_QUOTES | ENT_HTML5,
+        'UTF-8'
+    );
+    $plainDescription = trim((string) preg_replace('/[ \t]+/', ' ', $normalizedText));
+
+    $isAllCaps = $plainDescription !== ''
+        && mb_strtoupper($plainDescription, 'UTF-8') === $plainDescription
+        && mb_strtolower($plainDescription, 'UTF-8') !== $plainDescription;
+
+    if ($isAllCaps && app()->getLocale() !== 'en') {
+        $plainDescription = (string) \Illuminate\Support\Str::of($plainDescription)
+            ->lower()
+            ->ucfirst()
+            ->replace(['iso', 'hse', 'esg', 'qhse', 'psm', 'pdca', 'ghg'], ['ISO', 'HSE', 'ESG', 'QHSE', 'PSM', 'PDCA', 'GHG']);
+    }
+
+    // Detect if the description is actually a numbered outline ("1 - ... 2 - ... 3 - ...")
+    $heroHighlights = [];
+    if (preg_match_all('/(?:^|[\n\r\s])\d+\s*[-–—\.\)]\s+([^\n\r]+?)(?=(?:[\n\r\s]+\d+\s*[-–—\.\)]\s+)|$)/u', $plainDescription, $matches) && count($matches[1]) >= 2) {
+        $heroHighlights = collect($matches[1])
+            ->map(fn ($item) => trim($item, " \t\n\r\0\x0B;.,-"))
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    $heroDescription = $heroHighlights === []
+        ? \Illuminate\Support\Str::words(preg_replace('/\s+/', ' ', $plainDescription), 40, '...')
+        : '';
 @endphp
 
 @extends('layouts.app')
@@ -108,6 +134,37 @@
             line-height: 1.65;
             margin: 20px 0 0;
             max-width: 640px;
+        }
+
+        .course-hero-highlights {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0 0;
+            display: grid;
+            gap: 8px;
+            max-width: 640px;
+        }
+
+        .course-hero-highlights li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #1e293b;
+            font-size: clamp(.92rem, 1.05vw, 1rem);
+            line-height: 1.5;
+        }
+
+        .course-hero-highlights li i {
+            color: var(--course-green);
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        .course-hero-highlights-more {
+            color: var(--course-green-dark);
+            font-size: .88rem;
+            font-weight: 600;
+            padding-left: 24px;
         }
 
         .course-hero-price {
@@ -569,7 +626,21 @@
 
                         <h1 class="course-hero-title" data-course-hero-title>{{ $course->title }}</h1>
 
-                        @if ($heroDescription)
+                        @if (! empty($heroHighlights))
+                            <ul class="course-hero-highlights" data-course-hero-copy>
+                                @foreach (array_slice($heroHighlights, 0, 4) as $highlight)
+                                    <li>
+                                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                        <span>{{ $highlight }}</span>
+                                    </li>
+                                @endforeach
+                                @if (count($heroHighlights) > 4)
+                                    <li class="course-hero-highlights-more">
+                                        +{{ count($heroHighlights) - 4 }} {{ __('chuyên đề khác trong chương trình học') }}
+                                    </li>
+                                @endif
+                            </ul>
+                        @elseif ($heroDescription)
                             <p class="course-hero-copy" data-course-hero-copy>{{ $heroDescription }}</p>
                         @endif
 

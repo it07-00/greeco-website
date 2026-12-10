@@ -48,7 +48,7 @@
             <div class="container">
                 <div class="row g-4 gx-5">
                     <!-- Sidebar -->
-                    <div class="col-lg-3">
+                    <div class="col-lg-3 order-2 order-lg-1">
                         <div class="me-lg-3">
                             <div class="bg-color text-light p-3 px-4 rounded-10px mb-3">
                                 <h4 class="mb-0 text-white">{{ __('Dịch vụ liên quan') }}</h4>
@@ -70,7 +70,7 @@
                     </div>
 
                     <!-- Main Content Area -->
-                    <div class="col-lg-9">
+                    <div class="col-lg-9 order-1 order-lg-2">
                         <div class="service-content">
                             {!! $service->content !!}
                         </div>

@@ -3498,18 +3498,86 @@ header #mainmenu > li > a.is-active {
         font-size: 0.84rem !important;
     }
 
-    /* Legal library table */
-    .table-responsive.bg-white.p-4 {
-        padding: 12px !important;
+    /* Fix theme style.css .table [class*="col-"] { display: block } breaking <th> with .table-col-* */
+    .table th[class*="table-col-"],
+    .table td[class*="table-col-"] {
+        display: table-cell !important;
     }
 
-    .table-responsive > table.table {
-        min-width: 560px;
-        font-size: 0.86rem;
+    /* Legal library: clean stacked cards on mobile (no horizontal clipping) */
+    .legal-library-wrap {
+        padding: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        overflow: visible !important;
     }
 
-    .table-responsive > table.table h5 {
-        font-size: 0.94rem !important;
+    .legal-library-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        display: block !important;
+        border: none !important;
+    }
+
+    .legal-library-table thead {
+        display: none !important;
+    }
+
+    .legal-library-table tbody {
+        display: flex !important;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .legal-library-table tbody tr {
+        display: flex !important;
+        flex-direction: column;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        padding: 16px !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .legal-library-table tbody td {
+        display: block !important;
+        width: 100% !important;
+        padding: 0 !important;
+        border: none !important;
+        text-align: left !important;
+        background: transparent !important;
+    }
+
+    .legal-library-table tbody td:first-child {
+        font-size: 0.85rem;
+        color: #1f8a45;
+        margin-bottom: 6px;
+    }
+
+    .legal-library-table tbody td:nth-child(2) h5 {
+        font-size: 0.98rem !important;
+        line-height: 1.4 !important;
+        margin-bottom: 6px !important;
+    }
+
+    .legal-library-table tbody td:nth-child(2) p {
+        font-size: 0.86rem !important;
+        line-height: 1.55 !important;
+    }
+
+    .legal-library-table tbody td:last-child {
+        margin-top: 12px;
+        padding-top: 10px !important;
+        border-top: 1px dashed #e2e8f0 !important;
+    }
+
+    .legal-library-table tbody td:last-child a.btn-main {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 9px 14px !important;
+        font-size: 0.84rem !important;
     }
 
     /* Contact page */

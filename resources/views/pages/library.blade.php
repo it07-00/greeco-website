@@ -45,8 +45,8 @@
 
                 <div class="row">
                     <div class="col-lg-12">
-                        <div class="table-responsive bg-white p-4 rounded-1 shadow-sm">
-                            <table class="table table-hover align-middle">
+                        <div class="table-responsive bg-white p-4 rounded-1 shadow-sm legal-library-wrap">
+                            <table class="table table-hover align-middle legal-library-table">
                                 <thead class="table-dark">
                                     <tr>
                                         <th scope="col" class="table-col-20">{{ __('Số hiệu / Ký hiệu') }}</th>

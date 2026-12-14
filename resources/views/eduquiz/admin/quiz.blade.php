@@ -21,7 +21,7 @@
         <h2>Thứ tự câu hỏi</h2>
         <p class="muted">Chọn câu từ ngân hàng rồi dùng nút Lên hoặc Xuống để sắp xếp.</p>
         <div class="actions">
-            <label>Chọn câu hỏi
+            <label style="flex: 1 1 280px;">Chọn câu hỏi
                 <select data-question-picker>
                     <option value="">Chọn một câu</option>
                     @foreach ($questions as $question)
@@ -29,7 +29,8 @@
                     @endforeach
                 </select>
             </label>
-            <button type="button" class="button quiet" data-add-question>Thêm vào đề</button>
+            <button type="button" class="button quiet" data-add-question>+ Thêm vào đề</button>
+            <button type="button" class="button danger-outline sm" data-clear-questions>Xóa hết câu trong đề</button>
         </div>
         @if ($questions->isEmpty())
             <p>Chưa có câu hỏi. <a href="{{ route('eduquiz.staff.questions.edit') }}">Tạo câu hỏi trước</a>.</p>

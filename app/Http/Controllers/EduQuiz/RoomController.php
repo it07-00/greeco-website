@@ -117,6 +117,28 @@ class RoomController
         return redirect()->route('eduquiz.staff.rooms')->with('notice', "Đã xóa {$count} phòng thi.");
     }
 
+    public function bulkDelete(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => 'Chọn ít nhất một phòng thi để xóa.',
+        ]);
+
+        $count = 0;
+        Access::scope(Room::query(), $request->user())
+            ->whereIn('id', $data['ids'])
+            ->select('id')
+            ->eachById(function (Room $room) use (&$count) {
+                if ($this->play->deleteRoom($room)) {
+                    $count++;
+                }
+            });
+
+        return redirect()->route('eduquiz.staff.rooms')->with('notice', "Đã xóa {$count} phòng thi đã chọn.");
+    }
+
     public function qr(Request $request, Room $room, CourseRegistrationQrCode $qr)
     {
         Access::authorize($room, $request->user());

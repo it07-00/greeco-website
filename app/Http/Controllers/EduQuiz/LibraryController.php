@@ -99,6 +99,22 @@ class LibraryController
         return redirect()->route('eduquiz.staff.questions')->with('notice', "Đã xóa {$count} câu hỏi.");
     }
 
+    public function bulkDeleteQuestions(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => 'Chọn ít nhất một câu hỏi để xóa.',
+        ]);
+
+        $count = Access::scope(Question::query(), $request->user())
+            ->whereIn('id', $data['ids'])
+            ->delete();
+
+        return redirect()->route('eduquiz.staff.questions')->with('notice', "Đã xóa {$count} câu hỏi đã chọn.");
+    }
+
     public function image(Request $request, Question $question)
     {
         Access::authorize($question, $request->user());
@@ -212,6 +228,22 @@ class LibraryController
         $count = Access::scope(Quiz::query(), $request->user())->delete();
 
         return redirect()->route('eduquiz.staff.quizzes')->with('notice', "Đã xóa {$count} bộ đề.");
+    }
+
+    public function bulkDeleteQuizzes(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => 'Chọn ít nhất một bộ đề để xóa.',
+        ]);
+
+        $count = Access::scope(Quiz::query(), $request->user())
+            ->whereIn('id', $data['ids'])
+            ->delete();
+
+        return redirect()->route('eduquiz.staff.quizzes')->with('notice', "Đã xóa {$count} bộ đề đã chọn.");
     }
 
     private function quizOwner(Request $request, ?Quiz $quiz): User

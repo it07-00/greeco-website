@@ -529,6 +529,50 @@ class EduQuizTest extends TestCase
         $this->assertStringStartsWith('%PDF', $pdf->getContent());
     }
 
+    public function test_bulk_deleting_questions_quizzes_and_rooms_respects_staff_scope(): void
+    {
+        $admin = User::factory()->create();
+        $instructor = User::factory()->create();
+        DB::table('eduquiz_instructors')->insert(['user_id' => $instructor->id]);
+
+        $this->actingAs($admin);
+        $adminQ = $this->question('Câu hỏi của admin');
+        $adminQuiz = Quiz::create(['owner_id' => $admin->id, 'title' => 'Bộ đề admin']);
+        $adminRoom = $this->room($admin, 'self', ['title' => 'Phòng admin']);
+
+        $this->actingAs($instructor);
+        $q1 = $this->question('Câu 1 giảng viên');
+        $q2 = $this->question('Câu 2 giảng viên');
+        $q3 = $this->question('Câu 3 giảng viên');
+        $quiz1 = Quiz::create(['owner_id' => $instructor->id, 'title' => 'Đề 1']);
+        $quiz2 = Quiz::create(['owner_id' => $instructor->id, 'title' => 'Đề 2']);
+        $room1 = $this->room($instructor, 'self', ['title' => 'Phòng 1']);
+        $room2 = $this->room($instructor, 'live', ['title' => 'Phòng 2']);
+
+        $this->get(route('eduquiz.staff.questions'))->assertOk()->assertSee('Xóa đã chọn')->assertSee('Xóa tất cả câu hỏi');
+        $this->get(route('eduquiz.staff.quizzes'))->assertOk()->assertSee('Xóa đã chọn')->assertSee('Xóa tất cả bộ đề');
+        $this->get(route('eduquiz.staff.rooms'))->assertOk()->assertSee('Xóa đã chọn')->assertSee('Xóa tất cả phòng thi');
+
+        // Instructor attempts to bulk-delete own items + admin's items -> only own items are deleted
+        $this->delete(route('eduquiz.staff.questions.bulk-delete'), ['ids' => [$q1->id, $q2->id, $adminQ->id]])
+            ->assertRedirect(route('eduquiz.staff.questions'))
+            ->assertSessionHas('notice', 'Đã xóa 2 câu hỏi đã chọn.');
+        $this->assertSame([$adminQ->id, $q3->id], Question::orderBy('id')->pluck('id')->all());
+
+        $this->delete(route('eduquiz.staff.quizzes.bulk-delete'), ['ids' => [$quiz1->id, $adminQuiz->id]])
+            ->assertRedirect(route('eduquiz.staff.quizzes'))
+            ->assertSessionHas('notice', 'Đã xóa 1 bộ đề đã chọn.');
+        $this->assertDatabaseHas('eduquiz_quizzes', ['id' => $adminQuiz->id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('eduquiz_quizzes', ['id' => $quiz2->id, 'deleted_at' => null]);
+        $this->assertSoftDeleted('eduquiz_quizzes', ['id' => $quiz1->id]);
+
+        $this->delete(route('eduquiz.staff.rooms.bulk-delete'), ['ids' => [$room1->id, $adminRoom->id]])
+            ->assertRedirect(route('eduquiz.staff.rooms'))
+            ->assertSessionHas('notice', 'Đã xóa 1 phòng thi đã chọn.');
+        $this->assertSame([$adminRoom->id, $room2->id], Room::orderBy('id')->pluck('id')->all());
+        $this->assertSoftDeleted('eduquiz_sessions', ['id' => $room1->id]);
+    }
+
     private function question(string $prompt): Question
     {
         $this->post(route('eduquiz.staff.questions.save'), $this->questionData($prompt))->assertRedirect()->assertSessionHasNoErrors();

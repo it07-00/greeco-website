@@ -559,6 +559,23 @@ function startBuilder(builder) {
             feedback.textContent = 'Đã thêm câu hỏi.';
             toast('Đã thêm câu hỏi vào bộ đề.', 'success');
         }
+        if (target.matches('[data-clear-questions]')) {
+            if (!list.children.length) {
+                toast('Bộ đề hiện đang trống.', 'info');
+                return;
+            }
+            confirmDialog('Xóa toàn bộ câu hỏi khỏi danh sách bộ đề này?', {
+                title: 'Xóa câu khỏi bộ đề',
+                confirmText: 'Xóa hết',
+                danger: true,
+            }).then((confirmed) => {
+                if (!confirmed) return;
+                list.replaceChildren();
+                feedback.textContent = 'Đã xóa toàn bộ câu hỏi khỏi bộ đề.';
+                toast('Đã xóa toàn bộ câu hỏi khỏi bộ đề.', 'success');
+            });
+            return;
+        }
         if (!target.matches('[data-order]')) return;
         const item = target.closest('li');
         if (target.dataset.order === 'up' && item.previousElementSibling) {
@@ -575,8 +592,87 @@ function startBuilder(builder) {
     });
 }
 
+function startBulkScope(scope) {
+    const items = [...scope.querySelectorAll('[data-bulk-item]')];
+    if (!items.length) return;
+    const selectAll = scope.querySelector('[data-bulk-all]');
+    const bar = scope.querySelector('[data-bulk-bar]');
+    const countBadge = scope.querySelector('[data-bulk-count]');
+    const clearBtn = scope.querySelector('[data-bulk-clear]');
+    const submitBtn = scope.querySelector('[data-bulk-submit]');
+    const form = scope.querySelector('[data-bulk-form]');
+    const inputsWrap = scope.querySelector('[data-bulk-inputs]');
+
+    function selectedItems() {
+        return items.filter((item) => item.checked);
+    }
+
+    function sync() {
+        const chosen = selectedItems();
+        const total = items.length;
+        const count = chosen.length;
+        if (selectAll) {
+            selectAll.checked = count > 0 && count === total;
+            selectAll.indeterminate = count > 0 && count < total;
+        }
+        if (bar) bar.classList.toggle('has-selection', count > 0);
+        if (countBadge) countBadge.textContent = 'Đã chọn ' + count;
+        if (clearBtn) clearBtn.hidden = count === 0;
+        if (submitBtn) {
+            submitBtn.disabled = count === 0;
+            submitBtn.textContent = count > 0 ? 'Xóa đã chọn (' + count + ')' : 'Xóa đã chọn';
+        }
+        items.forEach((item) => {
+            item.closest('[data-bulk-row]')?.classList.toggle('is-selected', item.checked);
+        });
+    }
+
+    selectAll?.addEventListener('change', () => {
+        items.forEach((item) => { item.checked = selectAll.checked; });
+        sync();
+    });
+
+    items.forEach((item) => item.addEventListener('change', sync));
+
+    clearBtn?.addEventListener('click', () => {
+        items.forEach((item) => { item.checked = false; });
+        sync();
+    });
+
+    form?.addEventListener('submit', async (event) => {
+        if (form.dataset.confirmed === 'true') {
+            form.dataset.confirmed = '';
+            return;
+        }
+        event.preventDefault();
+        const chosen = selectedItems();
+        if (!chosen.length) {
+            toast('Chọn ít nhất một mục để xóa.', 'warning');
+            return;
+        }
+        const template = form.dataset.confirmTemplate || 'Xóa {count} mục đã chọn?';
+        const message = template.replace('{count}', String(chosen.length));
+        if (!(await confirmDialog(message, {title: 'Xác nhận xóa hàng loạt', confirmText: 'Xóa đã chọn', danger: true}))) {
+            return;
+        }
+        inputsWrap.replaceChildren();
+        chosen.forEach((item) => {
+            const hidden = element('input');
+            hidden.type = 'hidden';
+            hidden.name = 'ids[]';
+            hidden.value = item.value;
+            inputsWrap.append(hidden);
+        });
+        form.dataset.confirmed = 'true';
+        form.submit();
+    });
+
+    sync();
+}
+
 document.querySelectorAll('[data-quiz]').forEach(startArena);
 document.querySelectorAll('[data-quiz-builder]').forEach(startBuilder);
+document.querySelectorAll('[data-bulk-scope]').forEach(startBulkScope);
 document.querySelectorAll('[data-room-form]').forEach((form) => {
     const options = form.querySelector('[data-self-settings]');
     const mode = form.elements.namedItem('mode');

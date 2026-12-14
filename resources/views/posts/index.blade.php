@@ -13,24 +13,16 @@
         $seoTitle .= __(' - Trang ') . $pageNumber;
     }
 
-    // Canonical always points to clean URL (no ?tag=) to avoid duplicate content.
-    // Only ?page= is kept for paginated canonical.
     $canonical = website_route('posts.index', array_filter([
         'page' => $pageNumber > 1 ? $pageNumber : null,
     ]));
 
-    // Tag-filtered pages should not be indexed — they are duplicates of the main listing.
     $indexable = !$hasActiveTag;
 
     $breadcrumbs = [
         ['name' => __('Trang chủ'), 'url' => website_route('home')],
         ['name' => __('Tin tức'), 'url' => website_route('posts.index')],
     ];
-
-    $showFeatured = $pageNumber === 1 && !$hasActiveTag && $activeCategory === '' && $posts->count() >= 4;
-    $featuredPost = $showFeatured ? $posts->first() : null;
-    $spotlightSidePosts = $showFeatured ? $posts->slice(1, 5) : collect();
-    $gridPosts = $showFeatured ? $posts->slice(6) : $posts;
 @endphp
 
 @extends('layouts.app')
@@ -63,31 +55,61 @@
     <div class="no-bottom no-top posts-index-page greeco-news-page" id="content">
         <div id="top"></div>
 
-        <x-greeco-page-banner
-            :title="__('Tin tức & Sự kiện')"
-            :subtitle="__('Cập nhật góc nhìn chuyên gia, chính sách môi trường, ESG, kiểm kê khí nhà kính và các hoạt động nổi bật của Viện GREECO.')"
-            :image="asset('assets/images/services/5.webp')"
-            :breadcrumbs="$breadcrumbs"
-        />
+        <!-- Dark Forest Teal Split Hero -->
+        <section class="greeco-editorial-hero no-top no-bottom">
+            <div class="greeco-news-container">
+                <div class="greeco-editorial-hero-grid">
+                    <div class="greeco-editorial-hero-copy">
+                        <nav class="greeco-hero-breadcrumb" aria-label="{{ __('Đường dẫn') }}">
+                            <a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a>
+                            <span aria-hidden="true">/</span>
+                            <span>{{ __('Tin tức') }}</span>
+                        </nav>
 
+                        <span class="greeco-hero-eyebrow">{{ __('Thư viện & Tin tức') }}</span>
+
+                        <h1 class="greeco-editorial-hero-title">
+                            {{ __('Tin tức') }} <span>&amp; {{ __('Sự kiện') }}</span>
+                        </h1>
+
+                        <p class="greeco-editorial-hero-lead">
+                            {{ __('Cập nhật góc nhìn chuyên gia, chính sách môi trường, ESG, kiểm kê khí nhà kính và các hoạt động nổi bật của Viện GREECO.') }}
+                        </p>
+                    </div>
+
+                    <div class="greeco-editorial-hero-media">
+                        <img
+                            src="{{ asset('assets/images/services/5.webp') }}"
+                            width="960"
+                            height="540"
+                            alt="{{ __('Tin tức & Sự kiện') }}"
+                            loading="eager"
+                            decoding="async"
+                        >
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clean White Archive Section -->
         <section class="greeco-news-main-section">
             <div class="greeco-news-container">
-                <!-- Category Chips & Search Filter Bar -->
-                <div class="posts-filter-bar greeco-posts-filter-bar greeco-news-toolbar">
-                    <div class="posts-category-chips">
+                <!-- Minimalist Outlined Category Pills + Search -->
+                <div class="greeco-news-filter-bar">
+                    <div class="greeco-filter-chips">
                         <a href="{{ website_route('posts.index', array_filter(['search' => $activeTag ?: null])) }}"
-                            class="posts-cat-chip {{ $activeCategory === '' ? 'is-active' : '' }}">
+                            class="greeco-filter-chip {{ $activeCategory === '' ? 'is-active' : '' }}">
                             {{ __('Tất cả') }}
                         </a>
                         @foreach($categories as $category)
                             <a href="{{ website_route('posts.index', array_filter(['category' => $category->slug, 'search' => $activeTag ?: null])) }}"
-                                class="posts-cat-chip {{ $activeCategory === $category->slug ? 'is-active' : '' }}">
+                                class="greeco-filter-chip {{ $activeCategory === $category->slug ? 'is-active' : '' }}">
                                 {{ $category->name }}
                             </a>
                         @endforeach
                     </div>
 
-                    <form method="GET" action="{{ website_route('posts.index') }}" class="posts-search-form">
+                    <form method="GET" action="{{ website_route('posts.index') }}" class="greeco-news-search-form">
                         @if (app()->getLocale() === 'en')
                             <input type="hidden" name="lang" value="en">
                         @endif
@@ -99,10 +121,10 @@
                             name="search"
                             value="{{ $activeTag }}"
                             placeholder="{{ __('Tìm kiếm bài viết...') }}"
-                            class="posts-search-input"
+                            class="greeco-news-search-input"
                         >
-                        <button type="submit" class="posts-search-btn" aria-label="{{ __('Tìm kiếm') }}">
-                            <i class="fa-solid fa-magnifying-glass"></i>
+                        <button type="submit" class="greeco-news-search-btn" aria-label="{{ __('Tìm kiếm') }}">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         </button>
                     </form>
                 </div>
@@ -120,117 +142,15 @@
                             @endif
                         </span>
                         <a href="{{ website_route('posts.index') }}" class="posts-clear-filter">
-                            <i class="fa-solid fa-xmark me-1"></i>{{ __('Xóa lọc') }}
+                            <i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>{{ __('Xóa lọc') }}
                         </a>
                     </div>
                 @endif
 
-                <!-- Featured Spotlight Block: Left Tall Gradient Card + Right 5 Horizontal List -->
-                @if ($featuredPost)
-                    @php
-                        $featuredImg = $featuredPost->thumbnail
-                            ? asset('storage/' . $featuredPost->thumbnail)
-                            : asset('assets/images/blog/1.webp');
-                        $featuredDate = ($featuredPost->published_at ?? $featuredPost->created_at)?->format('d/m/Y');
-                        $featuredExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($featuredPost->excerpt ?: $featuredPost->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-                    @endphp
-                    <div class="greeco-spotlight-block">
-                        <div class="greeco-spotlight-heading-row">
-                            <h2 class="greeco-spotlight-heading">{{ __('Tin tức nổi bật') }}</h2>
-                        </div>
-
-                        <div class="greeco-spotlight-grid">
-                            {{-- Left Tall Gradient Hero Card --}}
-                            <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-spotlight-hero">
-                                <div class="greeco-spotlight-hero-top">
-                                    <span class="greeco-spotlight-kicker">
-                                        {{ $featuredPost->category?->name ?: __('Tin tức') }}
-                                    </span>
-                                    <h3 class="greeco-spotlight-hero-title">{{ $featuredPost->title }}</h3>
-                                </div>
-
-                                <div class="greeco-spotlight-hero-media">
-                                    <img
-                                        src="{{ $featuredImg }}"
-                                        width="960"
-                                        height="600"
-                                        alt="{{ $featuredPost->title }}"
-                                        loading="eager"
-                                        decoding="async"
-                                    >
-                                </div>
-
-                                @if ($featuredExcerpt !== '')
-                                    <p class="greeco-spotlight-hero-excerpt">
-                                        {{ Str::limit($featuredExcerpt, 230) }}
-                                    </p>
-                                @endif
-
-                                @if ($featuredDate)
-                                    <div class="greeco-spotlight-hero-date">
-                                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                                        <span>{{ $featuredDate }}</span>
-                                    </div>
-                                @endif
-                            </a>
-
-                            {{-- Right Stacked Horizontal List (up to 5 items) --}}
-                            <div class="greeco-spotlight-side">
-                                <div class="greeco-spotlight-list">
-                                    @foreach ($spotlightSidePosts as $sidePost)
-                                        @php
-                                            $sideImg = $sidePost->thumbnail
-                                                ? asset('storage/' . $sidePost->thumbnail)
-                                                : asset('assets/images/blog/' . (($loop->index % 6) + 1) . '.webp');
-                                            $sideDate = ($sidePost->published_at ?? $sidePost->created_at)?->format('d/m/Y');
-                                        @endphp
-                                        <a href="{{ website_route('slug.show', $sidePost->slug) }}" class="greeco-spotlight-item">
-                                            <div class="greeco-spotlight-item-media">
-                                                <img
-                                                    src="{{ $sideImg }}"
-                                                    width="360"
-                                                    height="225"
-                                                    alt="{{ $sidePost->title }}"
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                >
-                                            </div>
-                                            <div class="greeco-spotlight-item-body">
-                                                <h3 class="greeco-spotlight-item-title">{{ $sidePost->title }}</h3>
-                                                @if ($sideDate)
-                                                    <div class="greeco-spotlight-item-date">
-                                                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                                                        <span>{{ $sideDate }}</span>
-                                                    </div>
-                                                @endif
-                                            </div>
-                                        </a>
-                                    @endforeach
-                                </div>
-
-                                @if ($gridPosts->isNotEmpty() || $posts->hasMorePages())
-                                    <div class="greeco-spotlight-more-wrap">
-                                        <a href="{{ $gridPosts->isNotEmpty() ? '#all-posts-grid' : $posts->nextPageUrl() }}" class="greeco-spotlight-more-btn">
-                                            <span>{{ __('Xem thêm') }}</span>
-                                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                                        </a>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
-                @endif
-
-                <!-- 3-Column News Card Grid -->
-                @if ($gridPosts->isNotEmpty() || $posts->isEmpty())
-                @if ($showFeatured && $gridPosts->isNotEmpty())
-                    <div class="greeco-spotlight-heading-row mt-5" id="all-posts-grid">
-                        <h2 class="greeco-spotlight-heading">{{ __('Bài viết mới cập nhật') }}</h2>
-                    </div>
-                @endif
-                <div class="row g-4">
-                    @if($posts->isNotEmpty())
-                        @foreach($gridPosts as $post)
+                <!-- Crisp 3-Column Bordered Editorial Card Grid -->
+                @if($posts->isNotEmpty())
+                    <div class="greeco-article-grid">
+                        @foreach($posts as $post)
                             @php
                                 $postImg = $post->thumbnail
                                     ? asset('storage/' . $post->thumbnail)
@@ -238,67 +158,66 @@
                                 $postDate = ($post->published_at ?? $post->created_at)?->format('d/m/Y');
                                 $postExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($post->excerpt ?: $post->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                             @endphp
-                            <div class="col-lg-4 col-md-6">
-                                <article class="greeco-news-card h-100">
-                                    <a href="{{ website_route('slug.show', $post->slug) }}" class="greeco-news-card-media">
+                            <article class="greeco-ed-card">
+                                <a href="{{ website_route('slug.show', $post->slug) }}" class="greeco-ed-card-link">
+                                    <div class="greeco-ed-card-media">
                                         <img
                                             src="{{ $postImg }}"
                                             width="640"
-                                            height="480"
-                                            class="greeco-news-card-img"
+                                            height="400"
                                             alt="{{ $post->title }}"
-                                            loading="lazy"
+                                            loading="{{ $loop->index < 3 ? 'eager' : 'lazy' }}"
                                             decoding="async"
                                         >
-                                        @if ($post->category)
-                                            <span class="greeco-news-card-cat-overlay">{{ $post->category->name }}</span>
-                                        @endif
-                                    </a>
-                                    <div class="greeco-news-card-body">
-                                        @if ($postDate)
-                                            <div class="greeco-news-date-chip">
-                                                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                                                <span>{{ $postDate }}</span>
-                                            </div>
-                                        @endif
-                                        <h3 class="greeco-news-card-title">
-                                            <a href="{{ website_route('slug.show', $post->slug) }}">{{ $post->title }}</a>
-                                        </h3>
-                                        @if ($postExcerpt !== '')
-                                            <p class="greeco-news-card-excerpt">{{ Str::limit($postExcerpt, 125) }}</p>
-                                        @endif
-                                        <div class="greeco-news-card-footer">
-                                            <a href="{{ website_route('slug.show', $post->slug) }}" class="greeco-news-read-more">
-                                                <span>{{ __('Xem chi tiết') }}</span>
-                                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                                            </a>
-                                        </div>
                                     </div>
-                                </article>
-                            </div>
+                                    <div class="greeco-ed-card-body">
+                                        <div class="greeco-ed-card-meta">
+                                            @if ($post->category)
+                                                <span class="greeco-ed-card-cat">{{ $post->category->name }}</span>
+                                            @endif
+                                            @if ($postDate)
+                                                <span class="greeco-ed-card-date">{{ $postDate }}</span>
+                                            @endif
+                                        </div>
+                                        <h2 class="greeco-ed-card-title">{{ $post->title }}</h2>
+                                        @if ($postExcerpt !== '')
+                                            <p class="greeco-ed-card-excerpt">{{ Str::limit($postExcerpt, 115) }}</p>
+                                        @endif
+                                    </div>
+                                </a>
+                            </article>
                         @endforeach
-                    @else
-                        <div class="col-12">
-                            <div class="greeco-news-empty text-center py-5">
-                                <i class="fa-regular fa-newspaper mb-3" aria-hidden="true"></i>
-                                <h3 class="h5 fw-bold text-dark mb-2">{{ __('Đang cập nhật danh sách bài viết...') }}</h3>
-                                @if ($hasActiveTag || $activeCategory !== '')
-                                    <a href="{{ website_route('posts.index') }}" class="greeco-pill-btn mt-2">
-                                        <span>{{ __('Xem tất cả tin tức') }}</span>
-                                        <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    @endif
-                </div>
+                    </div>
+                @else
+                    <div class="greeco-news-empty text-center py-5">
+                        <i class="fa-regular fa-newspaper mb-3" aria-hidden="true"></i>
+                        <h3 class="h5 fw-bold text-dark mb-2">{{ __('Đang cập nhật danh sách bài viết...') }}</h3>
+                        @if ($hasActiveTag || $activeCategory !== '')
+                            <a href="{{ website_route('posts.index') }}" class="greeco-pill-btn mt-2">
+                                <span>{{ __('Xem tất cả tin tức') }}</span>
+                                <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                            </a>
+                        @endif
+                    </div>
                 @endif
 
                 @if($posts->hasPages())
-                    <div class="pt-4 mt-2 d-flex justify-content-center greeco-pagination-wrap">
+                    <div class="greeco-ed-pagination">
                         {{ $posts->links() }}
                     </div>
                 @endif
+
+                <!-- Bottom Horizontal CTA Banner -->
+                <div class="greeco-ed-cta-banner">
+                    <div class="greeco-ed-cta-copy">
+                        <h3>{{ __('Cần tư vấn chuyên sâu về ESG, Kiểm kê KNK & Chuyển đổi xanh?') }}</h3>
+                        <p>{{ __('Kết nối trực tiếp với Hội đồng Chuyên gia Viện GREECO để được hỗ trợ lộ trình phù hợp cho doanh nghiệp.') }}</p>
+                    </div>
+                    <a href="{{ website_route('contact') }}" class="greeco-ed-cta-btn">
+                        <span>{{ __('Đăng ký tư vấn') }}</span>
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
             </div>
         </section>
     </div>

@@ -30,8 +30,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Select h2, h3, h4 headings inside the content container
+    const tocSlot = document.querySelector('[data-article-toc-slot]');
+    const articleLayout = document.querySelector('.greeco-article-layout');
     const headings = Array.from(postText.querySelectorAll('h2, h3, h4'));
-    if (headings.length < 2) return; // Only show TOC if there are at least 2 headings
+    if (headings.length < 2) {
+        if (tocSlot) {
+            tocSlot.style.display = 'none';
+        }
+        if (articleLayout) {
+            articleLayout.classList.add('has-no-toc');
+        }
+        return; // Only show TOC if there are at least 2 headings
+    }
 
     // Vietnamese slugify function for neat anchor IDs
     function slugify(text) {
@@ -150,8 +160,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     tocContainer.appendChild(tocList);
 
-    // Prepend TOC inside content container
-    postText.insertBefore(tocContainer, postText.firstChild);
+    // Mount TOC into sticky sidebar slot when present, otherwise prepend inside content
+    if (tocSlot) {
+        tocContainer.className = 'post-toc-container greeco-sticky-toc-inner';
+        tocSlot.appendChild(tocContainer);
+    } else {
+        postText.insertBefore(tocContainer, postText.firstChild);
+    }
 
     // Toggle functionality on Bootstrap collapse events
     tocList.addEventListener('show.bs.collapse', function () {

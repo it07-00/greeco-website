@@ -30,6 +30,13 @@ class OptimizedImageUpload
         $upload
             ->image()
             ->imageEditor()
+            ->imageEditorAspectRatioOptions([
+                null,
+                '16:9',
+                '16:10',
+                '4:3',
+                '1:1',
+            ])
             ->maxSize(self::MAX_UPLOAD_SIZE_KB)
             ->automaticallyResizeImagesMode('contain')
             ->automaticallyResizeImagesToWidth((string) $maxWidth)

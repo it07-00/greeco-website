@@ -14,18 +14,21 @@
     <script src="{{ versioned_asset('assets/js/swiper.js') }}" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Interactive Expanding Services Accordion (Desktop hover / tap)
+            // Interactive Expanding Services Accordion
+            // 1st click expands the panel; 2nd click on an active panel navigates to the page
             var accordionPanels = document.querySelectorAll('.ww-acc-panel');
             if (accordionPanels.length > 0) {
                 accordionPanels.forEach(function (panel) {
-                    panel.addEventListener('mouseenter', function () {
-                        accordionPanels.forEach(function (p) { p.classList.remove('is-active'); });
-                        panel.classList.add('is-active');
-                    });
-                    panel.addEventListener('focusin', function () {
-                        accordionPanels.forEach(function (p) { p.classList.remove('is-active'); });
-                        panel.classList.add('is-active');
-                    });
+                    var link = panel.querySelector('a.featured-service-link');
+                    if (link) {
+                        link.addEventListener('click', function (e) {
+                            if (!panel.classList.contains('is-active')) {
+                                e.preventDefault();
+                                accordionPanels.forEach(function (p) { p.classList.remove('is-active'); });
+                                panel.classList.add('is-active');
+                            }
+                        });
+                    }
                 });
             }
 
@@ -66,7 +69,7 @@
         <section class="ww-services-accordion-section no-top no-bottom">
             <div class="ww-acc-track">
                 @foreach($serviceCategories as $category)
-                    <div class="ww-acc-panel {{ $loop->index === 1 ? 'is-active' : '' }}">
+                    <div class="ww-acc-panel {{ $loop->first ? 'is-active' : '' }}">
                         <img
                             src="{{ $category['image'] }}"
                             width="1024"

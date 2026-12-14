@@ -4303,9 +4303,8 @@ header .menu_side_area a.btn-line:hover {
     border-right: none;
 }
 
-.ww-acc-panel.is-active,
-.ww-acc-panel:hover {
-    flex-grow: 2.35;
+.ww-acc-panel.is-active {
+    flex-grow: 2.5;
 }
 
 .ww-acc-bg {
@@ -4317,21 +4316,19 @@ header .menu_side_area a.btn-line:hover {
     transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.ww-acc-panel.is-active .ww-acc-bg,
-.ww-acc-panel:hover .ww-acc-bg {
-    transform: scale(1.06);
+.ww-acc-panel.is-active .ww-acc-bg {
+    transform: scale(1.05);
 }
 
 .ww-acc-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0, 42, 82, 0.16) 0%, rgba(0, 42, 82, 0.52) 55%, rgba(0, 34, 68, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(0, 34, 68, 0.25) 0%, rgba(0, 34, 68, 0.6) 55%, rgba(0, 26, 54, 0.92) 100%);
     transition: background 0.35s ease;
 }
 
-.ww-acc-panel.is-active .ww-acc-scrim,
-.ww-acc-panel:hover .ww-acc-scrim {
-    background: linear-gradient(180deg, rgba(0, 58, 112, 0.1) 0%, rgba(0, 58, 112, 0.45) 50%, rgba(0, 42, 82, 0.94) 100%);
+.ww-acc-panel.is-active .ww-acc-scrim {
+    background: linear-gradient(180deg, rgba(0, 52, 102, 0.08) 0%, rgba(0, 52, 102, 0.42) 52%, rgba(0, 34, 68, 0.92) 100%);
 }
 
 .ww-acc-panel > a.featured-service-link {
@@ -4379,9 +4376,8 @@ header .menu_side_area a.btn-line:hover {
     transition: max-height 0.45s ease, opacity 0.35s ease, margin 0.35s ease;
 }
 
-.ww-acc-panel.is-active .ww-acc-desc,
-.ww-acc-panel:hover .ww-acc-desc {
-    max-height: 150px;
+.ww-acc-panel.is-active .ww-acc-desc {
+    max-height: 160px;
     opacity: 1;
 }
 
@@ -4395,10 +4391,9 @@ header .menu_side_area a.btn-line:hover {
     align-items: center;
     justify-content: center;
     font-size: 0.95rem;
-    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
 }
 
-.ww-acc-panel:hover .ww-acc-arrow,
 .ww-acc-panel.is-active .ww-acc-arrow {
     background: var(--ww-accent);
     border-color: var(--ww-accent);
@@ -4931,27 +4926,55 @@ header .menu_side_area a.btn-line:hover {
 /* Responsive Rules for WinWin Redesign Sections */
 @media (max-width: 991px) {
     .ww-acc-track {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: flex;
+        flex-direction: column;
         height: auto;
         min-height: auto;
         max-height: none;
     }
 
     .ww-acc-panel {
-        border-right: 1px solid rgba(255, 255, 255, 0.22);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+        flex: none !important;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.26);
+        transition: height 0.45s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     .ww-acc-panel > a.featured-service-link {
-        min-height: 260px;
-        padding: 20px 18px;
+        min-height: 105px;
+        height: 105px;
+        padding: 18px 20px;
+        justify-content: center;
+        transition: height 0.45s cubic-bezier(0.25, 1, 0.5, 1), min-height 0.45s cubic-bezier(0.25, 1, 0.5, 1), padding 0.35s ease;
     }
 
-    .ww-acc-desc {
-        max-height: 120px;
-        opacity: 0.92;
-        margin-bottom: 12px;
+    .ww-acc-panel.is-active > a.featured-service-link {
+        min-height: 430px;
+        height: 430px;
+        padding: 28px 22px;
+        justify-content: flex-end;
+    }
+
+    .ww-acc-panel:not(.is-active) .ww-acc-num,
+    .ww-acc-panel:not(.is-active) .ww-acc-desc,
+    .ww-acc-panel:not(.is-active) .ww-acc-arrow {
+        display: none;
+    }
+
+    .ww-acc-panel:not(.is-active) .ww-acc-title {
+        margin: 0 !important;
+        font-size: 1.25rem !important;
+    }
+
+    .ww-acc-panel.is-active .ww-acc-title {
+        font-size: 1.55rem !important;
+    }
+
+    .ww-acc-panel.is-active .ww-acc-desc {
+        max-height: 180px;
+        opacity: 0.95;
+        margin-bottom: 18px;
     }
 
     .ww-dual-grid {
@@ -4968,13 +4991,16 @@ header .menu_side_area a.btn-line:hover {
 }
 
 @media (max-width: 767px) {
-    .ww-acc-track {
-        grid-template-columns: 1fr;
+    .ww-acc-panel > a.featured-service-link {
+        min-height: 92px;
+        height: 92px;
+        padding: 16px 18px;
     }
 
-    .ww-acc-panel > a.featured-service-link {
-        min-height: 210px;
-        padding: 18px 16px;
+    .ww-acc-panel.is-active > a.featured-service-link {
+        min-height: 400px;
+        height: 400px;
+        padding: 26px 18px;
     }
 
     .ww-about-banner,

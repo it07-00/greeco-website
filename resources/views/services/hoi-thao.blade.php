@@ -21,26 +21,17 @@
         :url="$canonical" 
     />
 
-    <div class="no-bottom no-top" id="content">
+    <div class="no-bottom no-top ww-service-page" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li><a href="{{ website_route('services.index') }}">{{ __('Lĩnh vực') }}</a></li>
-                            <li class="active">{{ __('Hội thảo & Truyền thông') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Hội thảo & Truyền thông') }}</h1>
-                        <p class="col-lg-10">{{ __('Tổ chức các sự kiện học thuật, diễn đàn đối thoại doanh nghiệp và các chiến dịch truyền thông nâng cao nhận thức cộng đồng về phát triển bền vững.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-ww-page-banner
+            :title="__('Hội thảo & Truyền thông')"
+            :subtitle="__('Tổ chức các sự kiện học thuật, diễn đàn đối thoại doanh nghiệp và các chiến dịch truyền thông nâng cao nhận thức cộng đồng về phát triển bền vững.')"
+            :image="asset('assets/images/services/5.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
-        <section>
+        <section class="ww-service-grid-section">
             <div class="container">
                 <div class="row g-4 gx-5">
                     <div class="col-lg-3">

@@ -19,26 +19,17 @@
         description="Tư vấn toàn diện giúp doanh nghiệp tối ưu năng lượng, giảm phát thải carbon và tuân thủ các quy định môi trường quốc tế."
         :url="$canonical" />
 
-    <div class="no-bottom no-top" id="content">
+    <div class="no-bottom no-top ww-service-page" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li><a href="{{ website_route('services.index') }}">{{ __('Lĩnh vực') }}</a></li>
-                            <li class="active">{{ __('Dịch vụ Tư vấn') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Dịch vụ Tư vấn') }}</h1>
-                        <p class="col-lg-10">{{ __('Tư vấn toàn diện giúp doanh nghiệp tối ưu năng lượng, giảm phát thải carbon và tuân thủ các quy định môi trường quốc tế.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-ww-page-banner
+            :title="__('Dịch vụ Tư vấn')"
+            :subtitle="__('Tư vấn toàn diện giúp doanh nghiệp tối ưu năng lượng, giảm phát thải carbon và tuân thủ các quy định môi trường quốc tế.')"
+            :image="asset('assets/images/services/2.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
-        <section>
+        <section class="ww-service-grid-section">
             <div class="container">
                 <div class="row g-4 gx-5">
                     <div class="col-lg-3">

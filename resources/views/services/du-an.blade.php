@@ -21,26 +21,17 @@
         :url="$canonical" 
     />
 
-    <div class="no-bottom no-top" id="content">
+    <div class="no-bottom no-top ww-service-page" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li><a href="{{ website_route('services.index') }}">{{ __('Lĩnh vực') }}</a></li>
-                            <li class="active">{{ __('Phát triển Dự án') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Phát triển Dự án') }}</h1>
-                        <p class="col-lg-10">{{ __('Triển khai các dự án tăng trưởng xanh, thiết lập tín chỉ carbon, tín chỉ nhựa và các giải pháp nông nghiệp sinh thái tuần hoàn.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-ww-page-banner
+            :title="__('Phát triển Dự án')"
+            :subtitle="__('Triển khai các dự án tăng trưởng xanh, thiết lập tín chỉ carbon, tín chỉ nhựa và các giải pháp nông nghiệp sinh thái tuần hoàn.')"
+            :image="asset('assets/images/services/3.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
-        <section>
+        <section class="ww-service-grid-section">
             <div class="container">
                 <div class="row g-4 gx-5">
                     <div class="col-lg-3">

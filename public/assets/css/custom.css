@@ -5334,39 +5334,76 @@ header.header-mobile.menu-open #mainmenu li ul li a {
 }
 
 /* ==========================================================================
-   13. PAGE PRELOADER WITH GREECO LOGO
+   13. PAGE PRELOADER WITH GREECO LOGO (FROSTED GLASS / GLASSMORPHISM)
    ========================================================================== */
 #ww-preloader {
     position: fixed;
     inset: 0;
     z-index: 99999;
-    background: #ffffff;
+    background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.68) 0%, rgba(235, 244, 252, 0.56) 100%);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.45s ease;
+    transition: opacity 0.5s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.5s ease, backdrop-filter 0.5s ease;
 }
 
 #ww-preloader.is-loaded {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
 }
 
 .ww-preloader-inner {
+    position: relative;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 20px;
-    padding: 24px;
+    padding: 36px 48px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+        0 20px 50px rgba(0, 82, 156, 0.14),
+        0 4px 14px rgba(0, 82, 156, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     animation: wwPreloaderEnter 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
 
+.ww-preloader-inner::before {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -75%;
+    width: 55%;
+    height: 180%;
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: skewX(-22deg);
+    animation: wwGlassSheen 1.6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes wwGlassSheen {
+    0% {
+        left: -75%;
+    }
+    100% {
+        left: 140%;
+    }
+}
+
 #ww-preloader.is-loaded .ww-preloader-inner {
-    transform: translateY(-10px) scale(0.97);
-    transition: transform 0.4s ease;
+    transform: translateY(-10px) scale(0.96);
+    transition: transform 0.45s ease;
 }
 
 .ww-preloader-logo {
@@ -5426,5 +5463,242 @@ header.header-mobile.menu-open #mainmenu li ul li a {
     .ww-preloader-progress {
         left: 0;
         width: 100%;
+    }
+}
+
+/* ==========================================================================
+   14. WINWIN-STYLE INNER SERVICE BANNER & GRAPH-GRID CONTENT SECTION
+   ========================================================================== */
+.ww-page-banner-wrap {
+    background: #ffffff !important;
+    padding: 112px 0 36px !important;
+}
+
+.ww-page-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.86rem;
+    color: #94a3b8;
+    margin-bottom: 18px;
+}
+
+.ww-crumb-home,
+.ww-crumb-link {
+    color: #94a3b8 !important;
+    text-decoration: none !important;
+    transition: color 0.18s ease;
+}
+
+.ww-crumb-home:hover,
+.ww-crumb-link:hover {
+    color: var(--ww-primary) !important;
+}
+
+.ww-crumb-sep {
+    color: #cbd5e1;
+}
+
+.ww-crumb-current {
+    color: #475569;
+    font-weight: 600;
+}
+
+.ww-page-banner {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    min-height: 290px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--ww-primary);
+    box-shadow: 0 14px 36px rgba(0, 82, 156, 0.12);
+}
+
+.ww-page-banner-left {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(115deg, #00529C 0%, #0060b2 100%);
+    display: flex;
+    align-items: center;
+    padding: 40px 44px 40px 52px;
+    overflow: hidden;
+}
+
+.ww-page-banner-text {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+}
+
+.ww-page-banner-title {
+    font-size: clamp(1.65rem, 2.6vw, 2.55rem) !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    line-height: 1.24 !important;
+    margin: 0 !important;
+    letter-spacing: -0.02em;
+}
+
+.ww-page-banner-subtitle {
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.86) !important;
+    margin: 12px 0 0 !important;
+}
+
+/* Right photo panel with sweeping curved orange arc */
+.ww-page-banner-right {
+    position: relative;
+    overflow: hidden;
+    background: #0b2d52;
+    border-left: 11px solid var(--ww-accent);
+    border-bottom-left-radius: 135px;
+    margin-left: -34px;
+    z-index: 3;
+}
+
+.ww-page-banner-img {
+    width: 100%;
+    height: 100%;
+    min-height: 290px;
+    object-fit: cover;
+    display: block;
+}
+
+/* Signature Translucent Frosted Square Mosaic */
+.ww-banner-mosaic {
+    position: absolute;
+    z-index: 1;
+    display: grid;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.ww-banner-mosaic--left {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    grid-template-columns: repeat(3, 62px);
+    grid-template-rows: repeat(3, 1fr);
+}
+
+.ww-banner-mosaic--left span {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 4px;
+}
+
+.ww-banner-mosaic--left span:nth-child(2),
+.ww-banner-mosaic--left span:nth-child(5),
+.ww-banner-mosaic--left span:nth-child(8) {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.ww-banner-mosaic--left span:nth-child(3),
+.ww-banner-mosaic--left span:nth-child(6),
+.ww-banner-mosaic--left span:nth-child(9) {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.ww-banner-mosaic--right {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    grid-template-columns: repeat(2, 62px);
+    grid-template-rows: repeat(3, 1fr);
+}
+
+.ww-banner-mosaic--right span {
+    background: rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(2px);
+    border-radius: 4px;
+}
+
+.ww-banner-mosaic--right span:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* Graph-paper grid section background + WinWin cobalt service cards */
+.ww-service-grid-section {
+    background-color: #ffffff;
+    background-image:
+        linear-gradient(to right, rgba(0, 82, 156, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 82, 156, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    padding: 48px 0 80px !important;
+}
+
+.ww-service-page .bg-color {
+    background-color: var(--ww-primary) !important;
+}
+
+.ww-service-page .id-color-2 {
+    color: var(--ww-primary) !important;
+}
+
+.ww-service-page .icon-box-service,
+.ww-service-page .project-item-box,
+.ww-service-page .research-card,
+.ww-service-page .event-feature-box {
+    background: #ffffff !important;
+    border: 1px solid #e6edf5 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 24px rgba(0, 82, 156, 0.05) !important;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ww-service-page .icon-box-service:hover,
+.ww-service-page .project-item-box:hover,
+.ww-service-page .research-card:hover,
+.ww-service-page .event-feature-box:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 82, 156, 0.35) !important;
+    box-shadow: 0 14px 32px rgba(0, 82, 156, 0.1) !important;
+}
+
+.ww-service-page .icon-box-service i,
+.ww-service-page .project-item-box .icon-circle {
+    color: var(--ww-primary) !important;
+}
+
+.ww-service-page .project-item-box .icon-circle {
+    background: rgba(0, 82, 156, 0.09) !important;
+}
+
+@media (max-width: 991px) {
+    .ww-page-banner-wrap {
+        padding: 90px 0 24px !important;
+    }
+
+    .ww-page-banner {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        border-radius: 18px;
+    }
+
+    .ww-page-banner-left {
+        padding: 28px 22px;
+    }
+
+    .ww-page-banner-right {
+        margin-left: 0;
+        border-left: none;
+        border-top: 7px solid var(--ww-accent);
+        border-bottom-left-radius: 0;
+        height: 200px;
+    }
+
+    .ww-page-banner-img {
+        min-height: 200px;
+    }
+
+    .ww-banner-mosaic--left {
+        grid-template-columns: repeat(3, 42px);
+    }
+
+    .ww-banner-mosaic--right {
+        grid-template-columns: repeat(2, 42px);
     }
 }

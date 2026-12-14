@@ -21,26 +21,17 @@
         :url="$canonical" 
     />
 
-    <div class="no-bottom no-top" id="content">
+    <div class="no-bottom no-top ww-service-page" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li><a href="{{ website_route('services.index') }}">{{ __('Lĩnh vực') }}</a></li>
-                            <li class="active">{{ __('Nghiên cứu và Chuyển giao Công nghệ') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Nghiên cứu và Chuyển giao Công nghệ') }}</h1>
-                        <p class="col-lg-10">{{ __('Kết nối nghiên cứu khoa học thực nghiệm với nhu cầu thực tế của doanh nghiệp nhằm thúc đẩy phát triển công nghệ xanh bền vững.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-ww-page-banner
+            :title="__('Nghiên cứu và Chuyển giao Công nghệ')"
+            :subtitle="__('Kết nối nghiên cứu khoa học thực nghiệm với nhu cầu thực tế của doanh nghiệp nhằm thúc đẩy phát triển công nghệ xanh bền vững.')"
+            :image="asset('assets/images/services/4.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
-        <section>
+        <section class="ww-service-grid-section">
             <div class="container">
                 <div class="row g-4 gx-5">
                     <div class="col-lg-3">

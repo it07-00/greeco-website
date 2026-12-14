@@ -29,7 +29,8 @@
 
     $showFeatured = $pageNumber === 1 && !$hasActiveTag && $activeCategory === '' && $posts->count() >= 4;
     $featuredPost = $showFeatured ? $posts->first() : null;
-    $gridPosts = $showFeatured ? $posts->slice(1) : $posts;
+    $spotlightSidePosts = $showFeatured ? $posts->slice(1, 5) : collect();
+    $gridPosts = $showFeatured ? $posts->slice(6) : $posts;
 @endphp
 
 @extends('layouts.app')
@@ -124,7 +125,7 @@
                     </div>
                 @endif
 
-                <!-- Featured Spotlight Article (Page 1, Unfiltered) -->
+                <!-- Featured Spotlight Block: Left Tall Gradient Card + Right 5 Horizontal List -->
                 @if ($featuredPost)
                     @php
                         $featuredImg = $featuredPost->thumbnail
@@ -133,53 +134,100 @@
                         $featuredDate = ($featuredPost->published_at ?? $featuredPost->created_at)?->format('d/m/Y');
                         $featuredExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($featuredPost->excerpt ?: $featuredPost->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                     @endphp
-                    <article class="greeco-news-featured">
-                        <div class="greeco-news-featured-grid">
-                            <div class="greeco-news-featured-col-media">
-                                <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-news-featured-media">
+                    <div class="greeco-spotlight-block">
+                        <div class="greeco-spotlight-heading-row">
+                            <h2 class="greeco-spotlight-heading">{{ __('Tin tức nổi bật') }}</h2>
+                        </div>
+
+                        <div class="greeco-spotlight-grid">
+                            {{-- Left Tall Gradient Hero Card --}}
+                            <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-spotlight-hero">
+                                <div class="greeco-spotlight-hero-top">
+                                    <span class="greeco-spotlight-kicker">
+                                        {{ $featuredPost->category?->name ?: __('Tin tức') }}
+                                    </span>
+                                    <h3 class="greeco-spotlight-hero-title">{{ $featuredPost->title }}</h3>
+                                </div>
+
+                                <div class="greeco-spotlight-hero-media">
                                     <img
                                         src="{{ $featuredImg }}"
-                                        width="1024"
-                                        height="680"
-                                        class="greeco-news-featured-img"
+                                        width="960"
+                                        height="600"
                                         alt="{{ $featuredPost->title }}"
                                         loading="eager"
                                         decoding="async"
                                     >
-                                    <span class="greeco-news-featured-badge">{{ __('Nổi bật') }}</span>
-                                </a>
-                            </div>
-                            <div class="greeco-news-featured-body">
-                                <div class="greeco-news-meta-row mb-3">
-                                    @if ($featuredPost->category)
-                                        <span class="greeco-news-cat-pill">{{ $featuredPost->category->name }}</span>
-                                    @endif
-                                    @if ($featuredDate)
-                                        <span class="greeco-news-date-text">
-                                            <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>{{ $featuredDate }}
-                                        </span>
-                                    @endif
                                 </div>
-                                <h2 class="greeco-news-featured-title">
-                                    <a href="{{ website_route('slug.show', $featuredPost->slug) }}">{{ $featuredPost->title }}</a>
-                                </h2>
+
                                 @if ($featuredExcerpt !== '')
-                                    <p class="greeco-news-featured-excerpt">{{ Str::limit($featuredExcerpt, 220) }}</p>
+                                    <p class="greeco-spotlight-hero-excerpt">
+                                        {{ Str::limit($featuredExcerpt, 230) }}
+                                    </p>
                                 @endif
-                                <div>
-                                    <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-pill-btn">
-                                        <span>{{ __('Đọc bài viết') }}</span>
-                                        <span class="greeco-pill-btn__icon" aria-hidden="true">
-                                            <i class="fa-solid fa-arrow-right"></i>
-                                        </span>
-                                    </a>
+
+                                @if ($featuredDate)
+                                    <div class="greeco-spotlight-hero-date">
+                                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                        <span>{{ $featuredDate }}</span>
+                                    </div>
+                                @endif
+                            </a>
+
+                            {{-- Right Stacked Horizontal List (up to 5 items) --}}
+                            <div class="greeco-spotlight-side">
+                                <div class="greeco-spotlight-list">
+                                    @foreach ($spotlightSidePosts as $sidePost)
+                                        @php
+                                            $sideImg = $sidePost->thumbnail
+                                                ? asset('storage/' . $sidePost->thumbnail)
+                                                : asset('assets/images/blog/' . (($loop->index % 6) + 1) . '.webp');
+                                            $sideDate = ($sidePost->published_at ?? $sidePost->created_at)?->format('d/m/Y');
+                                        @endphp
+                                        <a href="{{ website_route('slug.show', $sidePost->slug) }}" class="greeco-spotlight-item">
+                                            <div class="greeco-spotlight-item-media">
+                                                <img
+                                                    src="{{ $sideImg }}"
+                                                    width="360"
+                                                    height="225"
+                                                    alt="{{ $sidePost->title }}"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                >
+                                            </div>
+                                            <div class="greeco-spotlight-item-body">
+                                                <h3 class="greeco-spotlight-item-title">{{ $sidePost->title }}</h3>
+                                                @if ($sideDate)
+                                                    <div class="greeco-spotlight-item-date">
+                                                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                                        <span>{{ $sideDate }}</span>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        </a>
+                                    @endforeach
                                 </div>
+
+                                @if ($gridPosts->isNotEmpty() || $posts->hasMorePages())
+                                    <div class="greeco-spotlight-more-wrap">
+                                        <a href="{{ $gridPosts->isNotEmpty() ? '#all-posts-grid' : $posts->nextPageUrl() }}" class="greeco-spotlight-more-btn">
+                                            <span>{{ __('Xem thêm') }}</span>
+                                            <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
                         </div>
-                    </article>
+                    </div>
                 @endif
 
                 <!-- 3-Column News Card Grid -->
+                @if ($gridPosts->isNotEmpty() || $posts->isEmpty())
+                @if ($showFeatured && $gridPosts->isNotEmpty())
+                    <div class="greeco-spotlight-heading-row mt-5" id="all-posts-grid">
+                        <h2 class="greeco-spotlight-heading">{{ __('Bài viết mới cập nhật') }}</h2>
+                    </div>
+                @endif
                 <div class="row g-4">
                     @if($posts->isNotEmpty())
                         @foreach($gridPosts as $post)
@@ -243,13 +291,14 @@
                             </div>
                         </div>
                     @endif
-
-                    @if($posts->hasPages())
-                        <div class="col-lg-12 pt-4 d-flex justify-content-center greeco-pagination-wrap">
-                            {{ $posts->links() }}
-                        </div>
-                    @endif
                 </div>
+                @endif
+
+                @if($posts->hasPages())
+                    <div class="pt-4 mt-2 d-flex justify-content-center greeco-pagination-wrap">
+                        {{ $posts->links() }}
+                    </div>
+                @endif
             </div>
         </section>
     </div>

@@ -21,17 +21,17 @@
         :url="$canonical" 
     />
 
-    <div class="no-bottom no-top ww-service-page" id="content">
+    <div class="no-bottom no-top greeco-service-page" id="content">
         <div id="top"></div>
 
-        <x-ww-page-banner
+        <x-greeco-page-banner
             :title="__('Phát triển Dự án')"
             :subtitle="__('Triển khai các dự án tăng trưởng xanh, thiết lập tín chỉ carbon, tín chỉ nhựa và các giải pháp nông nghiệp sinh thái tuần hoàn.')"
             :image="asset('assets/images/services/3.webp')"
             :breadcrumbs="$breadcrumbs"
         />
 
-        <section class="ww-service-grid-section">
+        <section class="greeco-service-grid-section">
             <div class="container">
                 <div class="row g-4 gx-5">
                     <div class="col-lg-3">

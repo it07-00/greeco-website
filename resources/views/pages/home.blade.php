@@ -21,7 +21,7 @@
         document.addEventListener('DOMContentLoaded', function () {
             // Interactive Expanding Services Accordion
             // 1st click expands the panel; 2nd click on an active panel navigates to the page
-            var accordionPanels = document.querySelectorAll('.ww-acc-panel');
+            var accordionPanels = document.querySelectorAll('.greeco-acc-panel');
             if (accordionPanels.length > 0) {
                 accordionPanels.forEach(function (panel) {
                     var link = panel.querySelector('a.featured-service-link');
@@ -67,30 +67,30 @@
 @section('content')
     <x-schema.organization />
 
-    <div class="no-bottom no-top ww-home-page" id="content">
+    <div class="no-bottom no-top greeco-home-page" id="content">
         <div id="top"></div>
 
-        <!-- 1. WinWin-Style Full-Bleed Expanding Services Accordion Hero -->
-        <section class="ww-services-accordion-section no-top no-bottom">
-            <div class="ww-acc-track">
+        <!-- 1. GREECO Full-Bleed Expanding Services Accordion Hero -->
+        <section class="greeco-services-accordion-section no-top no-bottom">
+            <div class="greeco-acc-track">
                 @foreach($serviceCategories as $category)
-                    <div class="ww-acc-panel {{ $loop->first ? 'is-active' : '' }}">
+                    <div class="greeco-acc-panel {{ $loop->first ? 'is-active' : '' }}">
                         <img
                             src="{{ $category['image'] }}"
                             width="1024"
                             height="1024"
-                            class="ww-acc-bg"
+                            class="greeco-acc-bg"
                             loading="lazy"
                             decoding="async"
                             alt="{{ $category['name'] }}"
                         >
-                        <div class="ww-acc-scrim"></div>
+                        <div class="greeco-acc-scrim"></div>
                         <a class="featured-service-link" href="{{ $category['url'] }}" aria-label="{{ __('Xem chi tiết') }} {{ $category['name'] }}">
-                            <div class="ww-acc-content">
-                                <span class="ww-acc-num">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                                <h3 class="ww-acc-title">{{ $category['name'] }}</h3>
-                                <p class="ww-acc-desc">{{ $category['description'] }}</p>
-                                <span class="ww-acc-arrow" aria-hidden="true">
+                            <div class="greeco-acc-content">
+                                <span class="greeco-acc-num">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <h3 class="greeco-acc-title">{{ $category['name'] }}</h3>
+                                <p class="greeco-acc-desc">{{ $category['description'] }}</p>
+                                <span class="greeco-acc-arrow" aria-hidden="true">
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </span>
                             </div>
@@ -101,42 +101,42 @@
         </section>
 
         <!-- 3. Editorial About Banner (Deep Cobalt Blue #00529C + Gold Highlight + Watermark) -->
-        <section class="ww-about-banner">
-            <div class="ww-about-watermark" aria-hidden="true">G</div>
+        <section class="greeco-about-banner">
+            <div class="greeco-about-watermark" aria-hidden="true">G</div>
             <div class="container position-relative z-2">
-                <div class="ww-eyebrow ww-eyebrow--light wow fadeInUp">{{ __('Giới thiệu chung') }}</div>
-                <h1 class="ww-editorial-heading ww-editorial-heading--light wow fadeInUp" data-wow-delay=".15s">
+                <div class="greeco-eyebrow greeco-eyebrow--light wow fadeInUp">{{ __('Giới thiệu chung') }}</div>
+                <h1 class="greeco-editorial-heading greeco-editorial-heading--light wow fadeInUp" data-wow-delay=".15s">
                     {!! $keepTogether(__('Viện Nghiên cứu và Phát triển Kinh tế Xanh (GREECO) — Tiên phong')) !!}
-                    <span class="ww-highlight">{!! $keepTogether(__('chuyển giao công nghệ xanh, kiểm kê khí nhà kính & phát triển bền vững')) !!}</span>
+                    <span class="greeco-highlight">{!! $keepTogether(__('chuyển giao công nghệ xanh, kiểm kê khí nhà kính & phát triển bền vững')) !!}</span>
                     {!! $keepTogether(__('đồng hành cùng doanh nghiệp Việt Nam.')) !!}
                 </h1>
-                <p class="ww-about-subtext wow fadeInUp" data-wow-delay=".25s">
+                <p class="greeco-about-subtext wow fadeInUp" data-wow-delay=".25s">
                     {{ __('Với đội ngũ chuyên gia đa ngành trong lĩnh vực môi trường, năng lượng tái tạo, tín chỉ carbon và quản trị ESG, GREECO kết nối nghiên cứu khoa học với thực tiễn sản xuất của doanh nghiệp và khu công nghiệp.') }}
                 </p>
 
-                <div class="ww-about-actions wow fadeInUp" data-wow-delay=".3s">
-                    <a href="{{ website_route('about') }}" class="ww-pill-btn">
+                <div class="greeco-about-actions wow fadeInUp" data-wow-delay=".3s">
+                    <a href="{{ website_route('about') }}" class="greeco-pill-btn">
                         <span>{{ __('Xem về chúng tôi') }}</span>
-                        <span class="ww-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                        <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
                     </a>
-                    <a href="{{ website_route('services.index') }}" class="ww-pill-btn ww-pill-btn--ghost">
+                    <a href="{{ website_route('services.index') }}" class="greeco-pill-btn greeco-pill-btn--ghost">
                         <span>{{ __('Lĩnh vực hoạt động') }}</span>
-                        <span class="ww-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                        <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
                     </a>
                 </div>
 
-                <div class="ww-stats-strip wow fadeInUp" data-wow-delay=".35s">
-                    <div class="ww-stat-pill">
-                        <strong class="ww-stat-value">{{ setting('journey_box2_count', '550') }}+</strong>
-                        <span class="ww-stat-label">{{ setting('journey_box2_desc', __('Dự án tư vấn thành công')) }}</span>
+                <div class="greeco-stats-strip wow fadeInUp" data-wow-delay=".35s">
+                    <div class="greeco-stat-pill">
+                        <strong class="greeco-stat-value">{{ setting('journey_box2_count', '550') }}+</strong>
+                        <span class="greeco-stat-label">{{ setting('journey_box2_desc', __('Dự án tư vấn thành công')) }}</span>
                     </div>
-                    <div class="ww-stat-pill">
-                        <strong class="ww-stat-value">{{ setting('journey_box3_count', '850') }}+</strong>
-                        <span class="ww-stat-label">{{ setting('journey_box3_desc', __('Doanh nghiệp đồng hành')) }}</span>
+                    <div class="greeco-stat-pill">
+                        <strong class="greeco-stat-value">{{ setting('journey_box3_count', '850') }}+</strong>
+                        <span class="greeco-stat-label">{{ setting('journey_box3_desc', __('Doanh nghiệp đồng hành')) }}</span>
                     </div>
-                    <div class="ww-stat-pill">
-                        <strong class="ww-stat-value">4.8/5</strong>
-                        <span class="ww-stat-label">{{ setting('journey_box4_desc', __('Khảo sát chất lượng dịch vụ')) }}</span>
+                    <div class="greeco-stat-pill">
+                        <strong class="greeco-stat-value">4.8/5</strong>
+                        <span class="greeco-stat-label">{{ setting('journey_box4_desc', __('Khảo sát chất lượng dịch vụ')) }}</span>
                     </div>
                 </div>
             </div>
@@ -144,7 +144,7 @@
 
         <!-- 4. News & Events Carousel (#F5F6F8 + 4 Ocean-Blue Gradient Cards) -->
         @if($latestPosts->isNotEmpty())
-            <section class="home-news-section ww-bg-light">
+            <section class="home-news-section greeco-bg-light">
                 <div class="container">
                     <div class="home-news-header">
                         <div>
@@ -206,28 +206,28 @@
         @endif
 
         <!-- 5A. Featured Projects & Research Split Capsule Section (#0077C0 Azure) -->
-        <section class="ww-feature-split">
-            <div class="ww-circle-deco ww-circle-deco--1" aria-hidden="true"></div>
-            <div class="ww-circle-deco ww-circle-deco--2" aria-hidden="true"></div>
+        <section class="greeco-feature-split">
+            <div class="greeco-circle-deco greeco-circle-deco--1" aria-hidden="true"></div>
+            <div class="greeco-circle-deco greeco-circle-deco--2" aria-hidden="true"></div>
             <div class="container position-relative z-2">
                 <div class="row g-5 align-items-center">
                     <div class="col-lg-6">
-                        <div class="ww-eyebrow ww-eyebrow--light wow fadeInUp">{{ __('Dự án & Công trình') }}</div>
-                        <h2 class="ww-split-heading wow fadeInUp" data-wow-delay=".15s">
+                        <div class="greeco-eyebrow greeco-eyebrow--light wow fadeInUp">{{ __('Dự án & Công trình') }}</div>
+                        <h2 class="greeco-split-heading wow fadeInUp" data-wow-delay=".15s">
                             {!! $keepTogether(__('Triển khai thực tiễn các giải pháp')) !!}
-                            <span class="ww-highlight">{!! $keepTogether(__('Kinh tế Tuần hoàn & Net Zero')) !!}</span>
+                            <span class="greeco-highlight">{!! $keepTogether(__('Kinh tế Tuần hoàn & Net Zero')) !!}</span>
                             {!! $keepTogether(__('cho doanh nghiệp')) !!}
                         </h2>
-                        <p class="ww-split-copy wow fadeInUp" data-wow-delay=".2s">
+                        <p class="greeco-split-copy wow fadeInUp" data-wow-delay=".2s">
                             {{ setting('journey_desc', __('Được thành lập bởi đội ngũ nhà khoa học, chuyên gia tâm huyết, Viện GREECO định hướng kết nối nghiên cứu với thực tiễn, đồng hành cùng doanh nghiệp và cộng đồng trong các giải pháp chuyển đổi xanh, phát triển bền vững.')) }}
                         </p>
 
                         @if($featuredProjects->isNotEmpty())
-                            <div class="ww-project-links wow fadeInUp" data-wow-delay=".25s">
+                            <div class="greeco-project-links wow fadeInUp" data-wow-delay=".25s">
                                 @foreach($featuredProjects->take(4) as $project)
-                                    <a href="{{ website_route('slug.show', $project->slug) }}" class="ww-project-link-item">
-                                        <span class="ww-project-link-dot" aria-hidden="true"></span>
-                                        <span class="ww-project-link-text">{{ $project->title }}</span>
+                                    <a href="{{ website_route('slug.show', $project->slug) }}" class="greeco-project-link-item">
+                                        <span class="greeco-project-link-dot" aria-hidden="true"></span>
+                                        <span class="greeco-project-link-text">{{ $project->title }}</span>
                                         <i class="fa-solid fa-arrow-up-right-from-square ms-auto" aria-hidden="true"></i>
                                     </a>
                                 @endforeach
@@ -235,9 +235,9 @@
                         @endif
 
                         <div class="mt-4 wow fadeInUp" data-wow-delay=".3s">
-                            <a href="{{ website_route('projects.index') }}" class="ww-pill-btn">
+                            <a href="{{ website_route('projects.index') }}" class="greeco-pill-btn">
                                 <span>{{ __('Xem tất cả dự án') }}</span>
-                                <span class="ww-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                                <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
                             </a>
                         </div>
                     </div>
@@ -249,12 +249,12 @@
                                 ? asset('storage/' . $showcaseProject->thumbnail)
                                 : asset('assets/images/misc/1.webp');
                         @endphp
-                        <div class="ww-capsule-frame wow zoomIn" data-wow-delay=".2s">
+                        <div class="greeco-capsule-frame wow zoomIn" data-wow-delay=".2s">
                             <img
                                 src="{{ $showcaseImg }}"
                                 width="1024"
                                 height="720"
-                                class="ww-capsule-img"
+                                class="greeco-capsule-img"
                                 loading="lazy"
                                 decoding="async"
                                 alt="{{ $showcaseProject?->title ?? __('Dự án nghiên cứu GREECO') }}"
@@ -266,32 +266,32 @@
         </section>
 
         <!-- 5B. Dual 50/50 Edge-to-Edge Split CTA Banner (Contact + KCN Q&A Portal) -->
-        <section class="ww-dual-cta no-top no-bottom">
-            <div class="ww-dual-grid">
-                <div class="ww-dual-col ww-dual-col--primary">
-                    <div class="ww-dual-inner wow fadeInUp">
-                        <div class="ww-eyebrow ww-eyebrow--light">{{ __('Hợp tác & Tư vấn') }}</div>
-                        <h2 class="ww-dual-heading text-white">{{ __('Liên hệ hợp tác cùng Viện GREECO') }}</h2>
-                        <p class="ww-dual-text text-white-50">
+        <section class="greeco-dual-cta no-top no-bottom">
+            <div class="greeco-dual-grid">
+                <div class="greeco-dual-col greeco-dual-col--primary">
+                    <div class="greeco-dual-inner wow fadeInUp">
+                        <div class="greeco-eyebrow greeco-eyebrow--light">{{ __('Hợp tác & Tư vấn') }}</div>
+                        <h2 class="greeco-dual-heading text-white">{{ __('Liên hệ hợp tác cùng Viện GREECO') }}</h2>
+                        <p class="greeco-dual-text text-white-50">
                             {{ __('Nhận tư vấn chuyên sâu về kiểm kê khí nhà kính ISO 14064, báo cáo ESG, tín chỉ carbon và đào tạo doanh nghiệp.') }}
                         </p>
-                        <a href="{{ website_route('contact') }}" class="ww-pill-btn ww-pill-btn--ghost">
+                        <a href="{{ website_route('contact') }}" class="greeco-pill-btn greeco-pill-btn--ghost">
                             <span>{{ __('Liên hệ ngay') }}</span>
-                            <span class="ww-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                            <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
                         </a>
                     </div>
                 </div>
 
-                <div class="ww-dual-col ww-dual-col--light">
-                    <div class="ww-dual-inner wow fadeInUp" data-wow-delay=".15s">
-                        <div class="ww-eyebrow">{{ __('Cổng Hỏi đáp KCN & Doanh nghiệp') }}</div>
-                        <h2 class="ww-dual-heading ww-text-primary">{{ __('Đặt câu hỏi trực tiếp cho Chuyên gia') }}</h2>
-                        <p class="ww-dual-text">
+                <div class="greeco-dual-col greeco-dual-col--light">
+                    <div class="greeco-dual-inner wow fadeInUp" data-wow-delay=".15s">
+                        <div class="greeco-eyebrow">{{ __('Cổng Hỏi đáp KCN & Doanh nghiệp') }}</div>
+                        <h2 class="greeco-dual-heading greeco-text-primary">{{ __('Đặt câu hỏi trực tiếp cho Chuyên gia') }}</h2>
+                        <p class="greeco-dual-text">
                             {{ __('Doanh nghiệp tại các khu công nghiệp có thể gửi câu hỏi pháp lý môi trường, EPR, ESG để nhận phản hồi trực tiếp từ Hội đồng Chuyên gia.') }}
                         </p>
-                        <a href="{{ website_route('qa.index') }}" class="ww-pill-btn">
+                        <a href="{{ website_route('qa.index') }}" class="greeco-pill-btn">
                             <span>{{ __('Gửi câu hỏi ngay') }}</span>
-                            <span class="ww-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                            <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
                         </a>
                     </div>
                 </div>
@@ -299,54 +299,54 @@
         </section>
 
         <!-- 6A. Client Testimonials + Partners Strip (#FFFFFF) -->
-        <section class="ww-testimonials-section bg-white">
+        <section class="greeco-testimonials-section bg-white">
             <div class="container">
                 <div class="text-center mb-5">
-                    <div class="ww-eyebrow justify-content-center wow fadeInUp">{{ __('Đánh giá từ đối tác') }}</div>
-                    <h2 class="ww-section-title wow fadeInUp" data-wow-delay=".15s">{{ __('Cảm nhận từ khách hàng') }}</h2>
+                    <div class="greeco-eyebrow justify-content-center wow fadeInUp">{{ __('Đánh giá từ đối tác') }}</div>
+                    <h2 class="greeco-section-title wow fadeInUp" data-wow-delay=".15s">{{ __('Cảm nhận từ khách hàng') }}</h2>
                 </div>
 
                 <div class="row g-4">
                     <div class="col-lg-4 col-md-6 wow fadeInUp">
-                        <article class="ww-testimonial-card h-100">
-                            <div class="ww-testimonial-top">
-                                <span class="ww-testimonial-avatar"><i class="fa-solid fa-building-shield"></i></span>
+                        <article class="greeco-testimonial-card h-100">
+                            <div class="greeco-testimonial-top">
+                                <span class="greeco-testimonial-avatar"><i class="fa-solid fa-building-shield"></i></span>
                                 <div>
-                                    <div class="ww-testimonial-name">{{ setting('testimonial_author', __('ThS. Lê Hoàng Nam')) }}</div>
-                                    <div class="ww-testimonial-role">{{ __('Đối tác chiến lược ESG & Net Zero') }}</div>
+                                    <div class="greeco-testimonial-name">{{ setting('testimonial_author', __('ThS. Lê Hoàng Nam')) }}</div>
+                                    <div class="greeco-testimonial-role">{{ __('Đối tác chiến lược ESG & Net Zero') }}</div>
                                 </div>
                             </div>
-                            <p class="ww-testimonial-quote">
+                            <p class="greeco-testimonial-quote">
                                 “{{ setting('testimonial_content', __('Chúng tôi đánh giá rất cao sự chuyên nghiệp và kiến thức chuyên sâu của Viện GREECO trong việc tư vấn lộ trình Net Zero và ESG. Giải pháp của Viện rất thiết thực, hiệu quả và dễ dàng tích hợp vào hệ thống của chúng tôi.')) }}”
                             </p>
                         </article>
                     </div>
 
                     <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay=".12s">
-                        <article class="ww-testimonial-card h-100">
-                            <div class="ww-testimonial-top">
-                                <span class="ww-testimonial-avatar"><i class="fa-solid fa-industry"></i></span>
+                        <article class="greeco-testimonial-card h-100">
+                            <div class="greeco-testimonial-top">
+                                <span class="greeco-testimonial-avatar"><i class="fa-solid fa-industry"></i></span>
                                 <div>
-                                    <div class="ww-testimonial-name">{{ __('Ban Quản lý Khối Doanh nghiệp KCN') }}</div>
-                                    <div class="ww-testimonial-role">{{ __('Chương trình đào tạo Kiểm kê KNK') }}</div>
+                                    <div class="greeco-testimonial-name">{{ __('Ban Quản lý Khối Doanh nghiệp KCN') }}</div>
+                                    <div class="greeco-testimonial-role">{{ __('Chương trình đào tạo Kiểm kê KNK') }}</div>
                                 </div>
                             </div>
-                            <p class="ww-testimonial-quote">
+                            <p class="greeco-testimonial-quote">
                                 “{{ __('Các khóa bồi dưỡng về kiểm kê khí nhà kính theo ISO 14064-1 và tuân thủ EPR của GREECO bám sát quy định thực tế, giúp đội ngũ kỹ thuật nhà máy tự tin triển khai ngay sau khóa học.') }}”
                             </p>
                         </article>
                     </div>
 
                     <div class="col-lg-4 col-md-12 wow fadeInUp" data-wow-delay=".24s">
-                        <article class="ww-testimonial-card h-100">
-                            <div class="ww-testimonial-top">
-                                <span class="ww-testimonial-avatar"><i class="fa-solid fa-leaf"></i></span>
+                        <article class="greeco-testimonial-card h-100">
+                            <div class="greeco-testimonial-top">
+                                <span class="greeco-testimonial-avatar"><i class="fa-solid fa-leaf"></i></span>
                                 <div>
-                                    <div class="ww-testimonial-name">{{ __('Khối Doanh nghiệp Xuất khẩu') }}</div>
-                                    <div class="ww-testimonial-role">{{ __('Tư vấn CBAM & Chuỗi cung ứng xanh') }}</div>
+                                    <div class="greeco-testimonial-name">{{ __('Khối Doanh nghiệp Xuất khẩu') }}</div>
+                                    <div class="greeco-testimonial-role">{{ __('Tư vấn CBAM & Chuỗi cung ứng xanh') }}</div>
                                 </div>
                             </div>
-                            <p class="ww-testimonial-quote">
+                            <p class="greeco-testimonial-quote">
                                 “{{ __('Đội ngũ chuyên gia GREECO đồng hành tận tâm từ khâu rà soát số liệu phát thải đến hoàn thiện báo cáo đạt chuẩn quốc tế, rút ngắn đáng kể thời gian đáp ứng yêu cầu đối tác châu Âu.') }}”
                             </p>
                         </article>
@@ -354,9 +354,9 @@
                 </div>
 
                 @if($partners->isNotEmpty())
-                    <div class="ww-partners-strip mt-5 pt-4 border-top">
+                    <div class="greeco-partners-strip mt-5 pt-4 border-top">
                         <div class="text-center mb-3">
-                            <span class="ww-eyebrow">{{ __('Đối tác & Khách hàng đồng hành') }}</span>
+                            <span class="greeco-eyebrow">{{ __('Đối tác & Khách hàng đồng hành') }}</span>
                         </div>
                         <div class="partners-track-wrapper">
                             @foreach([1, 2, 3] as $repeat)
@@ -388,19 +388,19 @@
 
         <!-- 6B. Team / Experts Editorial Section (#F5F6F8) -->
         @if($teamMembers->isNotEmpty())
-            <section class="ww-experts-section ww-bg-light">
+            <section class="greeco-experts-section greeco-bg-light">
                 <div class="container">
-                    <div class="ww-experts-header">
+                    <div class="greeco-experts-header">
                         <div>
-                            <div class="ww-eyebrow wow fadeInUp">{{ __('Hội đồng khoa học') }}</div>
-                            <h2 class="ww-editorial-heading ww-text-primary wow fadeInUp" data-wow-delay=".15s">
-                                {!! $keepTogether(__('Quy tụ đội ngũ')) !!} <span class="ww-highlight-dark">{!! $keepTogether(__('giáo sư, tiến sĩ & chuyên gia đầu ngành')) !!}</span> {!! $keepTogether(__('về kinh tế xanh và môi trường.')) !!}
+                            <div class="greeco-eyebrow wow fadeInUp">{{ __('Hội đồng khoa học') }}</div>
+                            <h2 class="greeco-editorial-heading greeco-text-primary wow fadeInUp" data-wow-delay=".15s">
+                                {!! $keepTogether(__('Quy tụ đội ngũ')) !!} <span class="greeco-highlight-dark">{!! $keepTogether(__('giáo sư, tiến sĩ & chuyên gia đầu ngành')) !!}</span> {!! $keepTogether(__('về kinh tế xanh và môi trường.')) !!}
                             </h2>
                         </div>
                         <div class="mt-3 mt-lg-0 wow fadeInUp" data-wow-delay=".2s">
-                            <a href="{{ website_route('team') }}" class="ww-pill-btn">
+                            <a href="{{ website_route('team') }}" class="greeco-pill-btn">
                                 <span>{{ __('Xem đội ngũ chuyên gia') }}</span>
-                                <span class="ww-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                                <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
                             </a>
                         </div>
                     </div>

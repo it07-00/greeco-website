@@ -21,22 +21,12 @@
   <div class="no-bottom no-top" id="content">
     <div id="top"></div>
 
-    <section id="subheader" class="relative">
-      <div class="container relative z-index-1000">
-        <div class="row">
-          <div class="col-lg-6">
-            <ul class="crumb">
-              <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-              <li class="active">{{ __('Giới thiệu') }}</li>
-            </ul>
-            <h1 class="text-uppercase">{{ __('Giới thiệu') }}</h1>
-            <p class="col-lg-10 lead">
-              {{ __('Kiến tạo không gian xanh hướng tới tương lai bền vững!') }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <x-greeco-page-banner
+      :title="__('Giới thiệu')"
+      :subtitle="__('Kiến tạo không gian xanh hướng tới tương lai bền vững!')"
+      :image="asset('assets/images/services/1.webp')"
+      :breadcrumbs="$breadcrumbs"
+    />
 
     <section class="pb-60 bg-white">
       <div class="container">

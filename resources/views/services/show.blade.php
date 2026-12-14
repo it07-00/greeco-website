@@ -28,21 +28,12 @@
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-8">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li><a href="{{ website_route('services.index') }}">{{ __('Lĩnh vực') }}</a></li>
-                            <li class="active">{{ $service->name }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ $service->name }}</h1>
-                        <p class="col-lg-10">{{ $service->short_description }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="$service->name"
+            :subtitle="$service->short_description"
+            :image="$service->thumbnail ? asset('storage/' . $service->thumbnail) : asset('assets/images/services/2.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <section>
             <div class="container">

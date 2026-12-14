@@ -41,7 +41,7 @@ class WebsiteLocalizationTest extends TestCase
     {
         Page::create(['title' => 'Giới thiệu', 'slug' => 'gioi-thieu', 'is_active' => true]);
         foreach (['vi', 'en'] as $locale) {
-            foreach (['home', 'about', 'team', 'gallery', 'capability-profile', 'library', 'price-list', 'pricing-plans', 'services.index', 'services.tu-van', 'services.du-an', 'services.nghien-cuu', 'services.hoi-thao', 'services.dao-tao', 'projects.index', 'posts.index', 'course-registration.index'] as $name) {
+            foreach (['home', 'about', 'team', 'gallery', 'capability-profile', 'library', 'services.index', 'services.tu-van', 'services.du-an', 'services.nghien-cuu', 'services.hoi-thao', 'services.dao-tao', 'projects.index', 'posts.index', 'recruitment.index', 'qa.index', 'course-registration.index'] as $name) {
                 $this->get(route($name, ['lang' => $locale]))->assertOk()->assertHeader('Content-Language', $locale);
             }
         }

@@ -27,7 +27,6 @@ $khoahocDomain = str_starts_with($currentHost, 'khoahoc.')
 
 Route::domain($khoahocDomain)->group(function () {
     Route::get('/', [CourseController::class, 'index'])->name('khoahoc.home');
-    Route::get('/course-details', fn () => view('histudy.course-details'))->name('khoahoc.details');
 });
 
 // Trang chủ
@@ -39,10 +38,6 @@ Route::get('/ban-lanh-dao-va-chuyen-gia', [PageController::class, 'team'])->name
 Route::get('/thu-vien-anh', [PageController::class, 'gallery'])->name('gallery');
 Route::view('/ho-so-nang-luc', 'pages.capability-profile')->name('capability-profile');
 Route::get('/thu-vien', [PageController::class, 'library'])->name('library');
-
-// Bảng giá & Gói dịch vụ
-Route::view('/bang-gia', 'pages.price-list')->name('price-list');
-Route::view('/goi-dich-vu', 'pages.pricing-plans')->name('pricing-plans');
 
 // Dịch vụ (Lĩnh vực hoạt động) — index pages keep their URLs
 Route::get('/dich-vu', [ServiceController::class, 'index'])->name('services.index');

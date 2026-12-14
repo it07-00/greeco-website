@@ -21,22 +21,12 @@
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-8">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li class="active">{{ $page->title }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ $page->title }}</h1>
-                        @if ($page->excerpt)
-                            <p class="col-lg-10 lead">{{ $page->excerpt }}</p>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="$page->title"
+            :subtitle="$page->excerpt"
+            :image="$ogImage"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <section>
             <div class="container">

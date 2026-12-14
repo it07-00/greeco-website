@@ -18,20 +18,12 @@
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li class="active">{{ __('Lĩnh vực hoạt động') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Lĩnh vực hoạt động') }}</h1>
-                        <p class="col-lg-10 lead">{{ __('Tiên phong trong nghiên cứu, tư vấn và chuyển giao công nghệ vì một tương lai phát triển bền vững.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="__('Lĩnh vực hoạt động')"
+            :subtitle="__('Tiên phong trong nghiên cứu, tư vấn và chuyển giao công nghệ vì một tương lai phát triển bền vững.')"
+            :image="asset('assets/images/services/1.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <section class="p-4">
             <div class="container-fluid service-categories-grid">

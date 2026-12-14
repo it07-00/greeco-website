@@ -16,20 +16,12 @@
 
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li class="active">{{ __('Liên hệ') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Liên hệ') }}</h1>
-                        <p class="col-lg-10 lead">{{ __('Kết nối với GREECO để cùng kiến tạo tương lai xanh bền vững.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="__('Liên hệ')"
+            :subtitle="__('Kết nối với GREECO để cùng kiến tạo tương lai xanh bền vững.')"
+            :image="asset('assets/images/blog/1.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <section>
             <div class="container">

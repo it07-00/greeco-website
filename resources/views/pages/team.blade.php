@@ -17,20 +17,12 @@
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li class="active">{{ __('Hội đồng Khoa học') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Hội đồng Khoa học & Đội ngũ Chuyên gia') }}</h1>
-                        <p class="col-lg-10 lead">{{ __('Đội ngũ lãnh đạo và chuyên gia đầu ngành trong lĩnh vực kinh tế xanh và phát triển bền vững.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="__('Hội đồng Khoa học & Đội ngũ Chuyên gia')"
+            :subtitle="__('Đội ngũ lãnh đạo và chuyên gia đầu ngành trong lĩnh vực kinh tế xanh và phát triển bền vững.')"
+            :image="asset('assets/images/services/5.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <section>
             <div class="container">

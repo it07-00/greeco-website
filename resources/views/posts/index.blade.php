@@ -55,20 +55,20 @@
         :url="$canonical"
     />
 
-    <div class="no-bottom no-top posts-index-page ww-news-page" id="content">
+    <div class="no-bottom no-top posts-index-page greeco-news-page" id="content">
         <div id="top"></div>
 
-        <x-ww-page-banner
+        <x-greeco-page-banner
             :title="__('Tin tức & Sự kiện')"
             :subtitle="__('Cập nhật góc nhìn chuyên gia, chính sách môi trường, ESG, kiểm kê khí nhà kính và các hoạt động nổi bật của Viện GREECO.')"
             :image="asset('assets/images/services/5.webp')"
             :breadcrumbs="$breadcrumbs"
         />
 
-        <section class="ww-service-grid-section">
+        <section class="greeco-service-grid-section">
             <div class="container">
                 <!-- Category Chips & Search Filter Bar -->
-                <div class="posts-filter-bar ww-posts-filter-bar mb-4">
+                <div class="posts-filter-bar greeco-posts-filter-bar mb-4">
                     <div class="posts-category-chips">
                         <a href="{{ website_route('posts.index', array_filter(['search' => $activeTag ?: null])) }}"
                             class="posts-cat-chip {{ $activeCategory === '' ? 'is-active' : '' }}">
@@ -103,7 +103,7 @@
                 </div>
 
                 @if ($hasActiveTag || $activeCategory !== '')
-                    <div class="posts-active-filter ww-active-filter mb-4">
+                    <div class="posts-active-filter greeco-active-filter mb-4">
                         <span>
                             {{ __('Đang lọc theo:') }}
                             @if ($activeCategory !== '')
@@ -129,44 +129,44 @@
                         $featuredDate = ($featuredPost->published_at ?? $featuredPost->created_at)?->format('d/m/Y');
                         $featuredExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($featuredPost->excerpt ?: $featuredPost->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                     @endphp
-                    <article class="ww-news-featured mb-4">
+                    <article class="greeco-news-featured mb-4">
                         <div class="row g-0 align-items-stretch">
                             <div class="col-lg-6">
-                                <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="ww-news-featured-media">
+                                <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-news-featured-media">
                                     <img
                                         src="{{ $featuredImg }}"
                                         width="1024"
                                         height="680"
-                                        class="ww-news-featured-img"
+                                        class="greeco-news-featured-img"
                                         alt="{{ $featuredPost->title }}"
                                         loading="eager"
                                         decoding="async"
                                     >
-                                    <span class="ww-news-featured-badge">{{ __('Nổi bật') }}</span>
+                                    <span class="greeco-news-featured-badge">{{ __('Nổi bật') }}</span>
                                 </a>
                             </div>
                             <div class="col-lg-6 d-flex flex-column justify-content-center">
-                                <div class="ww-news-featured-body">
-                                    <div class="ww-news-meta-row mb-2">
+                                <div class="greeco-news-featured-body">
+                                    <div class="greeco-news-meta-row mb-2">
                                         @if ($featuredPost->category)
-                                            <span class="ww-news-cat-pill">{{ $featuredPost->category->name }}</span>
+                                            <span class="greeco-news-cat-pill">{{ $featuredPost->category->name }}</span>
                                         @endif
                                         @if ($featuredDate)
-                                            <span class="ww-news-date-text">
+                                            <span class="greeco-news-date-text">
                                                 <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>{{ $featuredDate }}
                                             </span>
                                         @endif
                                     </div>
-                                    <h2 class="ww-news-featured-title">
+                                    <h2 class="greeco-news-featured-title">
                                         <a href="{{ website_route('slug.show', $featuredPost->slug) }}">{{ $featuredPost->title }}</a>
                                     </h2>
                                     @if ($featuredExcerpt !== '')
-                                        <p class="ww-news-featured-excerpt">{{ Str::limit($featuredExcerpt, 210) }}</p>
+                                        <p class="greeco-news-featured-excerpt">{{ Str::limit($featuredExcerpt, 210) }}</p>
                                     @endif
                                     <div>
-                                        <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="ww-pill-btn">
+                                        <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-pill-btn">
                                             <span>{{ __('Đọc bài viết') }}</span>
-                                            <span class="ww-pill-btn__icon" aria-hidden="true">
+                                            <span class="greeco-pill-btn__icon" aria-hidden="true">
                                                 <i class="fa-solid fa-arrow-right"></i>
                                             </span>
                                         </a>
@@ -189,35 +189,35 @@
                                 $postExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($post->excerpt ?: $post->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                             @endphp
                             <div class="col-lg-4 col-md-6">
-                                <article class="ww-news-card h-100">
-                                    <a href="{{ website_route('slug.show', $post->slug) }}" class="ww-news-card-media">
+                                <article class="greeco-news-card h-100">
+                                    <a href="{{ website_route('slug.show', $post->slug) }}" class="greeco-news-card-media">
                                         <img
                                             src="{{ $postImg }}"
                                             width="640"
                                             height="480"
-                                            class="ww-news-card-img"
+                                            class="greeco-news-card-img"
                                             alt="{{ $post->title }}"
                                             loading="lazy"
                                             decoding="async"
                                         >
                                     </a>
-                                    <div class="ww-news-card-body">
-                                        <div class="ww-news-meta-row mb-2">
+                                    <div class="greeco-news-card-body">
+                                        <div class="greeco-news-meta-row mb-2">
                                             @if ($post->category)
-                                                <span class="ww-news-cat-pill">{{ $post->category->name }}</span>
+                                                <span class="greeco-news-cat-pill">{{ $post->category->name }}</span>
                                             @endif
                                             @if ($postDate)
-                                                <span class="ww-news-date-text">{{ $postDate }}</span>
+                                                <span class="greeco-news-date-text">{{ $postDate }}</span>
                                             @endif
                                         </div>
-                                        <h3 class="ww-news-card-title">
+                                        <h3 class="greeco-news-card-title">
                                             <a href="{{ website_route('slug.show', $post->slug) }}">{{ $post->title }}</a>
                                         </h3>
                                         @if ($postExcerpt !== '')
-                                            <p class="ww-news-card-excerpt">{{ Str::limit($postExcerpt, 125) }}</p>
+                                            <p class="greeco-news-card-excerpt">{{ Str::limit($postExcerpt, 125) }}</p>
                                         @endif
-                                        <div class="ww-news-card-footer">
-                                            <a href="{{ website_route('slug.show', $post->slug) }}" class="ww-news-read-more">
+                                        <div class="greeco-news-card-footer">
+                                            <a href="{{ website_route('slug.show', $post->slug) }}" class="greeco-news-read-more">
                                                 <span>{{ __('Xem chi tiết') }}</span>
                                                 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                             </a>
@@ -228,13 +228,13 @@
                         @endforeach
                     @else
                         <div class="col-12">
-                            <div class="ww-news-empty text-center py-5">
+                            <div class="greeco-news-empty text-center py-5">
                                 <i class="fa-regular fa-newspaper mb-3" aria-hidden="true"></i>
                                 <h3 class="h5 fw-bold text-dark mb-2">{{ __('Đang cập nhật danh sách bài viết...') }}</h3>
                                 @if ($hasActiveTag || $activeCategory !== '')
-                                    <a href="{{ website_route('posts.index') }}" class="ww-pill-btn mt-2">
+                                    <a href="{{ website_route('posts.index') }}" class="greeco-pill-btn mt-2">
                                         <span>{{ __('Xem tất cả tin tức') }}</span>
-                                        <span class="ww-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                                        <span class="greeco-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
                                     </a>
                                 @endif
                             </div>
@@ -242,7 +242,7 @@
                     @endif
 
                     @if($posts->hasPages())
-                        <div class="col-lg-12 pt-4 d-flex justify-content-center ww-pagination-wrap">
+                        <div class="col-lg-12 pt-4 d-flex justify-content-center greeco-pagination-wrap">
                             {{ $posts->links() }}
                         </div>
                     @endif

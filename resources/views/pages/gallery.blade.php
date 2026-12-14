@@ -17,20 +17,12 @@
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li class="active">Gallery</li>
-                        </ul>
-                        <h1 class="text-uppercase">Gallery</h1>
-                        <p class="col-lg-10 lead">{{ __('Hình ảnh hoạt động nghiên cứu khoa học, chuyển giao công nghệ và hội thảo của Viện GREECO.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="__('Thư viện ảnh')"
+            :subtitle="__('Hình ảnh hoạt động nghiên cứu khoa học, chuyển giao công nghệ và hội thảo của Viện GREECO.')"
+            :image="asset('assets/images/gallery/1.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <section class="relative">
             <div class="container">

@@ -34,7 +34,12 @@
 
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
-        <h1 class="visually-hidden">{{ __('Dự án & Nghiên cứu Khoa học') }}</h1>
+        <x-greeco-page-banner
+            :title="__('Dự án & Nghiên cứu Khoa học')"
+            :subtitle="__('Các dự án ứng dụng và chuyển giao công nghệ xanh tiêu biểu của Viện GREECO.')"
+            :image="asset('assets/images/projects/1.jpg')"
+            :breadcrumbs="$breadcrumbs"
+        />
         
         <section class="p-0 relative">
             <div class="container-fluid relative z-2">

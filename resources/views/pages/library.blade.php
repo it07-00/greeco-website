@@ -17,20 +17,12 @@
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li class="active">{{ __('Văn bản pháp luật') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Văn bản pháp luật') }}</h1>
-                        <p class="col-lg-10 lead">{{ __('Hệ thống cơ sở dữ liệu pháp luật về môi trường, biến đổi khí hậu và kiểm kê khí nhà kính.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="__('Văn bản pháp luật')"
+            :subtitle="__('Hệ thống cơ sở dữ liệu pháp luật về môi trường, biến đổi khí hậu và kiểm kê khí nhà kính.')"
+            :image="asset('assets/images/services/3.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <section class="bg-light pb80">
             <div class="container">

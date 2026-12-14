@@ -101,22 +101,22 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
 
 <body>
     <!-- Page Preloader with GREECO Logo -->
-    <div id="ww-preloader" aria-hidden="true">
-        <div class="ww-preloader-inner">
+    <div id="greeco-preloader" aria-hidden="true">
+        <div class="greeco-preloader-inner">
             <img
                 src="{{ setting('logo_dark') ? asset('storage/' . setting('logo_dark')) : asset('assets/images/logo-text-cropped.png') }}"
                 alt="GREECO"
                 width="260"
                 height="85"
-                class="ww-preloader-logo"
+                class="greeco-preloader-logo"
                 fetchpriority="high"
             >
-            <div class="ww-preloader-bar">
-                <span class="ww-preloader-progress"></span>
+            <div class="greeco-preloader-bar">
+                <span class="greeco-preloader-progress"></span>
             </div>
         </div>
     </div>
-    <noscript><style>#ww-preloader{display:none!important;}</style></noscript>
+    <noscript><style>#greeco-preloader{display:none!important;}</style></noscript>
 
     <div id="wrapper">
         <a href="#" id="back-to-top" aria-label="{{ __('Cuộn lên đầu trang') }}" title="{{ __('Cuộn lên đầu trang') }}"></a>
@@ -457,7 +457,7 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
     </script>
     <script>
         (function () {
-            var preloader = document.getElementById('ww-preloader');
+            var preloader = document.getElementById('greeco-preloader');
             if (!preloader) return;
             var startTime = Date.now();
             var dismissed = false;

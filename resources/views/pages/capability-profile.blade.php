@@ -22,21 +22,12 @@
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li><a href="{{ website_route('about') }}">{{ __('Giới thiệu') }}</a></li>
-                            <li class="active">{{ __('Hồ sơ năng lực') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Hồ sơ năng lực') }}</h1>
-                        <p class="col-lg-10 lead">{{ __('Thông tin toàn diện về năng lực nghiên cứu, tư vấn và chuyển giao công nghệ của Viện GREECO.') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="__('Hồ sơ năng lực')"
+            :subtitle="__('Thông tin toàn diện về năng lực nghiên cứu, tư vấn và chuyển giao công nghệ của Viện GREECO.')"
+            :image="asset('assets/images/services/2.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <section class="pb40 bg-navy-custom text-light position-relative overflow-hidden">
             <div class="decor-circle-1"></div>

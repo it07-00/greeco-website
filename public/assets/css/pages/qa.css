@@ -60,8 +60,8 @@
 }
 
 .qa-submit-btn {
-    background: var(--ww-primary, #67b545);
-    border-color: var(--ww-primary, #67b545);
+    background: var(--greeco-primary, #67b545);
+    border-color: var(--greeco-primary, #67b545);
     color: #ffffff !important;
     font-weight: 700;
     padding: 13px 24px;
@@ -70,8 +70,8 @@
 }
 
 .qa-submit-btn:hover {
-    background: var(--ww-accent, #F58220);
-    border-color: var(--ww-accent, #F58220);
+    background: var(--greeco-accent, #F58220);
+    border-color: var(--greeco-accent, #F58220);
 }
 
 .qa-success-box {

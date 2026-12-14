@@ -23,21 +23,12 @@
     <div class="no-bottom no-top" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-8">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li><a href="{{ website_route('projects.index') }}">{{ __('Dự án & Nghiên cứu') }}</a></li>
-                            <li class="active">{{ __('Chi tiết Dự án') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ $project->title }}</h1>
-                        <p class="col-lg-10 lead">{{ $project->excerpt }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-greeco-page-banner
+            :title="$project->title"
+            :subtitle="$project->excerpt"
+            :image="$project->thumbnail ? asset('storage/' . $project->thumbnail) : asset('assets/images/projects/1.jpg')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
         <!-- Project Hero Image -->
         @if($project->thumbnail)

@@ -16,8 +16,6 @@ class SitemapRoutes
             ['route' => 'gallery', 'changefreq' => 'monthly', 'priority' => '0.6'],
             ['route' => 'capability-profile', 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['route' => 'library', 'changefreq' => 'weekly', 'priority' => '0.7'],
-            ['route' => 'price-list', 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['route' => 'pricing-plans', 'changefreq' => 'monthly', 'priority' => '0.7'],
             ['route' => 'services.index', 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['route' => 'services.dao-tao', 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['route' => 'services.tu-van', 'changefreq' => 'monthly', 'priority' => '0.8'],
@@ -26,6 +24,8 @@ class SitemapRoutes
             ['route' => 'services.hoi-thao', 'changefreq' => 'monthly', 'priority' => '0.7'],
             ['route' => 'projects.index', 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['route' => 'posts.index', 'changefreq' => 'daily', 'priority' => '0.9'],
+            ['route' => 'recruitment.index', 'changefreq' => 'weekly', 'priority' => '0.8'],
+            ['route' => 'qa.index', 'changefreq' => 'weekly', 'priority' => '0.7'],
             ['route' => 'contact', 'changefreq' => 'monthly', 'priority' => '0.5'],
         ])->filter(fn (array $entry): bool => Route::has($entry['route']))->values();
     }
@@ -38,8 +38,8 @@ class SitemapRoutes
             'thu-vien-anh',
             'ho-so-nang-luc',
             'thu-vien',
-            'bang-gia',
-            'goi-dich-vu',
+            'tuyen-dung',
+            'hoi-dap',
             'lien-he',
         ];
     }

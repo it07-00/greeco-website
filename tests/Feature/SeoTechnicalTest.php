@@ -31,8 +31,6 @@ class SeoTechnicalTest extends TestCase
             'gallery',
             'capability-profile',
             'library',
-            'price-list',
-            'pricing-plans',
             'services.index',
             'services.dao-tao',
             'services.tu-van',
@@ -41,6 +39,8 @@ class SeoTechnicalTest extends TestCase
             'services.hoi-thao',
             'projects.index',
             'posts.index',
+            'recruitment.index',
+            'qa.index',
             'contact',
         ];
 

@@ -21,14 +21,14 @@
     <div class="no-bottom no-top qa-portal-page" id="content">
         <div id="top"></div>
 
-        <x-ww-page-banner
+        <x-greeco-page-banner
             :title="__('Cổng Hỏi đáp Doanh nghiệp & KCN')"
             :subtitle="__('Gửi câu hỏi trực tiếp tới Hội đồng Chuyên gia Viện GREECO về kiểm kê khí nhà kính, ESG, tín chỉ carbon, EPR và pháp lý môi trường.')"
             :image="asset('assets/images/services/5.webp')"
             :breadcrumbs="$breadcrumbs"
         />
 
-        <section class="ww-service-grid-section">
+        <section class="greeco-service-grid-section">
             <div class="container">
                 <div class="row justify-content-center">
                     <div class="col-lg-8 col-xl-7" id="qa-form-card">

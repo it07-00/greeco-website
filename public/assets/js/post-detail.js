@@ -29,10 +29,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Select h2, h3, h4 headings inside the content container
+    // Select non-empty h2, h3, h4 headings inside the content container
     const tocSlot = document.querySelector('[data-article-toc-slot]');
     const articleLayout = document.querySelector('.greeco-article-layout');
-    const headings = Array.from(postText.querySelectorAll('h2, h3, h4'));
+    const headings = Array.from(postText.querySelectorAll('h2, h3, h4')).filter(function (h) {
+        return h.textContent.trim().length > 0;
+    });
     if (headings.length < 2) {
         if (tocSlot) {
             tocSlot.style.display = 'none';
@@ -58,127 +60,199 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/^-+|-+$/g, '');
     }
 
-    // Create TOC container using Bootstrap classes
+    const isStickySlot = Boolean(tocSlot);
+    const isMobileViewport = function () {
+        return window.matchMedia('(max-width: 991.98px)').matches;
+    };
+
+    // Create TOC container
     const tocContainer = document.createElement('div');
-    tocContainer.className = 'post-toc-container bg-light border rounded-3 p-3 mb-4 shadow-sm';
+    tocContainer.className = isStickySlot
+        ? 'post-toc-container greeco-sticky-toc-inner'
+        : 'post-toc-container bg-light border rounded-3 p-3 mb-4 shadow-sm';
     tocContainer.id = 'post-toc';
 
     const tocHeader = document.createElement('div');
     tocHeader.className = 'post-toc-header d-flex justify-content-between align-items-center';
 
     const isEnglish = (document.documentElement.lang || '').toLowerCase().startsWith('en');
-    const tocHeadingText = isEnglish ? 'Table of Contents' : 'Mục lục bài viết';
-    const tocHideLabel = isEnglish ? '[Hide]' : '[Ẩn]';
-    const tocShowLabel = isEnglish ? '[Show]' : '[Hiện]';
+    const tocHeadingText = isEnglish ? 'Table of Contents' : 'Mục lục';
+    const tocHideLabel = isEnglish ? 'Collapse' : 'Thu gọn mục lục';
+    const tocShowLabel = isEnglish ? 'Expand' : 'Mở rộng mục lục';
 
-    const tocTitle = document.createElement('h5');
-    tocTitle.className = 'h6 mb-0 fw-bold d-flex align-items-center text-dark';
-    tocTitle.innerHTML = `<i class="fa-solid fa-list-ol me-2 post-toc-title-icon"></i>${tocHeadingText}`;
+    const tocTitle = document.createElement('p');
+    tocTitle.className = 'post-toc-title mb-0';
+    tocTitle.textContent = tocHeadingText;
+
+    const startCollapsed = isStickySlot && isMobileViewport();
 
     const toggleBtn = document.createElement('button');
-    toggleBtn.className = 'btn btn-link btn-sm text-decoration-none fw-semibold p-1';
+    toggleBtn.className = 'post-toc-toggle-btn';
     toggleBtn.id = 'toc-toggle-btn';
-    toggleBtn.textContent = tocHideLabel;
     toggleBtn.setAttribute('type', 'button');
-    toggleBtn.setAttribute('data-bs-toggle', 'collapse');
-    toggleBtn.setAttribute('data-bs-target', '#post-toc-list');
-    toggleBtn.setAttribute('aria-expanded', 'true');
+    toggleBtn.setAttribute('aria-expanded', startCollapsed ? 'false' : 'true');
     toggleBtn.setAttribute('aria-controls', 'post-toc-list');
+    toggleBtn.setAttribute('aria-label', startCollapsed ? tocShowLabel : tocHideLabel);
+    toggleBtn.innerHTML = isStickySlot
+        ? `<i class="fa-solid fa-chevron-up post-toc-chevron" aria-hidden="true"></i>`
+        : (startCollapsed ? `[${isEnglish ? 'Show' : 'Hiện'}]` : `[${isEnglish ? 'Hide' : 'Ẩn'}]`);
+
+    if (!isStickySlot) {
+        toggleBtn.className = 'btn btn-link btn-sm text-decoration-none fw-semibold p-1';
+        toggleBtn.setAttribute('data-bs-toggle', 'collapse');
+        toggleBtn.setAttribute('data-bs-target', '#post-toc-list');
+    }
 
     tocHeader.appendChild(tocTitle);
     tocHeader.appendChild(toggleBtn);
     tocContainer.appendChild(tocHeader);
 
     const tocList = document.createElement('ul');
-    tocList.className = 'list-unstyled mb-0 collapse show post-toc-list';
+    tocList.className = isStickySlot
+        ? 'list-unstyled mb-0 post-toc-list'
+        : 'list-unstyled mb-0 collapse show post-toc-list';
     tocList.id = 'post-toc-list';
 
-    // Get unique heading tags present in the document and sort them (e.g., h2, h3, h4)
+    if (startCollapsed) {
+        tocContainer.classList.add('is-collapsed');
+    }
+
+    // Determine top-level heading tag (usually h2; fallback to highest present)
     const uniqueTags = Array.from(new Set(headings.map(h => h.tagName.toLowerCase()))).sort();
-    
-    // Initialize counters for each level
-    const counters = uniqueTags.map(() => 0);
+    const topLevelTag = uniqueTags[0];
+    const usedIds = new Set();
+
+    let currentParentLi = null;
+    let currentSublist = null;
 
     headings.forEach(function (heading) {
         const tagName = heading.tagName.toLowerCase();
-        const tagIndex = uniqueTags.indexOf(tagName);
-        let numbering = '';
-        let itemClass = 'mb-2';
+        const isTopLevel = tagName === topLevelTag;
 
-        // Increment counter at tagIndex
-        counters[tagIndex]++;
-        
-        // Reset all sub-counters
-        for (let i = tagIndex + 1; i < counters.length; i++) {
-            counters[i] = 0;
-        }
-
-        // Construct numbering string (e.g. "1.", "1.1.", "1.1.1.")
-        const activeNumbers = counters.slice(0, tagIndex + 1);
-        numbering = activeNumbers.join('.') + '.';
-
-        // Determine CSS classes for styling indentation based on level (tagIndex)
-        if (tagIndex === 0) {
-            itemClass += ' ps-0';
-        } else if (tagIndex === 1) {
-            itemClass += ' ps-3 fs-95';
-        } else if (tagIndex === 2) {
-            itemClass += ' ps-4 fs-90';
-        } else {
-            itemClass += ' ps-5 fs-85';
-        }
-
-        // Ensure the heading has an ID
+        // Ensure the heading has a unique ID
         if (!heading.id) {
-            const baseId = slugify(heading.textContent);
-            heading.id = baseId || `section-${Math.random().toString(36).substr(2, 9)}`;
+            const baseId = slugify(heading.textContent) || `section-${Math.random().toString(36).slice(2, 9)}`;
+            let candidateId = baseId;
+            let suffix = 2;
+            while (usedIds.has(candidateId) || document.getElementById(candidateId)) {
+                candidateId = `${baseId}-${suffix++}`;
+            }
+            heading.id = candidateId;
         }
+        usedIds.add(heading.id);
 
         const li = document.createElement('li');
-        li.className = itemClass;
+        li.className = isTopLevel ? 'post-toc-item' : 'post-toc-subitem';
 
         const a = document.createElement('a');
-        a.className = 'text-decoration-none text-secondary d-inline-flex align-items-start post-toc-link';
+        a.className = 'post-toc-link';
         a.href = `#${heading.id}`;
+        a.textContent = heading.textContent.trim();
 
-        const rawHeadingText = heading.textContent.trim();
-        const cleanedHeadingText = rawHeadingText.replace(/^\d+(?:\.\d+)*\.?\s+/, '').trim() || rawHeadingText;
-
-        const numSpan = document.createElement('span');
-        numSpan.className = 'fw-semibold me-2 flex-shrink-0';
-        numSpan.textContent = numbering;
-
-        const textSpan = document.createElement('span');
-        textSpan.className = 'toc-text';
-        textSpan.textContent = cleanedHeadingText;
-
-        a.appendChild(numSpan);
-        a.appendChild(textSpan);
         li.appendChild(a);
-        tocList.appendChild(li);
+
+        if (isTopLevel || !currentParentLi) {
+            tocList.appendChild(li);
+            currentParentLi = li;
+            currentSublist = null;
+        } else {
+            if (!currentSublist) {
+                currentSublist = document.createElement('ul');
+                currentSublist.className = 'list-unstyled mb-0 post-toc-sublist';
+                currentParentLi.appendChild(currentSublist);
+            }
+            currentSublist.appendChild(li);
+        }
     });
 
     tocContainer.appendChild(tocList);
 
     // Mount TOC into sticky sidebar slot when present, otherwise prepend inside content
-    if (tocSlot) {
-        tocContainer.className = 'post-toc-container greeco-sticky-toc-inner';
+    if (isStickySlot) {
         tocSlot.appendChild(tocContainer);
     } else {
         postText.insertBefore(tocContainer, postText.firstChild);
     }
 
-    // Toggle functionality on Bootstrap collapse events
-    tocList.addEventListener('show.bs.collapse', function () {
-        toggleBtn.textContent = tocHideLabel;
-    });
-    tocList.addEventListener('hide.bs.collapse', function () {
-        toggleBtn.textContent = tocShowLabel;
-    });
+    // Toggle functionality
+    function setTocCollapsed(collapsed) {
+        tocContainer.classList.toggle('is-collapsed', collapsed);
+        toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        toggleBtn.setAttribute('aria-label', collapsed ? tocShowLabel : tocHideLabel);
+    }
+
+    if (isStickySlot) {
+        tocHeader.addEventListener('click', function () {
+            if (isMobileViewport()) {
+                setTocCollapsed(!tocContainer.classList.contains('is-collapsed'));
+            }
+        });
+    } else {
+        tocList.addEventListener('show.bs.collapse', function () {
+            toggleBtn.textContent = `[${isEnglish ? 'Hide' : 'Ẩn'}]`;
+        });
+        tocList.addEventListener('hide.bs.collapse', function () {
+            toggleBtn.textContent = `[${isEnglish ? 'Show' : 'Hiện'}]`;
+        });
+    }
 
     // Smooth scrolling to headings with offset
     const tocLinks = Array.from(tocContainer.querySelectorAll('.post-toc-link'));
-    
+    const tocItems = Array.from(tocContainer.querySelectorAll('li'));
+    let lastActiveId = null;
+
+    function setActiveLink(activeId, shouldScrollList) {
+        if (activeId === lastActiveId) return;
+        lastActiveId = activeId;
+
+        // Clear all active states
+        tocItems.forEach(function (item) {
+            item.classList.remove('is-active');
+        });
+        tocLinks.forEach(function (link) {
+            link.classList.remove('active');
+        });
+
+        let activeLinkEl = null;
+        if (activeId) {
+            activeLinkEl = tocLinks.find(function (link) {
+                return link.getAttribute('href') === `#${activeId}`;
+            }) || null;
+        }
+
+        if (activeLinkEl) {
+            activeLinkEl.classList.add('active');
+            const activeLi = activeLinkEl.closest('li');
+            if (activeLi) {
+                activeLi.classList.add('is-active');
+                // Parent-child sync: also highlight parent H2 item when a sub-item is active
+                const parentSublist = activeLi.closest('.post-toc-sublist');
+                if (parentSublist && parentSublist.parentElement) {
+                    parentSublist.parentElement.classList.add('is-active');
+                }
+            }
+        }
+
+        // Keep active item visible inside scrollable TOC without hijacking page scroll
+        if (shouldScrollList && activeLinkEl && isStickySlot && !isMobileViewport()) {
+            const listRect = tocList.getBoundingClientRect();
+            const linkRect = activeLinkEl.getBoundingClientRect();
+            const outAbove = linkRect.top < listRect.top + 16;
+            const outBelow = linkRect.bottom > listRect.bottom - 16;
+            if (outAbove || outBelow) {
+                const targetScrollTop =
+                    tocList.scrollTop +
+                    (linkRect.top - listRect.top) -
+                    (tocList.clientHeight / 2) +
+                    (activeLinkEl.offsetHeight / 2);
+                tocList.scrollTo({
+                    top: Math.max(0, targetScrollTop),
+                    behavior: 'smooth'
+                });
+            }
+        }
+    }
+
     tocLinks.forEach(function (link) {
         link.addEventListener('click', function (e) {
             e.preventDefault();
@@ -187,14 +261,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (targetElement) {
                 const header = document.querySelector('header');
-                const headerOffset = header ? header.offsetHeight + 30 : 120;
+                const headerOffset = header ? header.offsetHeight + 28 : 112;
                 const elementPosition = targetElement.getBoundingClientRect().top + window.scrollY;
                 const offsetPosition = elementPosition - headerOffset;
+
+                setActiveLink(targetId, false);
 
                 window.scrollTo({
                     top: offsetPosition,
                     behavior: 'smooth'
                 });
+
+                // Auto-collapse TOC on mobile after selecting a section
+                if (isStickySlot && isMobileViewport()) {
+                    setTocCollapsed(true);
+                }
 
                 // Update address bar hash without page jump
                 history.pushState(null, null, `#${targetId}`);
@@ -202,14 +283,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // ScrollSpy function to highlight current active heading
-    function scrollSpy() {
+    // ScrollSpy (rAF-throttled)
+    function updateScrollState() {
         const header = document.querySelector('header');
         const headerOffset = header ? header.offsetHeight + 40 : 130;
         const scrollPosition = window.scrollY + headerOffset + 10;
-        let activeHeading = null;
+        let activeHeading = headings[0] || null;
 
-        // Find heading currently visible in viewport
         for (let i = 0; i < headings.length; i++) {
             const heading = headings[i];
             const headingTop = heading.getBoundingClientRect().top + window.scrollY;
@@ -228,19 +308,22 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
-        // Apply active class
-        tocLinks.forEach(function (link) {
-            link.classList.remove('active');
-            if (activeHeading && link.getAttribute('href') === `#${activeHeading.id}`) {
-                link.classList.add('active');
-            }
-        });
+        setActiveLink(activeHeading ? activeHeading.id : null, true);
     }
 
-    // Bind ScrollSpy event listeners
-    window.addEventListener('scroll', scrollSpy);
-    // Run scrollSpy once on load to highlight if page loads with a hash
-    scrollSpy();
+    let scrollTicking = false;
+    window.addEventListener('scroll', function () {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            window.requestAnimationFrame(function () {
+                updateScrollState();
+                scrollTicking = false;
+            });
+        }
+    }, { passive: true });
+
+    // Run once on load
+    updateScrollState();
 
     // Smooth scroll to hash on page load if present (helps with dynamic heading IDs)
     if (window.location.hash) {

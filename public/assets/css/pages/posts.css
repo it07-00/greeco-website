@@ -417,8 +417,8 @@
 
 .greeco-article-layout {
     display: grid;
-    grid-template-columns: 270px minmax(0, 1fr);
-    gap: clamp(36px, 5vw, 84px);
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: clamp(32px, 4.5vw, 68px);
     align-items: start;
 }
 
@@ -427,87 +427,178 @@
     justify-content: center;
 }
 
-/* Left Sticky Minimalist Border-Left TOC */
+/* Left Sticky Card TOC (Bao Chau-inspired Nested Tree + Timeline Dots) */
 .greeco-article-toc-aside {
     position: sticky;
-    top: 108px;
-    max-height: calc(100vh - 132px);
-    overflow-y: auto;
-    padding-right: 8px;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    top: 104px;
 }
 
 .greeco-article-page .post-toc-container.greeco-sticky-toc-inner {
-    background: transparent !important;
-    border: none !important;
-    border-left: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-left: 1px solid rgba(15, 23, 42, 0.08) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+    padding: 20px !important;
     margin: 0 !important;
 }
 
 .greeco-sticky-toc-inner .post-toc-header {
-    margin-bottom: 12px !important;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 14px !important;
+    padding: 0 0 12px !important;
+    border-bottom: 1px solid #f1f5f9 !important;
 }
 
-.greeco-sticky-toc-inner .post-toc-header h5 {
-    font-size: 0.78rem !important;
-    font-weight: 800 !important;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+.greeco-sticky-toc-inner .post-toc-title {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
     color: #0B3B2E !important;
+    margin: 0 !important;
 }
 
-.greeco-sticky-toc-inner .post-toc-title-icon {
+.greeco-sticky-toc-inner .post-toc-toggle-btn {
     display: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: none;
+    background: var(--greeco-primary, #67b545);
+    color: #ffffff !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
-.greeco-sticky-toc-inner #toc-toggle-btn {
-    display: none;
+.greeco-sticky-toc-inner .post-toc-toggle-btn:hover {
+    background: #0B3B2E;
+}
+
+.greeco-sticky-toc-inner .post-toc-chevron {
+    font-size: 0.72rem;
+    transition: transform 0.22s ease;
+}
+
+.greeco-sticky-toc-inner.is-collapsed .post-toc-chevron {
+    transform: rotate(180deg);
 }
 
 .greeco-sticky-toc-inner .post-toc-list {
     display: block !important;
-    border-top: none !important;
-    border-left: 2px solid #e2e8f0;
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-    padding-left: 0;
-}
-
-.greeco-sticky-toc-inner .post-toc-list li {
+    list-style: none !important;
+    border: none !important;
     margin: 0 !important;
+    padding: 0 4px 0 0 !important;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
 }
 
-.greeco-sticky-toc-inner .post-toc-link {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 7px 0 7px 14px !important;
-    margin-left: -2px;
-    border-left: 2px solid transparent;
-    font-size: 0.86rem !important;
-    line-height: 1.45;
-    color: #475569 !important;
-    font-weight: 500;
+.greeco-sticky-toc-inner .post-toc-list > li.post-toc-item {
+    margin: 0 0 10px !important;
+    padding: 0 !important;
+}
+
+.greeco-sticky-toc-inner .post-toc-list > li.post-toc-item:last-child {
+    margin-bottom: 0 !important;
+}
+
+/* Level-1 (H2) links: 3px left bar + soft green pill on hover/active */
+.greeco-article-page .greeco-sticky-toc-inner .post-toc-list > li > a.post-toc-link {
+    display: block !important;
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+    color: #181818 !important;
+    padding: 6px 10px 6px 12px !important;
+    border-left: 3px solid transparent !important;
+    border-radius: 0 8px 8px 0 !important;
+    background: transparent !important;
     text-decoration: none !important;
-    transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.greeco-sticky-toc-inner .post-toc-link span.fw-semibold {
-    color: inherit !important;
-}
-
-.greeco-sticky-toc-inner .post-toc-link:hover,
-.greeco-sticky-toc-inner .post-toc-link.active {
-    color: #0B3B2E !important;
-    border-left-color: var(--greeco-primary, #67b545);
-    font-weight: 700;
     transform: none !important;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.greeco-article-page .greeco-sticky-toc-inner .post-toc-list > li > a.post-toc-link:hover,
+.greeco-article-page .greeco-sticky-toc-inner .post-toc-list > li.is-active > a.post-toc-link {
+    color: #0F513E !important;
+    border-left-color: var(--greeco-primary, #67b545) !important;
+    background-color: rgba(103, 181, 69, 0.1) !important;
+    transform: none !important;
+}
+
+/* Level-2 (H3/H4) nested sub-list: vertical timeline guide + circular dots */
+.greeco-sticky-toc-inner .post-toc-sublist {
+    position: relative;
+    list-style: none !important;
+    margin: 6px 0 2px 12px !important;
+    padding: 2px 0 2px 16px !important;
+    border-left: 1.5px solid #e2e8f0;
+}
+
+.greeco-sticky-toc-inner .post-toc-sublist > li.post-toc-subitem {
+    position: relative;
+    margin: 0 0 4px !important;
+    padding: 0 !important;
+}
+
+.greeco-sticky-toc-inner .post-toc-sublist > li.post-toc-subitem:last-child {
+    margin-bottom: 0 !important;
+}
+
+.greeco-sticky-toc-inner .post-toc-sublist > li.post-toc-subitem::before {
+    content: "";
+    position: absolute;
+    left: -20px;
+    top: 10px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.greeco-sticky-toc-inner .post-toc-sublist > li.post-toc-subitem:hover::before,
+.greeco-sticky-toc-inner .post-toc-sublist > li.post-toc-subitem.is-active::before {
+    background: var(--greeco-primary, #67b545);
+    box-shadow: 0 0 0 3px rgba(103, 181, 69, 0.18);
+}
+
+.greeco-article-page .greeco-sticky-toc-inner .post-toc-sublist > li > a.post-toc-link {
+    display: block !important;
+    font-size: 0.83rem !important;
+    font-weight: 500 !important;
+    line-height: 1.42 !important;
+    color: #475569 !important;
+    padding: 3px 6px 3px 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    text-decoration: none !important;
+    transform: none !important;
+    transition: color 0.2s ease;
+}
+
+.greeco-article-page .greeco-sticky-toc-inner .post-toc-sublist > li > a.post-toc-link:hover,
+.greeco-article-page .greeco-sticky-toc-inner .post-toc-sublist > li.is-active > a.post-toc-link {
+    color: #0F513E !important;
+    font-weight: 600 !important;
+    background: transparent !important;
+    transform: none !important;
+}
+
+.greeco-article-page .post-text h2,
+.greeco-article-page .post-text h3,
+.greeco-article-page .post-text h4 {
+    scroll-margin-top: 112px;
 }
 
 /* Wide Unboxed Reading Prose (Up to 980px — Zero Cramping!) */
@@ -696,8 +787,8 @@
     }
 
     .greeco-article-layout {
-        grid-template-columns: 230px minmax(0, 1fr);
-        gap: 36px;
+        grid-template-columns: 270px minmax(0, 1fr);
+        gap: 32px;
     }
 }
 
@@ -718,12 +809,34 @@
 
     .greeco-article-toc-aside {
         position: static;
+    }
+
+    .greeco-article-page .post-toc-container.greeco-sticky-toc-inner {
+        padding: 16px 18px !important;
+        border-radius: 16px !important;
+    }
+
+    .greeco-sticky-toc-inner .post-toc-header {
+        cursor: pointer;
+    }
+
+    .greeco-sticky-toc-inner.is-collapsed .post-toc-header {
+        margin-bottom: 0 !important;
+        padding-bottom: 0 !important;
+        border-bottom: none !important;
+    }
+
+    .greeco-sticky-toc-inner .post-toc-toggle-btn {
+        display: inline-flex;
+    }
+
+    .greeco-sticky-toc-inner .post-toc-list {
         max-height: none;
         overflow-y: visible;
-        padding: 18px 20px;
-        border-radius: 14px;
-        background: #f6f8f7;
-        border: 1px solid #d9e4df;
+    }
+
+    .greeco-sticky-toc-inner.is-collapsed .post-toc-list {
+        display: none !important;
     }
 }
 

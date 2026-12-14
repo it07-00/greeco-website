@@ -3785,7 +3785,16 @@ header #mainmenu > li > a.is-active {
 }
 
 .home-news-swiper {
+    position: relative !important;
+    height: auto !important;
+    top: auto !important;
+    left: auto !important;
+    overflow: hidden;
     padding: 4px 2px 10px;
+}
+
+.home-news-swiper .swiper-wrapper {
+    align-items: stretch;
 }
 
 .home-news-card {

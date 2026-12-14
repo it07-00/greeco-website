@@ -100,6 +100,24 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
 </head>
 
 <body>
+    <!-- Page Preloader with GREECO Logo -->
+    <div id="ww-preloader" aria-hidden="true">
+        <div class="ww-preloader-inner">
+            <img
+                src="{{ setting('logo_dark') ? asset('storage/' . setting('logo_dark')) : asset('assets/images/logo-text-cropped.png') }}"
+                alt="GREECO"
+                width="260"
+                height="85"
+                class="ww-preloader-logo"
+                fetchpriority="high"
+            >
+            <div class="ww-preloader-bar">
+                <span class="ww-preloader-progress"></span>
+            </div>
+        </div>
+    </div>
+    <noscript><style>#ww-preloader{display:none!important;}</style></noscript>
+
     <div id="wrapper">
         <a href="#" id="back-to-top" aria-label="{{ __('Cuộn lên đầu trang') }}" title="{{ __('Cuộn lên đầu trang') }}"></a>
 
@@ -390,6 +408,36 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                 }
             }, true);
         });
+    </script>
+    <script>
+        (function () {
+            var preloader = document.getElementById('ww-preloader');
+            if (!preloader) return;
+            var startTime = Date.now();
+            var dismissed = false;
+
+            function dismissPreloader() {
+                if (dismissed) return;
+                dismissed = true;
+                var elapsed = Date.now() - startTime;
+                var wait = Math.max(0, 380 - elapsed);
+                setTimeout(function () {
+                    preloader.classList.add('is-loaded');
+                    setTimeout(function () {
+                        if (preloader.parentNode) {
+                            preloader.parentNode.removeChild(preloader);
+                        }
+                    }, 520);
+                }, wait);
+            }
+
+            if (document.readyState === 'complete') {
+                dismissPreloader();
+            } else {
+                window.addEventListener('load', dismissPreloader, { once: true });
+                setTimeout(dismissPreloader, 1800);
+            }
+        })();
     </script>
 </body>
 

@@ -5332,3 +5332,99 @@ header.header-mobile.menu-open #mainmenu li ul li a {
         width: min(330px, calc(100vw - 24px));
     }
 }
+
+/* ==========================================================================
+   13. PAGE PRELOADER WITH GREECO LOGO
+   ========================================================================== */
+#ww-preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.45s ease;
+}
+
+#ww-preloader.is-loaded {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.ww-preloader-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+    animation: wwPreloaderEnter 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+#ww-preloader.is-loaded .ww-preloader-inner {
+    transform: translateY(-10px) scale(0.97);
+    transition: transform 0.4s ease;
+}
+
+.ww-preloader-logo {
+    max-height: 76px;
+    max-width: min(260px, 68vw);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.ww-preloader-bar {
+    width: 150px;
+    height: 3.5px;
+    border-radius: 9999px;
+    background: #e2e8f0;
+    overflow: hidden;
+    position: relative;
+}
+
+.ww-preloader-progress {
+    position: absolute;
+    top: 0;
+    left: -45%;
+    width: 48%;
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--ww-primary, #00529C) 0%, var(--ww-secondary, #0077C0) 65%, var(--ww-accent, #F58220) 100%);
+    animation: wwPreloaderSlide 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes wwPreloaderEnter {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes wwPreloaderSlide {
+    0% {
+        left: -48%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ww-preloader-inner,
+    .ww-preloader-progress {
+        animation: none !important;
+    }
+    .ww-preloader-progress {
+        left: 0;
+        width: 100%;
+    }
+}

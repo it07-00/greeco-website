@@ -93,7 +93,7 @@
                                 @if($post->content_type === 'pdf' && $post->pdf_path)
                                     <!-- Desktop PDF Iframe Viewer -->
                                     <div class="d-none d-lg-block mb-4">
-                                        <div class="pdf-viewer-wrapper shadow-soft rounded-10px overflow-hidden border mb-4" style="border-color: rgba(0,82,156,0.14) !important;">
+                                        <div class="pdf-viewer-wrapper shadow-soft rounded-10px overflow-hidden border mb-4" style="border-color: rgba(103,181,69,0.2) !important;">
                                             <iframe src="{{ Storage::url($post->pdf_path) }}"
                                                     width="100%"
                                                     height="900px"
@@ -115,7 +115,7 @@
                                                 <a href="{{ Storage::url($post->pdf_path) }}" target="_blank" class="btn btn-outline-primary py-2 px-4 rounded-pill fw-bold d-flex align-items-center gap-2">
                                                     <i class="fa-solid fa-up-right-from-square"></i> {{ __('Mở tab mới') }}
                                                 </a>
-                                                <a href="{{ Storage::url($post->pdf_path) }}" download class="btn btn-primary text-white py-2 px-4 rounded-pill fw-bold d-flex align-items-center gap-2" style="background:#00529C;border-color:#00529C;">
+                                                <a href="{{ Storage::url($post->pdf_path) }}" download class="btn btn-primary text-white py-2 px-4 rounded-pill fw-bold d-flex align-items-center gap-2" style="background:#67b545;border-color:#67b545;">
                                                     <i class="fa-solid fa-download"></i> {{ __('Tải bản PDF') }}
                                                 </a>
                                             </div>
@@ -124,7 +124,7 @@
 
                                     <!-- Mobile PDF Preview Card -->
                                     <div class="d-block d-lg-none my-4">
-                                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden" style="background-color: #f8fafc; border: 1px solid rgba(0, 82, 156, 0.16) !important;">
+                                        <div class="card border-0 shadow-sm rounded-3 overflow-hidden" style="background-color: #f8fafc; border: 1px solid rgba(103, 181, 69, 0.22) !important;">
                                             <div class="card-body p-4 text-center">
                                                 <div class="ww-pdf-icon-circle mx-auto mb-3" style="width: 64px; height: 64px;">
                                                     <i class="fa-regular fa-file-pdf fs-28"></i>
@@ -136,7 +136,7 @@
                                                     <a href="{{ Storage::url($post->pdf_path) }}" target="_blank" class="btn btn-outline-primary py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2">
                                                         <i class="fa-solid fa-book-open"></i> {{ __('Xem trực tuyến (Toàn màn hình)') }}
                                                     </a>
-                                                    <a href="{{ Storage::url($post->pdf_path) }}" download class="btn btn-primary text-white py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2" style="background:#00529C;border-color:#00529C;">
+                                                    <a href="{{ Storage::url($post->pdf_path) }}" download class="btn btn-primary text-white py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2" style="background:#67b545;border-color:#67b545;">
                                                         <i class="fa-solid fa-download"></i> {{ __('Tải bản PDF về máy') }}
                                                     </a>
                                                 </div>
@@ -231,7 +231,7 @@
                                 </div>
                             </div>
 
-                            <!-- Consultation & Q&A CTA Card (#00529C Cobalt) -->
+                            <!-- Consultation & Q&A CTA Card (#67b545 Cobalt) -->
                             <div class="ww-sidebar-cta">
                                 <div class="ww-sidebar-cta-icon">
                                     <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>

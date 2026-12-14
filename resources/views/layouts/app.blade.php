@@ -161,7 +161,7 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                         d="M12 2C6.5 2 2 6 2 11c0 2.3 1.1 4.4 2.8 6L3.5 21c-.3.5.3 1 1 .8l4.2-2.1c1.2.4 2.2.8 3.3.8 5.5 0 10-4 10-9s-4.5-9-10-9z"
                         fill="#ffffff" />
                     <text x="12" y="15" font-family="'Inter', sans-serif" font-weight="900" font-size="12"
-                        fill="#00529C" text-anchor="middle">Z</text>
+                        fill="#67b545" text-anchor="middle">Z</text>
                 </svg>
             </a>
             @if($cleanPhone2)

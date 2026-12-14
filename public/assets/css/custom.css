@@ -266,7 +266,7 @@ header .menu_side_area a.btn-line:hover {
 
 /* Subheader on inner pages (Projects, About, Library, Contact, etc.) matched to GREECO forest green */
 #subheader {
-    background: linear-gradient(135deg, #1d4410 0%, #2c6218 55%, #0F513E 100%) !important;
+    background: linear-gradient(135deg, #07281F 0%, #0B3B2E 55%, #134E3E 100%) !important;
     padding: 140px 0 55px !important;
     border-bottom: 0 !important;
     overflow: hidden;
@@ -2039,7 +2039,7 @@ blockquote .blockquote-footer {
    -------------------------------------------------------------------------- */
 
 .contact-info-card {
-    background: linear-gradient(135deg, #0B1F33 0%, #113F17 100%) !important;
+    background: linear-gradient(135deg, #07281F 0%, #0B3B2E 100%) !important;
     border-radius: 16px !important;
     overflow: hidden;
     box-shadow: 0 15px 35px rgba(11, 31, 51, 0.15) !important;
@@ -3815,17 +3815,17 @@ header #mainmenu > li > a.is-active {
     min-height: 490px;
     padding: 10px;
     border-radius: 18px;
-    background: linear-gradient(180deg, #0B3B2E 0%, #34701d 52%, #4c942f 100%);
+    background: linear-gradient(180deg, #07281F 0%, #0B3B2E 54%, #134E3E 100%);
     color: #ffffff !important;
     text-decoration: none !important;
-    box-shadow: 0 12px 28px rgba(36, 83, 20, 0.2);
+    box-shadow: 0 12px 28px rgba(7, 40, 31, 0.22);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
     overflow: hidden;
 }
 
 .home-news-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 18px 36px rgba(75, 143, 46, 0.28);
+    box-shadow: 0 18px 36px rgba(11, 59, 46, 0.3);
 }
 
 .home-news-card-media {
@@ -5536,7 +5536,7 @@ nav.language-switcher {
 .greeco-page-banner-left {
     position: relative;
     z-index: 2;
-    background: linear-gradient(115deg, #438527 0%, #67b545 100%);
+    background: linear-gradient(115deg, #07281F 0%, #0B3B2E 58%, #145341 100%);
     display: flex;
     align-items: center;
     padding: 28px 36px 28px 44px;

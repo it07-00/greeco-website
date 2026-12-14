@@ -4323,12 +4323,12 @@ header .menu_side_area a.btn-line:hover {
 .ww-acc-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0, 34, 68, 0.25) 0%, rgba(0, 34, 68, 0.6) 55%, rgba(0, 26, 54, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0%, rgba(0, 0, 0, 0.56) 58%, rgba(0, 0, 0, 0.8) 100%);
     transition: background 0.35s ease;
 }
 
 .ww-acc-panel.is-active .ww-acc-scrim {
-    background: linear-gradient(180deg, rgba(0, 52, 102, 0.08) 0%, rgba(0, 52, 102, 0.42) 52%, rgba(0, 34, 68, 0.92) 100%);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.42) 55%, rgba(0, 0, 0, 0.78) 100%);
 }
 
 .ww-acc-panel > a.featured-service-link {
@@ -4349,27 +4349,22 @@ header .menu_side_area a.btn-line:hover {
 }
 
 .ww-acc-num {
-    display: inline-block;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    color: var(--ww-accent-gold);
-    margin-bottom: 10px;
+    display: none;
 }
 
 .ww-acc-title {
-    font-size: clamp(1.2rem, 1.55vw, 1.75rem) !important;
+    font-size: clamp(1.25rem, 1.6vw, 1.85rem) !important;
     font-weight: 700 !important;
     color: #ffffff !important;
     line-height: 1.3 !important;
-    margin: 0 0 12px !important;
+    margin: 0 0 14px !important;
 }
 
 .ww-acc-desc {
     font-size: 0.95rem;
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.9) !important;
-    margin: 0 0 22px;
+    color: rgba(255, 255, 255, 0.92) !important;
+    margin: 0;
     max-height: 0;
     opacity: 0;
     overflow: hidden;
@@ -4377,27 +4372,30 @@ header .menu_side_area a.btn-line:hover {
 }
 
 .ww-acc-panel.is-active .ww-acc-desc {
-    max-height: 160px;
+    max-height: 180px;
     opacity: 1;
+    margin-bottom: 22px;
 }
 
 .ww-acc-arrow {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: transparent;
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.95rem;
-    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+    font-size: 0.92rem;
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
 
-.ww-acc-panel.is-active .ww-acc-arrow {
-    background: var(--ww-accent);
-    border-color: var(--ww-accent);
-    transform: translateX(4px);
+.ww-acc-panel.is-active .ww-acc-arrow:hover,
+.ww-acc-panel:hover .ww-acc-arrow {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: #ffffff;
+    transform: translateX(3px);
 }
 
 /* Part 3: Editorial About Banner (#00529C + Watermark) */
@@ -4937,14 +4935,18 @@ header .menu_side_area a.btn-line:hover {
         flex: none !important;
         width: 100%;
         border-right: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.26);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.55);
         transition: height 0.45s cubic-bezier(0.25, 1, 0.5, 1);
     }
 
+    .ww-acc-panel:last-child {
+        border-bottom: none;
+    }
+
     .ww-acc-panel > a.featured-service-link {
-        min-height: 105px;
-        height: 105px;
-        padding: 18px 20px;
+        min-height: 155px;
+        height: 155px;
+        padding: 22px 22px;
         justify-content: center;
         transition: height 0.45s cubic-bezier(0.25, 1, 0.5, 1), min-height 0.45s cubic-bezier(0.25, 1, 0.5, 1), padding 0.35s ease;
     }
@@ -4952,19 +4954,17 @@ header .menu_side_area a.btn-line:hover {
     .ww-acc-panel.is-active > a.featured-service-link {
         min-height: 430px;
         height: 430px;
-        padding: 28px 22px;
+        padding: 32px 22px;
         justify-content: flex-end;
     }
 
-    .ww-acc-panel:not(.is-active) .ww-acc-num,
-    .ww-acc-panel:not(.is-active) .ww-acc-desc,
-    .ww-acc-panel:not(.is-active) .ww-acc-arrow {
+    .ww-acc-panel:not(.is-active) .ww-acc-desc {
         display: none;
     }
 
     .ww-acc-panel:not(.is-active) .ww-acc-title {
-        margin: 0 !important;
-        font-size: 1.25rem !important;
+        margin: 0 0 14px !important;
+        font-size: 1.35rem !important;
     }
 
     .ww-acc-panel.is-active .ww-acc-title {
@@ -4972,9 +4972,9 @@ header .menu_side_area a.btn-line:hover {
     }
 
     .ww-acc-panel.is-active .ww-acc-desc {
-        max-height: 180px;
+        max-height: 200px;
         opacity: 0.95;
-        margin-bottom: 18px;
+        margin-bottom: 20px;
     }
 
     .ww-dual-grid {
@@ -4992,15 +4992,15 @@ header .menu_side_area a.btn-line:hover {
 
 @media (max-width: 767px) {
     .ww-acc-panel > a.featured-service-link {
-        min-height: 92px;
-        height: 92px;
-        padding: 16px 18px;
+        min-height: 145px;
+        height: 145px;
+        padding: 20px 20px;
     }
 
     .ww-acc-panel.is-active > a.featured-service-link {
-        min-height: 400px;
-        height: 400px;
-        padding: 26px 18px;
+        min-height: 410px;
+        height: 410px;
+        padding: 28px 20px;
     }
 
     .ww-about-banner,

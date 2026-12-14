@@ -1,9 +1,9 @@
 .bg-navy-custom {
-    background: linear-gradient(135deg, #071524 0%, #0B1F33 100%) !important;
+    background: linear-gradient(135deg, #16330c 0%, #245314 100%) !important;
     padding: 80px 0 !important;
 }
 .text-mint {
-    color: #A7C957 !important;
+    color: #b7e887 !important;
 }
 .text-white-80 {
     color: rgba(255, 255, 255, 0.8) !important;
@@ -24,14 +24,14 @@
 }
 .glass-card:hover {
     background: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(167, 201, 87, 0.4) !important;
+    border-color: rgba(183, 232, 135, 0.45) !important;
     transform: translateY(-5px);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3) !important;
 }
 .glass-card-icon-wrap {
     width: 54px;
     height: 54px;
-    background: rgba(167, 201, 87, 0.1);
+    background: rgba(103, 181, 69, 0.18);
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -39,10 +39,10 @@
     transition: all 0.3s ease;
 }
 .glass-card:hover .glass-card-icon-wrap {
-    background: #A7C957;
+    background: #b7e887;
 }
 .glass-card:hover .glass-card-icon-wrap i {
-    color: #071524 !important;
+    color: #16330c !important;
 }
 .decor-circle-1 {
     position: absolute;
@@ -65,18 +65,18 @@
     pointer-events: none;
 }
 .btn-flipbook-premium {
-    background: #A7C957 !important;
-    color: #071524 !important;
+    background: #b7e887 !important;
+    color: #16330c !important;
     font-weight: 700 !important;
-    border: 1px solid #A7C957 !important;
-    box-shadow: 0 4px 15px rgba(167, 201, 87, 0.3) !important;
+    border: 1px solid #b7e887 !important;
+    box-shadow: 0 4px 15px rgba(103, 181, 69, 0.32) !important;
     border-radius: 30px !important;
     padding: 10px 24px !important;
     transition: all 0.3s ease !important;
 }
 .btn-flipbook-premium:hover {
     background: #ffffff !important;
-    color: #071524 !important;
+    color: #16330c !important;
     border-color: #ffffff !important;
     box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4) !important;
     transform: translateY(-2px);
@@ -96,7 +96,7 @@
     transform: translateY(-2px);
 }
 .df-lightbox-wrapper {
-    background: rgba(7, 21, 36, 0.96) !important;
+    background: rgba(22, 51, 12, 0.96) !important;
 }
 .df-lightbox-close,
 .df-ui-btn.df-icon-close {
@@ -116,8 +116,8 @@
 }
 .df-lightbox-close:hover,
 .df-ui-btn.df-icon-close:hover {
-    background: #A7C957 !important;
-    color: #071524 !important;
+    background: #b7e887 !important;
+    color: #16330c !important;
     border-color: #A7C957 !important;
     transform: scale(1.1) rotate(90deg) !important;
     opacity: 1 !important;

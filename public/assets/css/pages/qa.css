@@ -26,8 +26,8 @@
 
 .qa-card .form-control:focus,
 .qa-card .form-select:focus {
-    border-color: #008f79;
-    box-shadow: 0 0 0 3px rgba(0, 143, 121, 0.14);
+    border-color: #3d7f22;
+    box-shadow: 0 0 0 3px rgba(103, 181, 69, 0.14);
 }
 
 .qa-kcn-banner {
@@ -36,9 +36,9 @@
     gap: 8px;
     padding: 7px 14px;
     border-radius: 9999px;
-    background: #ecfdf5;
-    border: 1px solid #a7f3d0;
-    color: #065f46 !important;
+    background: #f2f9ee;
+    border: 1px solid #c2e4b3;
+    color: #245314 !important;
     font-size: 0.85rem;
     font-weight: 700;
     margin-bottom: 14px;
@@ -50,8 +50,8 @@
     gap: 6px;
     padding: 4px 12px;
     border-radius: 9999px;
-    background: #e6f4f1;
-    color: #006c5c !important;
+    background: #edf7e7;
+    color: #2d6619 !important;
     font-size: 0.78rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -75,8 +75,8 @@
 }
 
 .qa-success-box {
-    background: #ecfdf5;
-    border: 1px solid #6ee7b7;
+    background: #f2f9ee;
+    border: 1px solid #9cd483;
     border-radius: 12px;
     padding: 18px 20px;
     margin-bottom: 20px;
@@ -85,12 +85,12 @@
 .qa-success-code {
     display: inline-block;
     background: #ffffff;
-    border: 1px dashed #059669;
+    border: 1px dashed #3d7f22;
     border-radius: 8px;
     padding: 4px 12px;
     font-weight: 800;
     letter-spacing: 0.05em;
-    color: #065f46 !important;
+    color: #245314 !important;
 }
 
 .qa-item-card {
@@ -129,7 +129,7 @@
 }
 
 .qa-item-chevron {
-    color: #008f79;
+    color: #3d7f22;
     margin-top: 6px;
     flex-shrink: 0;
     transition: transform 0.2s ease;
@@ -144,8 +144,8 @@
     align-items: center;
     padding: 3px 10px;
     border-radius: 9999px;
-    background: #e6f4f1;
-    color: #006c5c;
+    background: #edf7e7;
+    color: #2d6619;
     font-size: 0.75rem;
     font-weight: 700;
 }
@@ -176,8 +176,8 @@
 }
 
 .qa-answer-box {
-    background: #f0fdfa;
-    border-left: 4px solid #008f79;
+    background: #f3faf0;
+    border-left: 4px solid #3d7f22;
     border-radius: 0 12px 12px 0;
     padding: 16px 18px;
 }
@@ -190,7 +190,7 @@
     gap: 8px;
     font-size: 0.82rem;
     font-weight: 700;
-    color: #006c5c;
+    color: #2d6619;
     margin-bottom: 8px;
 }
 

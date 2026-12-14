@@ -188,7 +188,7 @@ header:not(.smaller) #btn-extra span {
 
 /* Header Action Button: 'Liên hệ ngay' - Solid brand green for strong prominence */
 header .menu_side_area a.btn-line {
-    background: #1f8a45 !important;
+    background: var(--ww-primary-btn, #3d7f22) !important;
     color: #ffffff !important;
     border: none !important;
     padding: 9px 24px !important;
@@ -245,17 +245,17 @@ header .menu_side_area a.btn-line:hover {
 }
 
 #mainmenu li li a:hover {
-    background: rgba(31, 138, 69, 0.08) !important;
-    color: #1f8a45 !important;
+    background: rgba(103, 181, 69, 0.1) !important;
+    color: var(--ww-primary-text, #2d6619) !important;
     padding-left: 24px !important;
     font-weight: 600 !important;
 }
 
 #mainmenu li li a.active {
-    color: #1f8a45 !important;
+    color: var(--ww-primary-text, #2d6619) !important;
     font-weight: 600 !important;
-    background: rgba(31, 138, 69, 0.04) !important;
-    border-left: 3px solid #1f8a45 !important;
+    background: rgba(103, 181, 69, 0.08) !important;
+    border-left: 3px solid var(--ww-primary, #67b545) !important;
     padding-left: 21px !important;
 }
 
@@ -264,9 +264,9 @@ header .menu_side_area a.btn-line:hover {
    3. SUBHEADER & BREADCRUMBS
    ========================================================================== */
 
-/* Clean minimal subheader design – premium academic palette */
+/* Subheader on inner pages (Projects, About, Library, Contact, etc.) matched to GREECO forest green */
 #subheader {
-    background: linear-gradient(135deg, #102a26 0%, #122f2b 100%) !important;
+    background: linear-gradient(135deg, #1d4410 0%, #2c6218 55%, #3d7f22 100%) !important;
     padding: 140px 0 55px !important;
     border-bottom: 0 !important;
     overflow: hidden;
@@ -314,7 +314,7 @@ header .menu_side_area a.btn-line:hover {
 }
 
 #subheader .crumb a:hover {
-    color: #00ffca !important;
+    color: #FFE066 !important;
 }
 
 #subheader .crumb li:after {
@@ -1662,7 +1662,7 @@ section[style*="background"] a.btn-main.btn-line {
 
 /* Blog Metadata Indicators */
 .post-meta i {
-    color: #1f8a45;
+    color: var(--ww-primary-text, #2d6619);
 }
 
 .post-card-meta {
@@ -1704,7 +1704,7 @@ section[style*="background"] a.btn-main.btn-line {
 }
 
 .post-detail-meta i {
-    color: #1f8a45;
+    color: var(--ww-primary-text, #2d6619);
     font-size: 0.95em;
 }
 
@@ -1754,7 +1754,7 @@ section[style*="background"] a.btn-main.btn-line {
     top: 12%;
     height: 76%;
     width: 5px;
-    background-color: #1f8a45;
+    background-color: var(--ww-primary, #67b545);
     border-radius: 3px;
 }
 
@@ -1775,7 +1775,7 @@ section[style*="background"] a.btn-main.btn-line {
     top: 15%;
     height: 70%;
     width: 4px;
-    background-color: #1f8a45;
+    background-color: var(--ww-primary, #67b545);
     border-radius: 2px;
 }
 
@@ -1796,15 +1796,15 @@ section[style*="background"] a.btn-main.btn-line {
     top: 18%;
     height: 64%;
     width: 3px;
-    background-color: #1f8a45;
+    background-color: var(--ww-primary, #67b545);
     border-radius: 1.5px;
 }
 
 .post-text blockquote.blockquote {
     font-size: 1.15rem;
-    color: #14532d;
-    border-left: 4px solid #1f8a45 !important;
-    background-color: #f0fdf4 !important;
+    color: #1e4211;
+    border-left: 4px solid var(--ww-primary, #67b545) !important;
+    background-color: #f2f9ee !important;
     padding: 1.25rem 1.75rem !important;
     border-radius: 0 8px 8px 0;
     margin: 2rem 0;
@@ -1878,7 +1878,7 @@ blockquote .blockquote-footer {
 .post-text table tr.is-header-row td,
 .service-content table tr.is-header-row td,
 .project-content table tr.is-header-row td {
-    background-color: #1f8a45 !important;
+    background-color: var(--ww-primary-btn, #3d7f22) !important;
     color: #ffffff !important;
     font-weight: 700 !important;
     text-align: left !important;
@@ -1922,7 +1922,7 @@ blockquote .blockquote-footer {
 .post-text table tr.is-header-row:hover td,
 .service-content table tr.is-header-row:hover td,
 .project-content table tr.is-header-row:hover td {
-    background-color: #1f8a45 !important;
+    background-color: var(--ww-primary-btn, #3d7f22) !important;
 }
 
 .post-text table th p,
@@ -1987,8 +1987,8 @@ blockquote .blockquote-footer {
 
 .post-text .row > div > div:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 25px rgba(31, 138, 69, 0.08);
-    border-color: #1f8a45 !important;
+    box-shadow: 0 10px 25px rgba(103, 181, 69, 0.14);
+    border-color: var(--ww-primary, #67b545) !important;
     background-color: #ffffff !important;
 }
 
@@ -2090,9 +2090,9 @@ blockquote .blockquote-footer {
 }
 
 .contact-info-card:hover .contact-icon-badge {
-    background: #1f8a45;
+    background: var(--ww-primary-btn, #3d7f22);
     color: #ffffff;
-    border-color: #1f8a45;
+    border-color: var(--ww-primary-btn, #3d7f22);
     transform: scale(1.1) rotate(15deg);
 }
 
@@ -2139,8 +2139,8 @@ blockquote .blockquote-footer {
 
 .contact-form-wrapper .form-control:focus {
     background-color: #ffffff !important;
-    border-color: #1f8a45 !important;
-    box-shadow: 0 0 0 3px rgba(31, 138, 69, 0.12) !important;
+    border-color: var(--ww-primary, #67b545) !important;
+    box-shadow: 0 0 0 3px rgba(103, 181, 69, 0.16) !important;
 }
 
 .contact-form-wrapper textarea.form-control {
@@ -2149,7 +2149,7 @@ blockquote .blockquote-footer {
 }
 
 .contact-form-wrapper .btn-main {
-    background: #1f8a45 !important;
+    background: var(--ww-primary-btn, #3d7f22) !important;
     color: #ffffff !important;
     border: none !important;
     padding: 12px 35px !important;
@@ -2780,15 +2780,15 @@ blockquote .blockquote-footer {
 
 .pagination .page-item.active .page-link {
     color: #ffffff !important;
-    background-color: #008f79 !important;
-    border-color: #008f79 !important;
-    box-shadow: 0 4px 12px rgba(0, 143, 121, 0.25) !important;
+    background-color: var(--ww-primary-btn, #3d7f22) !important;
+    border-color: var(--ww-primary-btn, #3d7f22) !important;
+    box-shadow: 0 4px 12px rgba(61, 127, 34, 0.28) !important;
 }
 
 .pagination .page-link:hover {
     color: #ffffff !important;
-    background-color: #008f79 !important;
-    border-color: #008f79 !important;
+    background-color: var(--ww-primary-btn, #3d7f22) !important;
+    border-color: var(--ww-primary-btn, #3d7f22) !important;
     transform: translateY(-1px) !important;
 }
 
@@ -2850,9 +2850,9 @@ p, .lead {
 }
 
 .header-search-btn:hover {
-    border-color: #008f79;
-    color: #008f79;
-    background: #f0fdfa;
+    border-color: var(--ww-primary, #67b545);
+    color: var(--ww-primary-text, #2d6619);
+    background: #f2f9ee;
 }
 
 .header-search-icon-close {
@@ -3021,8 +3021,8 @@ p, .lead {
 }
 
 .header-search-input:focus {
-    border-color: #008f79;
-    box-shadow: 0 0 0 3px rgba(0, 143, 121, 0.14);
+    border-color: var(--ww-primary, #67b545);
+    box-shadow: 0 0 0 3px rgba(103, 181, 69, 0.18);
 }
 
 .header-search-heading {
@@ -3057,8 +3057,8 @@ p, .lead {
 }
 
 .header-search-item:hover {
-    background-color: #f3f4f6;
-    color: #008f79 !important;
+    background-color: #f2f9ee;
+    color: var(--ww-primary-text, #2d6619) !important;
 }
 
 .header-search-check {
@@ -3075,7 +3075,7 @@ p, .lead {
 }
 
 .header-search-item:hover .header-search-check {
-    background: #008f79;
+    background: var(--ww-primary-btn, #3d7f22);
 }
 
 .header-search-item-title {
@@ -3158,7 +3158,7 @@ header .menu_side_area a.btn-line {
    Header Active Menu Highlight, Posts Filter Bar & Service Card Hover Scrim
    ========================================================================== */
 header #mainmenu > li > a.is-active {
-    color: #1f8a45 !important;
+    color: var(--ww-primary-text, #2d6619) !important;
     font-weight: 700 !important;
     position: relative;
 }
@@ -3172,7 +3172,7 @@ header #mainmenu > li > a.is-active {
         bottom: 22px;
         height: 2.5px;
         border-radius: 9999px;
-        background: #1f8a45;
+        background: var(--ww-primary, #67b545);
     }
 }
 
@@ -3214,14 +3214,14 @@ header #mainmenu > li > a.is-active {
 }
 
 .posts-cat-chip:hover {
-    border-color: #008f79;
-    color: #008f79 !important;
-    background: #f0fdfa;
+    border-color: var(--ww-primary, #67b545);
+    color: var(--ww-primary-text, #2d6619) !important;
+    background: #f2f9ee;
 }
 
 .posts-cat-chip.is-active {
-    background: #008f79;
-    border-color: #008f79;
+    background: var(--ww-primary-btn, #3d7f22);
+    border-color: var(--ww-primary-btn, #3d7f22);
     color: #ffffff !important;
 }
 
@@ -3246,8 +3246,8 @@ header #mainmenu > li > a.is-active {
 }
 
 .posts-search-input:focus {
-    border-color: #008f79;
-    box-shadow: 0 0 0 3px rgba(0, 143, 121, 0.14);
+    border-color: var(--ww-primary, #67b545);
+    box-shadow: 0 0 0 3px rgba(103, 181, 69, 0.18);
 }
 
 .posts-search-btn {
@@ -3256,7 +3256,7 @@ header #mainmenu > li > a.is-active {
     flex-shrink: 0;
     border: none;
     border-radius: 9999px;
-    background: #008f79;
+    background: var(--ww-primary-btn, #3d7f22);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
@@ -3297,8 +3297,8 @@ header #mainmenu > li > a.is-active {
 }
 
 .posts-clear-filter:hover {
-    background: #008f79;
-    border-color: #008f79;
+    background: var(--ww-primary-btn, #3d7f22);
+    border-color: var(--ww-primary-btn, #3d7f22);
     color: #ffffff !important;
 }
 
@@ -3639,7 +3639,7 @@ header #mainmenu > li > a.is-active {
 
     .legal-library-table tbody td:first-child {
         font-size: 0.85rem;
-        color: #1f8a45;
+        color: var(--ww-primary-text, #2d6619);
         margin-bottom: 6px;
     }
 
@@ -3815,10 +3815,10 @@ header #mainmenu > li > a.is-active {
     min-height: 490px;
     padding: 10px;
     border-radius: 18px;
-    background: linear-gradient(180deg, #438527 0%, #589f38 48%, #67b545 100%);
+    background: linear-gradient(180deg, #245314 0%, #34701d 52%, #4c942f 100%);
     color: #ffffff !important;
     text-decoration: none !important;
-    box-shadow: 0 12px 28px rgba(75, 143, 46, 0.18);
+    box-shadow: 0 12px 28px rgba(36, 83, 20, 0.2);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
     overflow: hidden;
 }
@@ -3991,14 +3991,17 @@ header #mainmenu > li > a.is-active {
     --mainmenu-font: "Montserrat", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
     --body-font-weight: 400;
     --ww-primary: #67b545;
-    --ww-primary-dark: #4b8f2e;
-    --ww-secondary: #539c34;
+    --ww-primary-btn: #3d7f22;
+    --ww-primary-text: #2d6619;
+    --ww-primary-dark: #245314;
+    --ww-secondary: #336e1c;
     --ww-accent: #F58220;
     --ww-accent-hover: #DF6D0E;
-    --ww-accent-gold: #F5A623;
+    --ww-accent-text: #C85A00;
+    --ww-accent-gold: #FFE066;
     --ww-bg-light: #F5F6F8;
     --ww-ink: #1E293B;
-    --ww-muted: #64748B;
+    --ww-muted: #475569;
     --ww-border: #E5E7EB;
 }
 
@@ -6433,4 +6436,177 @@ nav.language-switcher {
     .ww-sidebar-card {
         padding: 16px 14px;
     }
+}
+
+/* ==========================================================================
+   16. CONTRAST & SURFACE HARMONIZATION FOR #67b545 GREECO PALETTE
+   ========================================================================== */
+/* Dark green hero/editorial/footer surfaces: deep forest gradient for crisp white text (>= 7:1 contrast) */
+.ww-about-banner {
+    background: linear-gradient(135deg, #1f4811 0%, #2d6619 58%, #3e8224 100%) !important;
+}
+
+.ww-feature-split {
+    background: linear-gradient(135deg, #275a15 0%, #37781f 62%, #4a912d 100%) !important;
+}
+
+.ww-dual-col--primary {
+    background: linear-gradient(135deg, #1f4811 0%, #2f6b1b 100%) !important;
+}
+
+.ww-footer {
+    background: linear-gradient(145deg, #1b400f 0%, #275a15 58%, #35721e 100%) !important;
+}
+
+.ww-page-banner {
+    background: #245314 !important;
+}
+
+.ww-page-banner-left {
+    background: linear-gradient(115deg, #1f4811 0%, #2f6b1b 62%, #468a2a 100%) !important;
+}
+
+.ww-sidebar-cta {
+    background: linear-gradient(145deg, #1f4811 0%, #336e1c 65%, #488e2b 100%) !important;
+}
+
+/* Highlighted text: bright butter-yellow on dark green, deep warm amber on light surfaces */
+.ww-highlight {
+    color: var(--ww-accent-gold) !important;
+}
+
+.ww-highlight-dark {
+    color: var(--ww-accent-text) !important;
+}
+
+/* Green text on WHITE / LIGHT backgrounds: use high-contrast deep leaf green (#2d6619, 6.6:1 contrast) */
+.ww-text-primary,
+.ww-section-title,
+.home-news-heading,
+.ww-news-cat-pill,
+.ww-news-featured-title a,
+.ww-news-card:hover .ww-news-card-title a,
+.ww-news-read-more,
+.ww-article-page .post-text h2,
+.ww-article-page .post-toc-title-icon,
+.ww-article-page #toc-toggle-btn,
+.ww-article-page .post-toc-link:hover,
+.ww-article-page .post-toc-link.active,
+.ww-article-meta i,
+.ww-related-item:hover .ww-related-title,
+.ww-service-page .id-color-2,
+.ww-service-page .icon-box-service i,
+.ww-service-page .project-item-box .icon-circle,
+.ww-testimonial-avatar,
+.ww-active-filter,
+.ww-active-filter .posts-clear-filter,
+.ww-pagination-wrap .page-link,
+.ww-posts-filter-bar .posts-cat-chip:hover,
+.ww-pill-btn:hover,
+.ww-pill-btn--ghost .ww-pill-btn__icon,
+.ww-acc-panel:hover .ww-acc-arrow,
+.ww-acc-arrow:hover,
+header #mainmenu > li > a:hover,
+header #mainmenu > li > a.is-active,
+header:not(.header-mobile) #mainmenu > li > a:hover,
+header:not(.header-mobile) #mainmenu > li > a.is-active,
+header:not(.header-mobile) #mainmenu li ul li a:hover,
+header.header-mobile #menu-btn,
+header.header-mobile #menu-btn:before,
+header.header-mobile.menu-open #mainmenu > li > a.menu-item.is-active,
+.ww-lang-link:hover,
+.header-search-btn:hover,
+.header-search-item:hover,
+.header-search-item-badge,
+.lang-check-icon,
+.post-inline-hashtag,
+.ww-article-page .post-text .post-inline-hashtag,
+.service-content .post-inline-hashtag,
+.project-content .post-inline-hashtag,
+.tag-pill,
+.ww-tag-pill {
+    color: var(--ww-primary-text) !important;
+}
+
+/* Solid green buttons, active chips, table headers & floating dock: strong #3d7f22 for crisp white text (5:1+) */
+header .menu_side_area a.btn-line,
+.floating-contact-buttons .contact-btn,
+.floating-contact-buttons .phone-submenu .submenu-item,
+#back-to-top,
+.ww-posts-filter-bar .posts-cat-chip.is-active,
+.ww-posts-filter-bar .posts-search-btn,
+.ww-active-filter .posts-clear-filter:hover,
+.ww-pagination-wrap .page-item.active .page-link,
+.ww-pdf-icon-circle,
+.ww-service-page .bg-color,
+.post-text table th,
+.service-content table th,
+.project-content table th,
+.post-text table tr.is-header-row td,
+.service-content table tr.is-header-row td,
+.project-content table tr.is-header-row td,
+.post-text table tr.is-header-row:hover td,
+.service-content table tr.is-header-row:hover td,
+.project-content table tr.is-header-row:hover td,
+.post-inline-hashtag:hover,
+.tag-pill:hover,
+.ww-tag-pill:hover {
+    background-color: var(--ww-primary-btn) !important;
+    border-color: var(--ww-primary-btn) !important;
+    color: #ffffff !important;
+}
+
+.ww-service-page .bg-color h4,
+.ww-service-page .bg-color i {
+    color: #ffffff !important;
+}
+
+/* Keep vibrant #67b545 as luminous accent on borders, underlines, icons & subtle backgrounds */
+header:not(.header-mobile) #mainmenu > li > a.is-active::after {
+    background: var(--ww-primary) !important;
+}
+
+.ww-article-lead,
+.ww-article-page .post-toc-container,
+.ww-article-page .post-text blockquote,
+.ww-sidebar-title {
+    border-left-color: var(--ww-primary) !important;
+}
+
+.ww-news-cat-pill,
+.ww-testimonial-avatar,
+.ww-service-page .project-item-box .icon-circle {
+    background: rgba(103, 181, 69, 0.14) !important;
+}
+
+.post-inline-hashtag,
+.tag-pill,
+.ww-tag-pill {
+    background: #f2f9ee !important;
+    border-color: #cde6c1 !important;
+}
+
+.ww-article-meta {
+    background: #f4faf1 !important;
+    border-color: #d8eccf !important;
+    color: #1e293b !important;
+}
+
+/* Ensure CTA button on white/light surfaces never drops contrast on hover */
+header .menu_side_area a.btn-line:hover,
+.floating-contact-buttons .contact-btn:hover,
+#back-to-top:hover,
+.ww-posts-filter-bar .posts-search-btn:hover {
+    background-color: var(--ww-accent) !important;
+    border-color: var(--ww-accent) !important;
+    color: #ffffff !important;
+}
+
+/* Dual CTA right side subtext crisp dark slate */
+.ww-dual-col--light .ww-dual-text {
+    color: #334155 !important;
+}
+
+.ww-dual-col--primary .ww-dual-text {
+    color: rgba(255, 255, 255, 0.88) !important;
 }

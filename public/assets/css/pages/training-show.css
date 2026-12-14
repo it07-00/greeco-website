@@ -1,8 +1,8 @@
 .course-page {
-    --course-ink: #092f28;
-    --course-green: #008f79;
-    --course-green-dark: #006c5c;
-    --course-mint: #dff4ee;
+    --course-ink: #1f4811;
+    --course-green: #3d7f22;
+    --course-green-dark: #2d6619;
+    --course-mint: #e6f4de;
     --course-line: #dce8e4;
     --course-paper: #f4f8f6;
     background: #fff;
@@ -21,7 +21,7 @@
 
 .course-hero {
     background:
-        radial-gradient(circle at 15% 5%, rgba(0, 143, 121, .13), transparent 34%),
+        radial-gradient(circle at 15% 5%, rgba(103, 181, 69, .13), transparent 34%),
         linear-gradient(135deg, #f5faf8 0%, #edf5f2 100%);
     min-height: 540px;
     padding: 132px 0 64px;
@@ -186,7 +186,7 @@
 
 .course-hero-visual {
     background: #ffffff;
-    border: 1px solid rgba(0, 143, 121, .12);
+    border: 1px solid rgba(103, 181, 69, .12);
     border-radius: 16px;
     box-shadow: 18px 18px 0 var(--course-mint);
     overflow: hidden;
@@ -345,7 +345,7 @@
 .course-action-panel {
     align-items: center;
     background:
-        radial-gradient(circle at 10% 0%, rgba(0, 199, 167, .21), transparent 35%),
+        radial-gradient(circle at 10% 0%, rgba(103, 181, 69, .21), transparent 35%),
         var(--course-ink);
     color: #fff;
     display: grid;

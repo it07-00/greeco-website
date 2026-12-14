@@ -129,18 +129,22 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
             }
         @endphp
         <div class="floating-contact-buttons">
+            <a href="{{ website_route('contact') }}" class="contact-btn map-btn"
+                data-tooltip="{{ __('Địa chỉ & Bản đồ') }}" aria-label="{{ __('Địa chỉ & Bản đồ') }}">
+                <i class="fa-solid fa-location-dot"></i>
+            </a>
             <a href="{{ $messengerUrl }}" target="_blank" rel="noopener noreferrer" class="contact-btn messenger-btn"
                 data-tooltip="Chat Messenger" aria-label="Messenger">
                 <i class="fa-brands fa-facebook-messenger"></i>
             </a>
             <a href="{{ $zaloUrl }}" target="_blank" rel="noopener noreferrer" class="contact-btn zalo-btn"
                 data-tooltip="Chat Zalo" aria-label="Zalo">
-                <svg viewBox="0 0 24 24" width="26" height="26">
+                <svg viewBox="0 0 24 24" width="24" height="24">
                     <path
                         d="M12 2C6.5 2 2 6 2 11c0 2.3 1.1 4.4 2.8 6L3.5 21c-.3.5.3 1 1 .8l4.2-2.1c1.2.4 2.2.8 3.3.8 5.5 0 10-4 10-9s-4.5-9-10-9z"
                         fill="#ffffff" />
                     <text x="12" y="15" font-family="'Inter', sans-serif" font-weight="900" font-size="12"
-                        fill="#0068ff" text-anchor="middle">Z</text>
+                        fill="#00529C" text-anchor="middle">Z</text>
                 </svg>
             </a>
             @if($cleanPhone2)

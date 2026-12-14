@@ -3968,3 +3968,259 @@ header #mainmenu > li > a.is-active {
         height: 26px;
     }
 }
+
+/* ==========================================================================
+   10. WINWIN-INSPIRED REDESIGN SYSTEM — PART 1: TOKENS, HEADER & FLOATING DOCK
+   ========================================================================== */
+:root {
+    --ww-primary: #00529C;
+    --ww-primary-dark: #003B73;
+    --ww-secondary: #0077C0;
+    --ww-accent: #F58220;
+    --ww-accent-hover: #DF6D0E;
+    --ww-accent-gold: #F5A623;
+    --ww-bg-light: #F5F6F8;
+    --ww-ink: #1E293B;
+    --ww-muted: #64748B;
+    --ww-border: #E5E7EB;
+}
+
+/* Reusable WinWin Signature Pill CTA Button */
+.ww-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 6px 8px 6px 20px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid #EFEFEF;
+    color: var(--ww-ink) !important;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.14);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+}
+
+.ww-pill-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0, 82, 156, 0.2);
+    border-color: var(--ww-primary);
+    color: var(--ww-primary) !important;
+}
+
+.ww-pill-btn__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ww-accent);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.ww-pill-btn:hover .ww-pill-btn__icon {
+    background: var(--ww-accent-hover);
+    transform: translateX(2px);
+}
+
+.ww-pill-btn--ghost {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    color: #ffffff !important;
+    box-shadow: none;
+}
+
+.ww-pill-btn--ghost:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #ffffff;
+    color: #ffffff !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.ww-pill-btn--ghost .ww-pill-btn__icon {
+    background: #ffffff;
+    color: var(--ww-primary);
+}
+
+.ww-pill-btn--ghost:hover .ww-pill-btn__icon {
+    background: var(--ww-accent);
+    color: #ffffff;
+}
+
+/* Part 1A: Crisp WinWin-style Header */
+header:not(.smaller) {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #d5dbe2 !important;
+    box-shadow: none !important;
+}
+
+header.smaller.scroll-light {
+    background-color: rgba(255, 255, 255, 0.97) !important;
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 18px rgba(0, 82, 156, 0.08) !important;
+}
+
+header #mainmenu > li > a {
+    color: var(--ww-ink) !important;
+    font-weight: 600 !important;
+    transition: color 0.2s ease !important;
+}
+
+header #mainmenu > li > a:hover,
+header #mainmenu > li > a.is-active {
+    color: var(--ww-primary) !important;
+}
+
+header #mainmenu > li.has-child:after {
+    color: var(--ww-muted) !important;
+}
+
+@media (min-width: 992px) {
+    header #mainmenu > li > a.is-active::after {
+        background: var(--ww-primary) !important;
+    }
+}
+
+#mainmenu li li a:hover {
+    background: rgba(0, 82, 156, 0.08) !important;
+    color: var(--ww-primary) !important;
+}
+
+#mainmenu li li a.active {
+    color: var(--ww-primary) !important;
+    background: rgba(0, 82, 156, 0.05) !important;
+    border-left-color: var(--ww-primary) !important;
+}
+
+/* Header Search & Language Switcher synced to WinWin Cobalt Blue */
+.header-search-btn:hover {
+    border-color: var(--ww-primary);
+    color: var(--ww-primary);
+    background: rgba(0, 82, 156, 0.06);
+}
+
+.header-search-input:focus {
+    border-color: var(--ww-primary);
+    box-shadow: 0 0 0 3px rgba(0, 82, 156, 0.14);
+}
+
+.header-search-item:hover {
+    color: var(--ww-primary) !important;
+}
+
+.header-search-item:hover .header-search-check {
+    background: var(--ww-primary);
+}
+
+.header-search-item-badge {
+    color: var(--ww-primary);
+    background: rgba(0, 82, 156, 0.08);
+}
+
+.lang-check-icon {
+    color: var(--ww-primary);
+}
+
+/* Header Primary CTA Button ('Liên hệ ngay') in WinWin Cobalt Blue */
+header .menu_side_area a.btn-line {
+    background: var(--ww-primary) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--ww-primary) !important;
+    border-radius: 9999px !important;
+    box-shadow: 0 4px 12px rgba(0, 82, 156, 0.22) !important;
+}
+
+header .menu_side_area a.btn-line:hover {
+    background: var(--ww-accent) !important;
+    border-color: var(--ww-accent) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(245, 130, 32, 0.34) !important;
+}
+
+/* Part 1B: Unified WinWin Right-Center Floating Dock (Cobalt Blue Circles) */
+.floating-contact-buttons {
+    top: 50%;
+    bottom: auto;
+    right: 16px;
+    transform: translateY(-50%);
+    gap: 10px;
+}
+
+.floating-contact-buttons .contact-btn {
+    width: 46px;
+    height: 46px;
+    background: var(--ww-primary) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 6px 16px rgba(0, 82, 156, 0.26);
+}
+
+.floating-contact-buttons .contact-btn:hover {
+    background: var(--ww-accent) !important;
+    border-color: var(--ww-accent);
+    transform: scale(1.08);
+    box-shadow: 0 8px 22px rgba(245, 130, 32, 0.36);
+}
+
+.floating-contact-buttons .contact-btn i {
+    font-size: 19px;
+}
+
+.floating-contact-buttons .contact-btn svg {
+    width: 24px !important;
+    height: 24px !important;
+}
+
+.floating-contact-buttons .phone-btn .pulse-ring {
+    border-color: var(--ww-primary);
+}
+
+.floating-contact-buttons .phone-submenu .submenu-item {
+    background: var(--ww-primary);
+}
+
+.floating-contact-buttons .phone-submenu .submenu-item:hover {
+    background: var(--ww-primary-dark);
+}
+
+/* Back-to-top button synced to WinWin Cobalt Blue */
+#back-to-top {
+    background: var(--ww-primary) !important;
+    border-radius: 50% !important;
+    box-shadow: 0 6px 16px rgba(0, 82, 156, 0.25);
+}
+
+#back-to-top:hover {
+    background: var(--ww-accent) !important;
+}
+
+@media (max-width: 991px) {
+    .floating-contact-buttons {
+        top: auto;
+        bottom: 24px;
+        right: 10px;
+        transform: none;
+        gap: 8px;
+    }
+
+    .floating-contact-buttons .contact-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .floating-contact-buttons .contact-btn i {
+        font-size: 17px;
+    }
+
+    .floating-contact-buttons .contact-btn svg {
+        width: 20px !important;
+        height: 20px !important;
+    }
+}

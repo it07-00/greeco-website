@@ -1,0 +1,933 @@
+/* ==========================================================================
+   GREECO RECRUITMENT / CAREERS PAGE (WinWin Reference + #67b545 Green System)
+   ========================================================================== */
+
+/* 1. EVP / Culture Section */
+.ww-careers-evp {
+    padding: 56px 0 40px;
+    background: #ffffff;
+}
+
+.ww-careers-evp-header {
+    max-width: 920px;
+    margin-bottom: 36px;
+}
+
+.ww-careers-section-title {
+    font-size: clamp(1.55rem, 2.5vw, 2.2rem);
+    font-weight: 800;
+    color: var(--ww-primary-text, #2d6619);
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+}
+
+.ww-careers-section-lead {
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: #334155;
+    margin-bottom: 0;
+}
+
+.ww-evp-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.ww-evp-card-media {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #eef7e8;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 28px rgba(36, 83, 20, 0.1);
+}
+
+.ww-evp-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ww-evp-card:hover .ww-evp-card-media img {
+    transform: scale(1.06);
+}
+
+.ww-evp-card-media::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 45%;
+    background: linear-gradient(180deg, rgba(20, 48, 11, 0) 0%, rgba(20, 48, 11, 0.55) 100%);
+    pointer-events: none;
+}
+
+.ww-evp-card-badge {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 16px;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+}
+
+.ww-evp-card-badge span {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--ww-primary-btn, #3d7f22);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.3;
+    box-shadow: 0 8px 20px rgba(24, 58, 13, 0.28);
+    transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.ww-evp-card:hover .ww-evp-card-badge span {
+    background: var(--ww-primary-dark, #245314);
+    transform: translateY(-2px);
+}
+
+.ww-evp-card-desc {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: #1f2937;
+    margin-bottom: 0;
+}
+
+/* 2. Highlight Quote Banner */
+.ww-careers-quote-section {
+    padding: 20px 0 48px;
+    background: #ffffff;
+}
+
+.ww-careers-quote-box {
+    position: relative;
+    background: #f2f9ee;
+    border: 1px solid rgba(103, 181, 69, 0.26);
+    border-radius: 20px;
+    padding: 40px 64px;
+}
+
+.ww-careers-quote-content {
+    max-width: 920px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.ww-careers-quote-content p {
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.75;
+    color: var(--ww-primary-text, #2d6619);
+    margin-bottom: 14px;
+}
+
+.ww-careers-quote-mark {
+    position: absolute;
+    font-size: 4.5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ww-accent, #F58220);
+    font-family: Georgia, serif;
+    user-select: none;
+    opacity: 0.92;
+}
+
+.ww-careers-quote-mark--open {
+    top: 16px;
+    left: 26px;
+}
+
+.ww-careers-quote-mark--close {
+    bottom: -6px;
+    right: 26px;
+}
+
+/* 3. Job Listings Table (Danh sách tuyển dụng) */
+.ww-careers-list-section {
+    padding: 16px 0 80px;
+    background: #ffffff;
+}
+
+.ww-careers-list-heading {
+    font-size: clamp(1.65rem, 2.6vw, 2.3rem);
+    font-weight: 800;
+    color: var(--ww-primary-text, #2d6619);
+    letter-spacing: -0.02em;
+    margin-bottom: 0;
+}
+
+.ww-jobs-table-wrap {
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(36, 83, 20, 0.08);
+    border: 1px solid rgba(103, 181, 69, 0.22);
+    background: #ffffff;
+}
+
+.ww-jobs-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.ww-jobs-table thead th {
+    background: var(--ww-primary-btn, #3d7f22);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 18px 20px;
+    border-right: 1px solid rgba(255, 255, 255, 0.16);
+    white-space: nowrap;
+}
+
+.ww-jobs-table thead th:last-child {
+    border-right: none;
+}
+
+.ww-jobs-table tbody tr {
+    background: #ffffff;
+    transition: background-color 0.2s ease;
+}
+
+.ww-jobs-table tbody tr:nth-child(even) {
+    background: #f7fbf4;
+}
+
+.ww-jobs-table tbody tr:hover {
+    background: #eef7e8;
+}
+
+.ww-jobs-table tbody td {
+    padding: 20px;
+    vertical-align: middle;
+    border-top: 1px solid rgba(103, 181, 69, 0.16);
+    border-right: 1px solid rgba(103, 181, 69, 0.12);
+    color: #0f172a;
+}
+
+.ww-jobs-table tbody td:last-child {
+    border-right: none;
+}
+
+.ww-col-stt {
+    width: 82px;
+    text-align: center;
+}
+
+.ww-col-title {
+    text-align: left;
+}
+
+.ww-col-status {
+    width: 160px;
+    text-align: center;
+}
+
+.ww-col-qty {
+    width: 130px;
+    text-align: center;
+}
+
+.ww-col-deadline {
+    width: 170px;
+    text-align: center;
+}
+
+.ww-job-stt {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--ww-primary-text, #2d6619);
+}
+
+.ww-job-title-link {
+    display: inline-block;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-decoration: none;
+    line-height: 1.4;
+    transition: color 0.2s ease;
+}
+
+.ww-job-title-link:hover {
+    color: var(--ww-primary-text, #2d6619);
+}
+
+.ww-job-dept-sub {
+    font-size: 0.84rem;
+    color: #475569;
+    margin-top: 4px;
+    font-weight: 500;
+}
+
+.ww-job-status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ww-job-status-pill--open {
+    background: #eaf6e3;
+    color: var(--ww-primary-text, #2d6619);
+    border: 1px solid rgba(103, 181, 69, 0.45);
+}
+
+.ww-job-status-pill--closed {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+.ww-job-qty,
+.ww-job-deadline {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.ww-jobs-empty {
+    text-align: center;
+    padding: 56px 24px;
+    background: #f7fbf4;
+    border: 1px dashed rgba(103, 181, 69, 0.45);
+    border-radius: 20px;
+}
+
+.ww-jobs-empty-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #eaf6e3;
+    color: var(--ww-primary-text, #2d6619);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+}
+
+.ww-jobs-empty h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 10px;
+}
+
+.ww-jobs-empty p {
+    max-width: 560px;
+    margin: 0 auto 20px;
+    color: #334155;
+    font-size: 0.95rem;
+    line-height: 1.65;
+}
+
+.ww-jobs-empty-cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: var(--ww-primary-btn, #3d7f22);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ww-jobs-empty-cta:hover {
+    background: var(--ww-primary-dark, #245314);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   JOB DETAIL PAGE (/tuyen-dung/{slug})
+   ========================================================================== */
+
+.ww-job-detail-page {
+    background: #f4f7f2;
+    padding: 112px 0 80px;
+}
+
+.ww-job-detail-breadcrumb {
+    margin-bottom: 20px;
+}
+
+/* Top Split Summary Card */
+.ww-job-summary-card {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(20, 48, 11, 0.07);
+    border: 1px solid rgba(103, 181, 69, 0.16);
+}
+
+.ww-job-summary-main {
+    padding: 32px 36px;
+}
+
+.ww-job-summary-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ww-job-detail-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+    font-weight: 800;
+    color: var(--ww-primary-text, #2d6619);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.ww-job-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 28px;
+}
+
+.ww-job-meta-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.ww-job-meta-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 50%;
+    background: #eef7e8;
+    color: var(--ww-primary-text, #2d6619);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.ww-job-meta-label {
+    font-size: 0.82rem;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.ww-job-meta-val {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.45;
+}
+
+.ww-job-summary-side {
+    background: linear-gradient(155deg, #1f4811 0%, #2d6619 58%, #3e8224 100%);
+    color: #ffffff;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.ww-job-side-block {
+    margin-bottom: 18px;
+}
+
+.ww-job-side-heading {
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ww-accent-gold, #FFE066);
+    margin-bottom: 6px;
+}
+
+.ww-job-side-text {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.92);
+    margin: 0;
+}
+
+.ww-job-side-link {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ww-job-side-link:hover {
+    color: var(--ww-accent-gold, #FFE066);
+}
+
+.ww-job-side-divider {
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    margin: 14px 0 20px;
+}
+
+.ww-job-side-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--ww-accent, #F58220);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.ww-job-side-cta:hover {
+    background: #d96d0f;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* Main Content Stacked Horizontal Rows */
+.ww-job-details-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 8px 36px;
+    box-shadow: 0 10px 28px rgba(20, 48, 11, 0.06);
+    border: 1px solid rgba(103, 181, 69, 0.14);
+}
+
+.ww-job-detail-row {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    gap: 24px;
+    padding: 28px 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+.ww-job-detail-row:first-child {
+    border-top: none;
+}
+
+.ww-job-detail-row-label {
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ww-primary-text, #2d6619);
+    line-height: 1.45;
+}
+
+.ww-job-detail-row-body {
+    font-size: 0.96rem;
+    line-height: 1.8;
+    color: #000000;
+}
+
+/* Right Sidebar Cards */
+.ww-job-sidebar-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ww-job-sidebar-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 26px 24px;
+    box-shadow: 0 10px 28px rgba(20, 48, 11, 0.06);
+    border: 1px solid rgba(103, 181, 69, 0.14);
+}
+
+.ww-job-sidebar-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ww-primary-text, #2d6619);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ww-job-sidebar-intro {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #334155;
+    margin-bottom: 14px;
+}
+
+.ww-job-sidebar-contacts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ww-job-sidebar-contacts li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.ww-job-sidebar-contacts i {
+    color: var(--ww-primary-text, #2d6619);
+    width: 18px;
+    text-align: center;
+}
+
+.ww-job-sidebar-contacts a {
+    color: #0f172a;
+    text-decoration: none;
+}
+
+.ww-job-sidebar-contacts a:hover {
+    color: var(--ww-primary-text, #2d6619);
+}
+
+.ww-job-other-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ww-job-other-list li {
+    padding: 14px 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+.ww-job-other-list li:first-child {
+    padding-top: 0;
+    border-top: none;
+}
+
+.ww-job-other-list li:last-child {
+    padding-bottom: 0;
+}
+
+.ww-job-other-title {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-decoration: none;
+    line-height: 1.45;
+    margin-bottom: 4px;
+    transition: color 0.2s ease;
+}
+
+.ww-job-other-title:hover {
+    color: var(--ww-primary-text, #2d6619);
+}
+
+.ww-job-other-deadline {
+    font-size: 0.82rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* 3. Inline Application Form Card */
+.ww-job-apply-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 36px 40px;
+    box-shadow: 0 12px 32px rgba(20, 48, 11, 0.07);
+    border: 1px solid rgba(103, 181, 69, 0.16);
+    scroll-margin-top: 110px;
+}
+
+.ww-job-apply-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: #0f172a;
+    margin-bottom: 24px;
+}
+
+.ww-apply-alert {
+    padding: 14px 18px;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    font-size: 0.94rem;
+    font-weight: 600;
+}
+
+.ww-apply-alert--success {
+    background: #eaf6e3;
+    color: #1f4811;
+    border: 1px solid rgba(103, 181, 69, 0.45);
+}
+
+.ww-apply-alert--error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.ww-apply-label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.ww-req {
+    color: #dc2626;
+}
+
+.ww-apply-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #000000;
+    font-size: 0.94rem;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ww-apply-input::placeholder {
+    color: #94a3b8;
+}
+
+.ww-apply-input:focus {
+    border-color: var(--ww-primary, #67b545);
+    box-shadow: 0 0 0 3px rgba(103, 181, 69, 0.18);
+}
+
+.ww-apply-input.is-invalid {
+    border-color: #dc2626;
+}
+
+.ww-apply-file-wrap {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+}
+
+.ww-apply-file-input {
+    width: 100%;
+    font-size: 0.9rem;
+    color: #0f172a;
+}
+
+.ww-apply-file-input::file-selector-button {
+    margin-right: 14px;
+    padding: 6px 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--ww-primary-btn, #3d7f22);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.ww-apply-file-input::file-selector-button:hover {
+    background: var(--ww-primary-dark, #245314);
+}
+
+.ww-apply-file-hint {
+    font-size: 0.82rem;
+    color: #64748b;
+    margin-top: 8px;
+    font-style: italic;
+}
+
+.ww-apply-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 34px;
+    border: none;
+    border-radius: 999px;
+    background: var(--ww-accent, #F58220);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(245, 130, 32, 0.28);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.ww-apply-submit-btn:hover {
+    background: #d96d0f;
+    transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS (TABLET & MOBILE)
+   ========================================================================== */
+
+@media (max-width: 991.98px) {
+    .ww-careers-quote-box {
+        padding: 34px 36px;
+    }
+
+    .ww-job-detail-page {
+        padding: 96px 0 60px;
+    }
+
+    .ww-job-summary-card {
+        grid-template-columns: 1fr;
+    }
+
+    .ww-job-summary-main {
+        padding: 24px 22px;
+    }
+
+    .ww-job-summary-side {
+        padding: 24px 22px;
+    }
+
+    .ww-job-details-card {
+        padding: 4px 22px;
+    }
+
+    .ww-job-detail-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 22px 0;
+    }
+
+    .ww-job-apply-card {
+        padding: 26px 22px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ww-careers-evp {
+        padding: 36px 0 28px;
+    }
+
+    .ww-evp-card-media {
+        aspect-ratio: 4 / 3;
+    }
+
+    .ww-careers-quote-box {
+        padding: 28px 22px;
+    }
+
+    .ww-careers-quote-mark {
+        font-size: 3rem;
+    }
+
+    .ww-careers-quote-mark--open {
+        top: 8px;
+        left: 12px;
+    }
+
+    .ww-careers-quote-mark--close {
+        bottom: -8px;
+        right: 12px;
+    }
+
+    /* Stack Job Table as Clean Cards on Mobile */
+    .ww-jobs-table-wrap {
+        border: none;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .ww-jobs-table thead {
+        display: none;
+    }
+
+    .ww-jobs-table tbody,
+    .ww-jobs-table tr,
+    .ww-jobs-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .ww-jobs-table tbody tr {
+        background: #ffffff !important;
+        border: 1px solid rgba(103, 181, 69, 0.22);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 8px 22px rgba(20, 48, 11, 0.06);
+    }
+
+    .ww-jobs-table tbody td {
+        padding: 6px 0;
+        border: none !important;
+        text-align: left !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .ww-jobs-table tbody td::before {
+        content: attr(data-label);
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #64748b;
+        flex-shrink: 0;
+    }
+
+    .ww-jobs-table tbody td.ww-col-title {
+        display: block;
+        padding: 8px 0 12px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    .ww-jobs-table tbody td.ww-col-title::before {
+        display: none;
+    }
+
+    .ww-job-meta-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .ww-apply-file-wrap {
+        border-radius: 16px;
+    }
+
+    .ww-apply-submit-btn {
+        width: 100%;
+    }
+}

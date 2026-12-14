@@ -9,6 +9,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QaController;
+use App\Http\Controllers\RecruitmentController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
@@ -90,6 +91,13 @@ Route::get('/hoi-dap', [QaController::class, 'index'])->name('qa.index');
 Route::post('/hoi-dap', [QaController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('qa.store');
+
+// Tuyển dụng / Cơ hội nghề nghiệp
+Route::get('/tuyen-dung', [RecruitmentController::class, 'index'])->name('recruitment.index');
+Route::get('/tuyen-dung/{jobPosting:slug}', [RecruitmentController::class, 'show'])->name('recruitment.show');
+Route::post('/tuyen-dung/{jobPosting:slug}/ung-tuyen', [RecruitmentController::class, 'apply'])
+    ->middleware('throttle:8,1')
+    ->name('recruitment.apply');
 
 // Liên hệ
 Route::get('/lien-he', [ContactController::class, 'index'])->name('contact');

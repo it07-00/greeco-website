@@ -62,6 +62,7 @@
                                 <li><a href="{{ website_route('capability-profile') }}"><i class="fa-solid fa-chevron-right"></i>{{ __('Hồ sơ năng lực') }}</a></li>
                                 <li><a href="{{ website_route('projects.index') }}"><i class="fa-solid fa-chevron-right"></i>{{ __('Dự án nghiên cứu') }}</a></li>
                                 <li><a href="{{ website_route('posts.index') }}"><i class="fa-solid fa-chevron-right"></i>{{ __('Tin tức') }}</a></li>
+                                <li><a href="{{ website_route('recruitment.index') }}"><i class="fa-solid fa-chevron-right"></i>{{ __('Tuyển dụng') }}</a></li>
                                 <li><a href="{{ website_route('qa.index') }}"><i class="fa-solid fa-chevron-right"></i>{{ __('Hỏi đáp') }}</a></li>
                                 <li><a href="{{ website_route('contact') }}"><i class="fa-solid fa-chevron-right"></i>{{ __('Liên hệ') }}</a></li>
                             </ul>

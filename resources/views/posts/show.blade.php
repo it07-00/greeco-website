@@ -67,10 +67,6 @@
                             </span>
                         @endif
                         <span class="post-detail-meta__item">
-                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                            <span>{{ number_format($post->views_count ?? 0) }} {{ __('lượt xem') }}</span>
-                        </span>
-                        <span class="post-detail-meta__item">
                             <i class="fa-regular fa-clock" aria-hidden="true"></i>
                             <span>{{ $readTime }} {{ __('phút đọc') }}</span>
                         </span>

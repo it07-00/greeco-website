@@ -5476,7 +5476,7 @@ header.header-mobile.menu-open #mainmenu li ul li a {
    ========================================================================== */
 .ww-page-banner-wrap {
     background: #ffffff !important;
-    padding: 112px 0 36px !important;
+    padding: 108px 0 24px !important;
 }
 
 /* Override theme style.css mobile rule `nav { height: 0; }` on breadcrumbs & language switcher */
@@ -5522,11 +5522,12 @@ nav.language-switcher {
     position: relative;
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
-    min-height: 290px;
-    border-radius: 24px;
+    height: 240px;
+    min-height: 220px;
+    border-radius: 20px;
     overflow: hidden;
     background: var(--ww-primary);
-    box-shadow: 0 14px 36px rgba(0, 82, 156, 0.12);
+    box-shadow: 0 12px 30px rgba(0, 82, 156, 0.12);
 }
 
 .ww-page-banner-left {
@@ -5535,7 +5536,7 @@ nav.language-switcher {
     background: linear-gradient(115deg, #00529C 0%, #0060b2 100%);
     display: flex;
     align-items: center;
-    padding: 40px 44px 40px 52px;
+    padding: 28px 36px 28px 44px;
     overflow: hidden;
 }
 
@@ -5546,7 +5547,7 @@ nav.language-switcher {
 }
 
 .ww-page-banner-title {
-    font-size: clamp(1.65rem, 2.6vw, 2.55rem) !important;
+    font-size: clamp(1.5rem, 2.3vw, 2.25rem) !important;
     font-weight: 800 !important;
     color: #ffffff !important;
     line-height: 1.24 !important;
@@ -5555,10 +5556,14 @@ nav.language-switcher {
 }
 
 .ww-page-banner-subtitle {
-    font-size: 0.94rem;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.86) !important;
-    margin: 12px 0 0 !important;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88) !important;
+    margin: 10px 0 0 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 /* Right photo panel with sweeping curved orange arc */
@@ -5566,16 +5571,18 @@ nav.language-switcher {
     position: relative;
     overflow: hidden;
     background: #0b2d52;
-    border-left: 11px solid var(--ww-accent);
-    border-bottom-left-radius: 135px;
-    margin-left: -34px;
+    border-left: 10px solid var(--ww-accent);
+    border-bottom-left-radius: 115px;
+    margin-left: -30px;
     z-index: 3;
+    height: 100%;
 }
 
 .ww-page-banner-img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    min-height: 290px;
     object-fit: cover;
     display: block;
 }
@@ -5682,29 +5689,31 @@ nav.language-switcher {
 
 @media (max-width: 991px) {
     .ww-page-banner-wrap {
-        padding: 90px 0 24px !important;
+        padding: 86px 0 18px !important;
     }
 
     .ww-page-banner {
         grid-template-columns: 1fr;
+        height: auto;
         min-height: auto;
-        border-radius: 18px;
+        border-radius: 16px;
     }
 
     .ww-page-banner-left {
-        padding: 28px 22px;
+        padding: 22px 18px;
     }
 
     .ww-page-banner-right {
         margin-left: 0;
         border-left: none;
-        border-top: 7px solid var(--ww-accent);
+        border-top: 6px solid var(--ww-accent);
         border-bottom-left-radius: 0;
-        height: 200px;
+        height: 165px;
     }
 
     .ww-page-banner-img {
-        min-height: 200px;
+        position: relative;
+        height: 100%;
     }
 
     .ww-banner-mosaic--left {
@@ -6195,10 +6204,25 @@ nav.language-switcher {
 .service-content .post-inline-hashtag,
 .project-content .post-inline-hashtag,
 .post-inline-hashtag {
-    color: var(--ww-primary, #00529C) !important;
-    font-weight: 700 !important;
     display: inline-block;
-    margin-right: 4px;
+    background: #f1f5f9;
+    color: var(--ww-primary, #00529C) !important;
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    padding: 5px 13px;
+    border-radius: 9999px;
+    border: 1px solid #dbe7f4;
+    text-decoration: none !important;
+    margin: 3px 5px 5px 0;
+    vertical-align: middle;
+    transition: all 0.2s ease;
+}
+
+.post-inline-hashtag:hover {
+    background: var(--ww-primary, #00529C) !important;
+    color: #ffffff !important;
+    border-color: var(--ww-primary, #00529C) !important;
 }
 
 .tag-pill,

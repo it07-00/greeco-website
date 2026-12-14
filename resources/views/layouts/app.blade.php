@@ -408,8 +408,9 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                 }
             }, true);
 
-            // Global hashtag bolding across the entire website (#GREECO, #ESG, #NetZero, ...)
+            // Global hashtag pill badges across the entire website (#GREECO, #ESG, #NetZero, ...)
             var mainContent = document.getElementById('main-content');
+            var tagSearchBase = @json(website_route('posts.index'));
             if (mainContent) {
                 var hashtagRegex = /#[\p{L}\p{N}_-]+/gu;
                 var walker = document.createTreeWalker(mainContent, NodeFilter.SHOW_TEXT, null);
@@ -427,14 +428,24 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                 }
 
                 textNodes.forEach(function (node) {
+                    var insideLink = !!(node.parentElement && node.parentElement.closest('a'));
                     var frag = document.createDocumentFragment();
                     var parts = (node.nodeValue || '').split(/(#[\p{L}\p{N}_-]+)/gu);
                     parts.forEach(function (part) {
                         if (/^#[\p{L}\p{N}_-]+$/u.test(part)) {
-                            var span = document.createElement('span');
-                            span.className = 'post-inline-hashtag';
-                            span.textContent = part;
-                            frag.appendChild(span);
+                            var tagName = part.slice(1);
+                            var el;
+                            if (insideLink) {
+                                el = document.createElement('span');
+                            } else {
+                                el = document.createElement('a');
+                                var sep = tagSearchBase.indexOf('?') === -1 ? '?' : '&';
+                                el.href = tagSearchBase + sep + 'tag=' + encodeURIComponent(tagName);
+                                el.rel = 'nofollow';
+                            }
+                            el.className = 'post-inline-hashtag';
+                            el.textContent = part;
+                            frag.appendChild(el);
                         } else if (part) {
                             frag.appendChild(document.createTextNode(part));
                         }

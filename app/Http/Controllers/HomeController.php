@@ -23,7 +23,7 @@ class HomeController extends Controller
         $latestPosts = Post::query()
             ->published()
             ->latest('published_at')
-            ->limit(4)
+            ->limit(8)
             ->get();
 
         $featuredProjects = Project::query()

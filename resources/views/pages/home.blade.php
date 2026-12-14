@@ -22,6 +22,41 @@
     <script src="{{ versioned_asset('assets/js/swiper.js') }}" defer></script>
     <script src="{{ versioned_asset('assets/js/custom-swiper-2.js') }}" defer></script>
     <script src="{{ versioned_asset('assets/js/custom-marquee.js') }}" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var newsSwiperEl = document.getElementById('home-news-swiper');
+            if (!newsSwiperEl || typeof Swiper === 'undefined') return;
+
+            new Swiper('#home-news-swiper', {
+                slidesPerView: 1.15,
+                spaceBetween: 14,
+                watchOverflow: true,
+                grabCursor: true,
+                navigation: {
+                    nextEl: '.home-news-next',
+                    prevEl: '.home-news-prev',
+                },
+                pagination: {
+                    el: '.home-news-pagination',
+                    clickable: true,
+                },
+                breakpoints: {
+                    576: {
+                        slidesPerView: 2,
+                        spaceBetween: 16,
+                    },
+                    768: {
+                        slidesPerView: 3,
+                        spaceBetween: 18,
+                    },
+                    1200: {
+                        slidesPerView: 4,
+                        spaceBetween: 20,
+                    },
+                },
+            });
+        });
+    </script>
 @endpush
 
 @section('content')
@@ -361,42 +396,63 @@
 
     <!-- Dynamic Latest Posts Section -->
     @if($latestPosts->isNotEmpty())
-        <section class="bg-light">
+        <section class="home-news-section bg-light">
             <div class="container">
-                <div class="row g-4 mb-3 align-items-center justify-content-center">
-                    <div class="col-lg-6 text-center">
-                        <div class="subtitle wow fadeInUp">{{ __('Tin tức mới nhất') }}</div>
-                        <h2 class="text-uppercase wow fadeInUp" data-wow-delay=".2s">{{ __('Tin tức &') }} <span class="id-color-2">{{ __('Sự kiện') }}</span></h2>
+                <div class="home-news-header">
+                    <div>
+                        <div class="home-news-eyebrow wow fadeInUp">{{ __('Tin tức & sự kiện') }}</div>
+                        <h2 class="home-news-heading wow fadeInUp" data-wow-delay=".15s">{{ __('Cập nhật những thông tin mới') }}</h2>
                     </div>
+                    <a href="{{ website_route('posts.index') }}" class="home-news-all-btn wow fadeInUp" data-wow-delay=".2s">
+                        <span>{{ __('Xem tất cả tin tức') }}</span>
+                        <span class="home-news-all-icon" aria-hidden="true">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </span>
+                    </a>
                 </div>
-                <div class="row g-4 mobile-posts-slider">
-                    @foreach($latestPosts as $post)
-                        @php
-                            $postImg = $post->thumbnail ? asset('storage/' . $post->thumbnail) : asset('assets/images/blog/' . (($loop->index % 3) + 1) . '.webp');
-                        @endphp
-                        <!-- post -->
-                        <div class="col-lg-6 wow fadeInUp" data-wow-delay="{{ $loop->index * 0.2 }}s">
-                            <div class="rounded-1 bg-light overflow-hidden blog-post-card">
-                                <div class="row g-2 h-100">
-                                    <div class="col-sm-6">
-                                        <div class="blog-post-img-container relative">
-                                            <img src="{{ $postImg }}" width="1024" height="1024" class="blog-post-img" alt="{{ $post->title }}" loading="lazy" decoding="async">
+
+                <div class="home-news-carousel-wrap">
+                    <div class="swiper home-news-swiper" id="home-news-swiper">
+                        <div class="swiper-wrapper">
+                            @foreach($latestPosts as $post)
+                                @php
+                                    $postImg = $post->thumbnail ? asset('storage/' . $post->thumbnail) : asset('assets/images/blog/' . (($loop->index % 3) + 1) . '.webp');
+                                    $postDate = ($post->published_at ?? $post->created_at)?->format('d/m/Y');
+                                @endphp
+                                <div class="swiper-slide h-auto">
+                                    <a href="{{ website_route('slug.show', $post->slug) }}" class="home-news-card">
+                                        <div class="home-news-card-media">
+                                            <img src="{{ $postImg }}" width="640" height="480" class="home-news-card-img" alt="{{ $post->title }}" loading="lazy" decoding="async">
                                         </div>
-                                    </div>   
-                                    <div class="col-sm-6 relative">
-                                        <div class="p-30 pb-40">
-                                            <h4><a class="text-dark" href="{{ website_route('slug.show', $post->slug) }}">{{ $post->title }}</a></h4>
-                                            <div class="post-card-meta mb-2">
-                                                <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                                                <span>{{ number_format($post->views_count ?? 0) }} {{ __('lượt xem') }}</span>
+                                        <div class="home-news-card-body">
+                                            <h3 class="home-news-card-title">{{ $post->title }}</h3>
+                                            @if($post->excerpt)
+                                                <p class="home-news-card-excerpt">{{ Str::limit(strip_tags($post->excerpt), 120) }}</p>
+                                            @endif
+                                            <div class="home-news-card-footer">
+                                                @if($postDate)
+                                                    <span class="home-news-card-date">{{ $postDate }}</span>
+                                                @endif
+                                                <span class="home-news-card-views">
+                                                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                                                    {{ number_format($post->views_count ?? 0) }}
+                                                </span>
                                             </div>
-                                            <p class="mb-0 fs-14 text-muted">{{ Str::limit($post->excerpt, 120) }}</p>
                                         </div>
-                                    </div>                             
+                                    </a>
                                 </div>
-                            </div>
+                            @endforeach
                         </div>
-                    @endforeach
+                    </div>
+
+                    <button type="button" class="home-news-nav home-news-prev" aria-label="{{ __('Trang trước') }}">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="home-news-nav home-news-next" aria-label="{{ __('Trang sau') }}">
+                        <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+
+                    <div class="home-news-pagination"></div>
                 </div>
             </div>
         </section>

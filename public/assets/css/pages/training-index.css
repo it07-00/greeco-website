@@ -4,7 +4,7 @@
 }
 
 .academy-hero-banner {
-    background: linear-gradient(135deg, #1f4811 0%, #2f6b1b 100%) !important;
+    background: linear-gradient(135deg, #07281F 0%, #0F4637 100%) !important;
     color: #ffffff !important;
     padding: 8rem 0 2.5rem !important;
     position: relative;
@@ -32,7 +32,7 @@
 }
 
 .search-box-input {
-    border: 2px solid #3d7f22;
+    border: 2px solid #0F513E;
     border-radius: 50px;
     padding: 9px 20px;
     width: 100%;
@@ -45,7 +45,7 @@
     position: absolute;
     right: 4px;
     top: 4px;
-    background: #3d7f22;
+    background: #0F513E;
     border: none;
     color: #ffffff;
     width: 36px;
@@ -59,7 +59,7 @@
 }
 
 .search-box-btn:hover {
-    background: #2d6619;
+    background: #0B3B2E;
 }
 
 .course-search-suggestions {
@@ -94,7 +94,7 @@
 }
 
 .course-search-suggestions-header small {
-    color: #3d7f22;
+    color: #0F513E;
     font-weight: 700;
 }
 
@@ -111,7 +111,7 @@
 
 .course-search-suggestion:hover,
 .course-search-suggestion:focus-visible {
-    color: #2d6619;
+    color: #0B3B2E;
     background: #f3faf0;
 }
 
@@ -172,7 +172,7 @@
 .course-search-suggestions-all {
     display: block;
     padding: 12px 16px;
-    color: #3d7f22;
+    color: #0F513E;
     font-size: 0.82rem;
     font-weight: 700;
     text-align: center;
@@ -181,8 +181,8 @@
 }
 
 .course-search-suggestions-all:hover {
-    color: #2d6619;
-    background: #f2f9ee;
+    color: #0B3B2E;
+    background: #eef6f2;
 }
 
 .stat-item {
@@ -216,11 +216,11 @@
 .category-box:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-    border-color: #3d7f22;
+    border-color: #0F513E;
 }
 
 .category-box.active {
-    border-color: #3d7f22 !important;
+    border-color: #0F513E !important;
     background-color: #f3faf0 !important;
     box-shadow: 0 6px 16px rgba(103, 181, 69, 0.1) !important;
     transform: translateY(-2px);
@@ -314,7 +314,7 @@
 }
 
 .course-catalog-card:hover {
-    border-color: #3d7f22;
+    border-color: #0F513E;
     box-shadow: 0 12px 30px rgba(103, 181, 69, 0.12);
     transform: translateY(-5px);
 }
@@ -383,7 +383,7 @@
 .course-card-title a:hover {
     color: #111 !important;
     text-decoration: underline !important;
-    text-decoration-color: #3d7f22 !important;
+    text-decoration-color: #0F513E !important;
     text-underline-offset: 4px;
 }
 
@@ -432,7 +432,7 @@
 
 .btn-register-now {
     align-items: center;
-    background: #3d7f22;
+    background: #0F513E;
     border: 0;
     border-radius: 50%;
     color: #fff !important;
@@ -446,7 +446,7 @@
 }
 
 .btn-register-now:hover {
-    background: #2d6619;
+    background: #0B3B2E;
     color: #fff !important;
     transform: translateX(2px);
 }
@@ -468,7 +468,7 @@
 }
 
 .course-empty-state > i {
-    color: #3d7f22;
+    color: #0F513E;
     font-size: 2rem;
 }
 

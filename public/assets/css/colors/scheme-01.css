@@ -1,19 +1,19 @@
 * {
-  --primary-color: #3d7f22;
-  --primary-color-rgb: 61, 127, 34;
+  --primary-color: #0F513E;
+  --primary-color-rgb: 15, 81, 62;
   --secondary-color: #67b545;
   --secondary-color-rgb: 103, 181, 69;
-  --background: #F8FBF5;
-  --title-font-color: #1e4211;
-  --body-font-color: #243320;
+  --background: #F6F8F7;
+  --title-font-color: #0B3B2E;
+  --body-font-color: #1E293B;
   --dark-body-font-color: rgba(255, 255, 255, .92);
-  --bg-color-even: #E8E8E8;
-  --bg-color-odd: #F4F4F4;
-  --bg-dark-1: #245314;
-  --bg-dark-1-rgb: 36, 83, 20;
-  --bg-dark-2: #1a3d0e;
-  --bg-dark-3: #2d6619;
-  --bg-dark-3-rgb: 45, 102, 25;
-  --bg-grey: #F0F1F3;
-  --bg-light: #eef7e8;
+  --bg-color-even: #F6F8F7;
+  --bg-color-odd: #FFFFFF;
+  --bg-dark-1: #0B3B2E;
+  --bg-dark-1-rgb: 11, 59, 46;
+  --bg-dark-2: #07281F;
+  --bg-dark-3: #134E3E;
+  --bg-dark-3-rgb: 19, 78, 62;
+  --bg-grey: #F6F8F7;
+  --bg-light: #EDF5F1;
 }

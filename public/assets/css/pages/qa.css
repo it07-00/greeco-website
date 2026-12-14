@@ -26,7 +26,7 @@
 
 .qa-card .form-control:focus,
 .qa-card .form-select:focus {
-    border-color: #3d7f22;
+    border-color: #0F513E;
     box-shadow: 0 0 0 3px rgba(103, 181, 69, 0.14);
 }
 
@@ -36,9 +36,9 @@
     gap: 8px;
     padding: 7px 14px;
     border-radius: 9999px;
-    background: #f2f9ee;
+    background: #eef6f2;
     border: 1px solid #c2e4b3;
-    color: #245314 !important;
+    color: #0B3B2E !important;
     font-size: 0.85rem;
     font-weight: 700;
     margin-bottom: 14px;
@@ -51,7 +51,7 @@
     padding: 4px 12px;
     border-radius: 9999px;
     background: #edf7e7;
-    color: #2d6619 !important;
+    color: #0B3B2E !important;
     font-size: 0.78rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -75,7 +75,7 @@
 }
 
 .qa-success-box {
-    background: #f2f9ee;
+    background: #eef6f2;
     border: 1px solid #9cd483;
     border-radius: 12px;
     padding: 18px 20px;
@@ -85,12 +85,12 @@
 .qa-success-code {
     display: inline-block;
     background: #ffffff;
-    border: 1px dashed #3d7f22;
+    border: 1px dashed #0F513E;
     border-radius: 8px;
     padding: 4px 12px;
     font-weight: 800;
     letter-spacing: 0.05em;
-    color: #245314 !important;
+    color: #0B3B2E !important;
 }
 
 .qa-item-card {
@@ -129,7 +129,7 @@
 }
 
 .qa-item-chevron {
-    color: #3d7f22;
+    color: #0F513E;
     margin-top: 6px;
     flex-shrink: 0;
     transition: transform 0.2s ease;
@@ -145,7 +145,7 @@
     padding: 3px 10px;
     border-radius: 9999px;
     background: #edf7e7;
-    color: #2d6619;
+    color: #0B3B2E;
     font-size: 0.75rem;
     font-weight: 700;
 }
@@ -177,7 +177,7 @@
 
 .qa-answer-box {
     background: #f3faf0;
-    border-left: 4px solid #3d7f22;
+    border-left: 4px solid #0F513E;
     border-radius: 0 12px 12px 0;
     padding: 16px 18px;
 }
@@ -190,7 +190,7 @@
     gap: 8px;
     font-size: 0.82rem;
     font-weight: 700;
-    color: #2d6619;
+    color: #0B3B2E;
     margin-bottom: 8px;
 }
 

@@ -115,7 +115,7 @@
                                                 <a href="{{ Storage::url($post->pdf_path) }}" target="_blank" class="btn btn-outline-primary py-2 px-4 rounded-pill fw-bold d-flex align-items-center gap-2">
                                                     <i class="fa-solid fa-up-right-from-square"></i> {{ __('Mở tab mới') }}
                                                 </a>
-                                                <a href="{{ Storage::url($post->pdf_path) }}" download class="btn btn-primary text-white py-2 px-4 rounded-pill fw-bold d-flex align-items-center gap-2" style="background:var(--greeco-primary-btn, #3d7f22);border-color:var(--greeco-primary-btn, #3d7f22);">
+                                                <a href="{{ Storage::url($post->pdf_path) }}" download class="btn btn-primary text-white py-2 px-4 rounded-pill fw-bold d-flex align-items-center gap-2" style="background:var(--greeco-primary-btn, #0F513E);border-color:var(--greeco-primary-btn, #0F513E);">
                                                     <i class="fa-solid fa-download"></i> {{ __('Tải bản PDF') }}
                                                 </a>
                                             </div>
@@ -136,7 +136,7 @@
                                                     <a href="{{ Storage::url($post->pdf_path) }}" target="_blank" class="btn btn-outline-primary py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2">
                                                         <i class="fa-solid fa-book-open"></i> {{ __('Xem trực tuyến (Toàn màn hình)') }}
                                                     </a>
-                                                    <a href="{{ Storage::url($post->pdf_path) }}" download class="btn btn-primary text-white py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2" style="background:var(--greeco-primary-btn, #3d7f22);border-color:var(--greeco-primary-btn, #3d7f22);">
+                                                    <a href="{{ Storage::url($post->pdf_path) }}" download class="btn btn-primary text-white py-2 rounded-pill fw-bold d-flex align-items-center justify-content-center gap-2" style="background:var(--greeco-primary-btn, #0F513E);border-color:var(--greeco-primary-btn, #0F513E);">
                                                         <i class="fa-solid fa-download"></i> {{ __('Tải bản PDF về máy') }}
                                                     </a>
                                                 </div>

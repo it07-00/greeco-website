@@ -1,5 +1,5 @@
 .bg-navy-custom {
-    background: linear-gradient(135deg, #16330c 0%, #245314 100%) !important;
+    background: linear-gradient(135deg, #07281F 0%, #0B3B2E 100%) !important;
     padding: 80px 0 !important;
 }
 .text-mint {
@@ -42,7 +42,7 @@
     background: #b7e887;
 }
 .glass-card:hover .glass-card-icon-wrap i {
-    color: #16330c !important;
+    color: #07281F !important;
 }
 .decor-circle-1 {
     position: absolute;
@@ -66,7 +66,7 @@
 }
 .btn-flipbook-premium {
     background: #b7e887 !important;
-    color: #16330c !important;
+    color: #07281F !important;
     font-weight: 700 !important;
     border: 1px solid #b7e887 !important;
     box-shadow: 0 4px 15px rgba(103, 181, 69, 0.32) !important;
@@ -76,7 +76,7 @@
 }
 .btn-flipbook-premium:hover {
     background: #ffffff !important;
-    color: #16330c !important;
+    color: #07281F !important;
     border-color: #ffffff !important;
     box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4) !important;
     transform: translateY(-2px);
@@ -117,7 +117,7 @@
 .df-lightbox-close:hover,
 .df-ui-btn.df-icon-close:hover {
     background: #b7e887 !important;
-    color: #16330c !important;
+    color: #07281F !important;
     border-color: #A7C957 !important;
     transform: scale(1.1) rotate(90deg) !important;
     opacity: 1 !important;

@@ -2,7 +2,7 @@
 .course-picker-page {
     --picker-black: #081d18;
     --picker-deep: #073f35;
-    --picker-green: #3d7f22;
+    --picker-green: #0F513E;
     --picker-mint: #dff2ec;
     --picker-paper: #f2f6f4;
     --picker-line: #cbdcd6;
@@ -295,7 +295,7 @@
 }
 
 .picker-submit:hover {
-    background: #2d6619;
+    background: #0B3B2E;
     color: #ffffff;
     transform: translateY(-2px);
 }
@@ -585,7 +585,7 @@
     height: 38px;
     border-radius: 10px;
     background: #edf7e7;
-    color: #3d7f22;
+    color: #0F513E;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -610,13 +610,13 @@
 }
 
 .registration-type-option input:checked + .registration-type-card {
-    border-color: #3d7f22;
+    border-color: #0F513E;
     background: #eefaf7;
     box-shadow: 0 0 0 3px rgba(103, 181, 69, .14);
 }
 
 .registration-type-option input:checked + .registration-type-card .registration-type-icon {
-    background: #3d7f22;
+    background: #0F513E;
     color: #ffffff;
 }
 
@@ -637,11 +637,11 @@
 }
 
 .registration-back-link:hover {
-    color: #3d7f22;
+    color: #0F513E;
 }
 
 .registration-card-title {
-    color: #1f4811;
+    color: #07281F;
     font-size: clamp(1.4rem, 2.2vw, 1.95rem);
     font-weight: 800;
     letter-spacing: -.035em;
@@ -651,7 +651,7 @@
 }
 
 .registration-eyebrow {
-    color: #3d7f22;
+    color: #0F513E;
     font-size: .7rem;
     font-weight: 800;
     letter-spacing: .1em;
@@ -679,7 +679,7 @@
 
 .registration-section-title {
     border-bottom: 1px solid #e6eeec;
-    color: #245314;
+    color: #0B3B2E;
     font-size: .98rem;
     font-weight: 800;
     margin: 22px 0 14px;
@@ -698,14 +698,14 @@
 }
 
 .attendee-card:focus-within {
-    border-color: #3d7f22;
+    border-color: #0F513E;
     box-shadow: 0 10px 24px rgba(103, 181, 69, .08);
     transform: translateY(-1px);
 }
 
 .attendee-number {
     align-items: center;
-    background: #3d7f22;
+    background: #0F513E;
     border-radius: 50%;
     color: #fff;
     display: inline-flex;
@@ -721,8 +721,8 @@
 }
 
 .registration-submit {
-    background: #3d7f22;
-    border-color: #3d7f22;
+    background: #0F513E;
+    border-color: #0F513E;
     border-radius: 4px;
     font-size: .9rem;
     font-weight: 800;
@@ -730,8 +730,8 @@
 }
 
 .registration-submit:hover {
-    background: #2d6619;
-    border-color: #2d6619;
+    background: #0B3B2E;
+    border-color: #0B3B2E;
 }
 
 .registration-guide {
@@ -750,7 +750,7 @@
 
 .registration-guide-number {
     align-items: center;
-    background: #1f4811;
+    background: #07281F;
     border-radius: 50%;
     color: #ffffff !important;
     display: flex !important;
@@ -829,7 +829,7 @@
     align-items: center;
     background: #eaf6e4;
     border-radius: 50%;
-    color: #3d7f22;
+    color: #0F513E;
     display: inline-flex;
     font-size: 2rem;
     height: 78px;
@@ -841,7 +841,7 @@
     background: #f3f7f6;
     border: 1px dashed #9abcb4;
     border-radius: 12px;
-    color: #245314;
+    color: #0B3B2E;
     font-size: 1.25rem;
     font-weight: 800;
     letter-spacing: .06em;

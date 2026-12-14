@@ -35,7 +35,7 @@
 @endif
 
 <meta name="author" content="{{ setting('site_name', config('app.name')) }}">
-<meta name="theme-color" content="#3d7f22">
+<meta name="theme-color" content="#0F513E">
 <meta name="format-detection" content="telephone=no">
 <meta name="language" content="{{ app()->getLocale() }}">
 <link rel="canonical" href="{{ $canonical }}">

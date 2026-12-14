@@ -434,6 +434,9 @@
 }
 
 .greeco-article-page .post-toc-container.greeco-sticky-toc-inner {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
     background: rgba(255, 255, 255, 0.96) !important;
     border: 1px solid rgba(15, 23, 42, 0.08) !important;
     border-left: 1px solid rgba(15, 23, 42, 0.08) !important;
@@ -443,7 +446,22 @@
     margin: 0 !important;
 }
 
+.greeco-article-page .post-toc-container.greeco-sticky-toc-inner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url('../../images/logo-emblem-cropped.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 210px auto;
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+}
+
 .greeco-sticky-toc-inner .post-toc-header {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -491,6 +509,8 @@
 }
 
 .greeco-sticky-toc-inner .post-toc-list {
+    position: relative;
+    z-index: 1;
     display: block !important;
     list-style: none !important;
     border: none !important;

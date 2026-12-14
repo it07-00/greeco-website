@@ -410,9 +410,29 @@
 }
 
 .greeco-article-body-section {
+    position: relative;
+    isolation: isolate;
     background: #ffffff !important;
-    background-image: none !important;
     padding: clamp(44px, 5vw, 72px) 0 clamp(56px, 6vw, 88px) !important;
+}
+
+.greeco-article-body-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url('../../images/logo-emblem-cropped.png');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: min(520px, 65vw) auto;
+    background-attachment: fixed;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.greeco-article-body-section > .greeco-article-container {
+    position: relative;
+    z-index: 1;
 }
 
 .greeco-article-layout {
@@ -434,10 +454,9 @@
 }
 
 .greeco-article-page .post-toc-container.greeco-sticky-toc-inner {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    background: rgba(255, 255, 255, 0.96) !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     border: 1px solid rgba(15, 23, 42, 0.08) !important;
     border-left: 1px solid rgba(15, 23, 42, 0.08) !important;
     border-radius: 20px !important;
@@ -446,22 +465,7 @@
     margin: 0 !important;
 }
 
-.greeco-article-page .post-toc-container.greeco-sticky-toc-inner::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: url('../../images/logo-emblem-cropped.png');
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 210px auto;
-    opacity: 0.08;
-    pointer-events: none;
-    z-index: 0;
-}
-
 .greeco-sticky-toc-inner .post-toc-header {
-    position: relative;
-    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -825,6 +829,12 @@
     .greeco-article-layout {
         grid-template-columns: 1fr;
         gap: 24px;
+    }
+
+    .greeco-article-body-section::before {
+        background-attachment: scroll;
+        background-position: center 220px;
+        background-size: 320px auto;
     }
 
     .greeco-article-toc-aside {

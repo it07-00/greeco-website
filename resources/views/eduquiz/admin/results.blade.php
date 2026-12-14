@@ -103,9 +103,13 @@
                 <details class="sub-details" open>
                     <summary class="small">Phổ điểm chi tiết theo số câu đúng (0 – {{ count($analytics['exact_distribution']) - 1 }} câu)</summary>
                     <div class="histogram" role="list" aria-label="Biểu đồ phổ điểm chi tiết">
-                        @php($maxExact = max(1, ...array_column($analytics['exact_distribution'], 'count')))
+                        @php
+                            $maxExact = max(1, ...array_column($analytics['exact_distribution'], 'count'));
+                        @endphp
                         @foreach ($analytics['exact_distribution'] as $bucket)
-                            @php($height = round(100 * $bucket['count'] / $maxExact))
+                            @php
+                                $height = round(100 * $bucket['count'] / $maxExact);
+                            @endphp
                             <div class="hist-col {{ $bucket['is_peak'] && $bucket['count'] > 0 ? 'is-peak' : '' }}" role="listitem">
                                 <span class="hist-count">{{ $bucket['count'] }}</span>
                                 <div class="hist-bar-wrap" aria-hidden="true">
@@ -146,7 +150,7 @@
                     @if ($questionStats['easiest'])
                         <span class="rate-pill high">Dễ nhất: Câu {{ $questionStats['easiest']['number'] }} ({{ number_format($questionStats['easiest']['correct_rate'], 1, ',', '.') }}%)</span>
                     @endif
-                    @if ($questionStats['hardest'] && $questionStats['hardest']['position'] !== $questionStats['easiest']?['position'])
+                    @if ($questionStats['hardest'] && $questionStats['hardest']['position'] !== ($questionStats['easiest']['position'] ?? null))
                         <span class="rate-pill low">Khó nhất: Câu {{ $questionStats['hardest']['number'] }} ({{ number_format($questionStats['hardest']['correct_rate'], 1, ',', '.') }}%)</span>
                     @endif
                 </div>

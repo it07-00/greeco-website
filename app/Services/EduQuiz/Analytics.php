@@ -19,7 +19,7 @@ class Analytics
      */
     public function summary(Builder $baseQuery, ?Room $selectedRoom = null): array
     {
-        $participants = (int) ((clone $baseQuery)->reorder()->selectRaw('count(distinct p.id) as cnt')->value('cnt') ?? 0);
+        $participants = (int) ((clone $baseQuery)->reorder()->select([])->selectRaw('count(distinct p.id) as cnt')->value('cnt') ?? 0);
 
         $rows = (clone $baseQuery)
             ->reorder()

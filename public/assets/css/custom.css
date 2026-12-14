@@ -2231,7 +2231,7 @@ blockquote .blockquote-footer {
 
 
 /* ==========================================================================
-   Header Main Menu Spacing & Wrapping Fixes
+   Header Main Menu Spacing & Wrapping Fixes (All Desktop & Laptop Screens)
    ========================================================================== */
 @media only screen and (min-width: 992px) {
     /* Reduce container padding on medium desktops to reclaim space */
@@ -2241,9 +2241,40 @@ blockquote .blockquote-footer {
     }
 }
 
-@media only screen and (min-width: 992px) and (max-width: 1199px) {
+@media only screen and (min-width: 1201px) {
+    header:not(.header-mobile) .de-flex {
+        flex-wrap: nowrap !important;
+        gap: 12px;
+    }
+    header:not(.header-mobile) .header-col-mid {
+        min-width: 0;
+        flex: 1 1 auto;
+        display: flex;
+        justify-content: center;
+    }
+    header:not(.header-mobile) #mainmenu {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+    }
+    header:not(.header-mobile) #mainmenu > li {
+        float: none !important;
+        flex-shrink: 0 !important;
+        white-space: nowrap !important;
+    }
+    header:not(.header-mobile) #mainmenu > li:last-child {
+        margin-right: 0 !important;
+    }
+    header:not(.header-mobile) #mainmenu > li > a {
+        white-space: nowrap !important;
+    }
+}
+
+@media only screen and (min-width: 992px) and (max-width: 1200px) {
     header div#logo {
-        max-width: 220px !important;
+        max-width: 200px !important;
     }
     header div#logo .logo-text-wrap img {
         max-height: 44px !important;
@@ -2261,47 +2292,95 @@ blockquote .blockquote-footer {
     }
 }
 
-@media only screen and (min-width: 1200px) and (max-width: 1399px) {
+@media only screen and (min-width: 1201px) and (max-width: 1399px) {
     .container-fluid.px-custom {
-        padding-left: 30px !important;
-        padding-right: 30px !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
     }
     header div#logo {
-        max-width: 270px !important;
+        max-width: 175px !important;
     }
     header div#logo .logo-text-wrap img {
-        max-height: 52px !important;
+        max-height: 44px !important;
     }
     #mainmenu > li {
         margin-right: 10px !important;
     }
     #mainmenu > li > a {
-        font-size: 12px !important;
-        padding-right: 4px !important;
+        font-size: 11.5px !important;
+        padding-left: 0 !important;
+        padding-right: 2px !important;
+        letter-spacing: 0 !important;
+    }
+    .header-tools-group {
+        gap: 6px;
+        margin-right: 8px;
+    }
+    .header-search-btn {
+        width: 34px;
+        height: 34px;
+    }
+    .lang-pill-btn {
+        height: 34px;
+        padding: 0 5px 0 8px;
+        gap: 5px;
+    }
+    .lang-pill-btn .lang-flag-svg {
+        width: 22px;
+        height: 22px;
     }
     header .menu_side_area a.btn-line {
-        padding: 8px 18px !important;
-        font-size: 12px !important;
+        padding: 7px 14px !important;
+        font-size: 11.5px !important;
     }
 }
 
-@media only screen and (min-width: 1400px) {
+@media only screen and (min-width: 1400px) and (max-width: 1599px) {
     .container-fluid.px-custom {
-        padding-left: 50px !important;
-        padding-right: 50px !important;
+        padding-left: 24px !important;
+        padding-right: 24px !important;
     }
     header div#logo {
-        max-width: 320px !important;
+        max-width: 210px !important;
     }
     header div#logo .logo-text-wrap img {
-        max-height: 60px !important;
+        max-height: 50px !important;
     }
     #mainmenu > li {
-        margin-right: 16px !important;
+        margin-right: 13px !important;
+    }
+    #mainmenu > li > a {
+        font-size: 12.5px !important;
+        padding-left: 0 !important;
+        padding-right: 3px !important;
+    }
+    .header-tools-group {
+        gap: 8px;
+        margin-right: 10px;
+    }
+    header .menu_side_area a.btn-line {
+        padding: 8px 18px !important;
+        font-size: 12.5px !important;
+    }
+}
+
+@media only screen and (min-width: 1600px) {
+    .container-fluid.px-custom {
+        padding-left: 44px !important;
+        padding-right: 44px !important;
+    }
+    header div#logo {
+        max-width: 260px !important;
+    }
+    header div#logo .logo-text-wrap img {
+        max-height: 58px !important;
+    }
+    #mainmenu > li {
+        margin-right: 18px !important;
     }
     #mainmenu > li > a {
         font-size: 13px !important;
-        padding-right: 6px !important;
+        padding-right: 5px !important;
     }
 }
 

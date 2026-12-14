@@ -388,14 +388,15 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                 }
             }, true);
 
-            // Scroll-to-bottom button companion for #back-to-top
+            // Scroll-to-bottom button (mutually exclusive with #back-to-top at scrollY = 100px)
             var scrollToBottomBtn = document.getElementById('scroll-to-bottom');
             if (scrollToBottomBtn) {
                 function updateScrollToBottom() {
                     var docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
                     var isScrollable = docHeight > window.innerHeight + 200;
+                    var isAtTopZone = window.scrollY <= 100;
                     var nearBottom = (window.scrollY + window.innerHeight) >= (docHeight - 120);
-                    if (isScrollable && !nearBottom) {
+                    if (isScrollable && isAtTopZone && !nearBottom) {
                         scrollToBottomBtn.classList.add('show');
                         scrollToBottomBtn.classList.remove('hide');
                     } else {

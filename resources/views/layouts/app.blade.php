@@ -45,10 +45,9 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
 
     @stack('vendor-styles')
 
-    <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/BeVietnamPro-Regular.ttf') }}" as="font"
-        type="font/ttf" crossorigin>
-    <link rel="preload" href="{{ asset('assets/fonts/be-vietnam-pro/BeVietnamPro-Bold.ttf') }}" as="font"
-        type="font/ttf" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 
     <link rel="preload" href="{{ versioned_asset('assets/css/bootstrap.min.css') }}" as="style">
     <link rel="preload" href="{{ versioned_asset('assets/css/style.css') }}" as="style">

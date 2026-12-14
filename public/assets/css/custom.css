@@ -3711,46 +3711,57 @@ header #mainmenu > li > a.is-active {
 }
 
 /* ==========================================================================
-   9. HOMEPAGE NEWS & EVENTS CAROUSEL (Modern 4-Column Green Card Slider)
+   9. HOMEPAGE NEWS & EVENTS CAROUSEL (Modern 4-Column Blue Card Slider)
    ========================================================================== */
+.home-news-section {
+    padding: 84px 0 !important;
+}
+
+@media (min-width: 1400px) {
+    .home-news-section .container {
+        max-width: 1360px !important;
+    }
+}
+
 .home-news-header {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 28px;
+    margin-bottom: 34px;
 }
 
 .home-news-eyebrow {
-    font-size: 0.9rem;
+    font-size: 1rem;
     font-weight: 600;
     color: #1e293b;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 }
 
 .home-news-heading {
-    font-size: clamp(1.45rem, 2.5vw, 2.15rem) !important;
+    font-size: clamp(1.75rem, 2.8vw, 2.85rem) !important;
     font-weight: 800 !important;
     color: #0066a4 !important;
-    line-height: 1.25 !important;
+    line-height: 1.22 !important;
     margin: 0 !important;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
 }
 
 .home-news-all-btn {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 7px 8px 7px 18px;
+    gap: 12px;
+    min-height: 48px;
+    padding: 7px 9px 7px 22px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 9999px;
     color: #0f172a !important;
-    font-size: 0.88rem;
+    font-size: 0.94rem;
     font-weight: 600;
     text-decoration: none !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     white-space: nowrap;
 }
@@ -3763,15 +3774,15 @@ header #mainmenu > li > a.is-active {
 }
 
 .home-news-all-icon {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: #f97316;
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.78rem;
+    font-size: 0.84rem;
     transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
@@ -3801,25 +3812,26 @@ header #mainmenu > li > a.is-active {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 8px;
-    border-radius: 16px;
+    min-height: 490px;
+    padding: 10px;
+    border-radius: 18px;
     background: linear-gradient(180deg, #005b9f 0%, #0a78be 48%, #38a8f0 100%);
     color: #ffffff !important;
     text-decoration: none !important;
-    box-shadow: 0 10px 26px rgba(0, 91, 159, 0.18);
+    box-shadow: 0 12px 28px rgba(0, 91, 159, 0.18);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
     overflow: hidden;
 }
 
 .home-news-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 16px 34px rgba(0, 91, 159, 0.28);
+    box-shadow: 0 18px 36px rgba(0, 91, 159, 0.28);
 }
 
 .home-news-card-media {
     width: 100%;
-    aspect-ratio: 4 / 3;
-    border-radius: 11px;
+    aspect-ratio: 1 / 0.96;
+    border-radius: 12px;
     overflow: hidden;
     background: #ffffff;
     flex-shrink: 0;
@@ -3841,16 +3853,16 @@ header #mainmenu > li > a.is-active {
     display: flex;
     flex-direction: column;
     flex: 1;
-    padding: 14px 10px 10px;
+    padding: 18px 14px 14px;
 }
 
 .home-news-card-title {
-    font-size: 0.92rem !important;
+    font-size: 1.02rem !important;
     font-weight: 700 !important;
-    line-height: 1.42 !important;
+    line-height: 1.44 !important;
     color: #ffffff !important;
     text-transform: uppercase;
-    margin: 0 0 8px !important;
+    margin: 0 0 10px !important;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -3858,10 +3870,10 @@ header #mainmenu > li > a.is-active {
 }
 
 .home-news-card-excerpt {
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.86) !important;
-    margin: 0 0 14px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88) !important;
+    margin: 0 0 16px;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
@@ -3870,29 +3882,30 @@ header #mainmenu > li > a.is-active {
 
 .home-news-card-footer {
     margin-top: auto;
-    padding-top: 6px;
+    padding-top: 8px;
     display: flex;
     align-items: center;
-    font-size: 0.8rem;
+    font-size: 0.86rem;
     font-weight: 700;
     color: #ffffff;
 }
 
 .home-news-nav {
     position: absolute;
-    top: 42%;
+    top: 46%;
     transform: translateY(-50%);
     z-index: 10;
-    width: 40px;
-    height: 40px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     border: none;
-    background: rgba(15, 23, 42, 0.34);
+    background: rgba(15, 23, 42, 0.36);
     backdrop-filter: blur(4px);
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-size: 1rem;
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 }
@@ -3973,6 +3986,10 @@ header #mainmenu > li > a.is-active {
    10. WINWIN-INSPIRED REDESIGN SYSTEM — PART 1: TOKENS, HEADER & FLOATING DOCK
    ========================================================================== */
 :root {
+    --title-font: "Montserrat", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    --body-font: "Montserrat", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    --mainmenu-font: "Montserrat", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    --body-font-weight: 400;
     --ww-primary: #00529C;
     --ww-primary-dark: #003B73;
     --ww-secondary: #0077C0;
@@ -3983,6 +4000,16 @@ header #mainmenu > li > a.is-active {
     --ww-ink: #1E293B;
     --ww-muted: #64748B;
     --ww-border: #E5E7EB;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+button, input, select, textarea,
+.academy-catalog-page,
+.course-page,
+.registration-page {
+    font-family: "Montserrat", "Be Vietnam Pro", system-ui, -apple-system, sans-serif !important;
 }
 
 /* Reusable WinWin Signature Pill CTA Button */

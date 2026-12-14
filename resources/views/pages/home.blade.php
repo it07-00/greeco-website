@@ -169,8 +169,11 @@
                                             </div>
                                             <div class="home-news-card-body">
                                                 <h3 class="home-news-card-title">{{ $post->title }}</h3>
-                                                @if($post->excerpt)
-                                                    <p class="home-news-card-excerpt">{{ Str::limit(strip_tags($post->excerpt), 120) }}</p>
+                                                @php
+                                                    $cardExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($post->excerpt ?: $post->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                                                @endphp
+                                                @if($cardExcerpt !== '')
+                                                    <p class="home-news-card-excerpt">{{ Str::limit($cardExcerpt, 115) }}</p>
                                                 @endif
                                                 @if($postDate)
                                                     <div class="home-news-card-footer">

@@ -429,15 +429,11 @@
                                             @if($post->excerpt)
                                                 <p class="home-news-card-excerpt">{{ Str::limit(strip_tags($post->excerpt), 120) }}</p>
                                             @endif
-                                            <div class="home-news-card-footer">
-                                                @if($postDate)
+                                            @if($postDate)
+                                                <div class="home-news-card-footer">
                                                     <span class="home-news-card-date">{{ $postDate }}</span>
-                                                @endif
-                                                <span class="home-news-card-views">
-                                                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                                                    {{ number_format($post->views_count ?? 0) }}
-                                                </span>
-                                            </div>
+                                                </div>
+                                            @endif
                                         </div>
                                     </a>
                                 </div>

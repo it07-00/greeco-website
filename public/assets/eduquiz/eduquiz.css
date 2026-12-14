@@ -1623,11 +1623,11 @@ label.option:has(input:checked) {
     width: auto;
     height: auto;
     object-fit: contain;
-    padding: 6px 10px;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-xs);
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
     flex-shrink: 0;
 }
 
@@ -1642,10 +1642,10 @@ label.option:has(input:checked) {
     width: 40px;
     height: 40px;
     object-fit: contain;
-    padding: 3px;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
     flex-shrink: 0;
 }
 

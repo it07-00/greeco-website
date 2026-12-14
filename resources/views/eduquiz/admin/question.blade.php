@@ -27,6 +27,29 @@
         <label class="checkbox"><input type="checkbox" name="remove_image" value="1"> Xóa ảnh khỏi phiên bản hiện tại</label>
     @endif
     <label>Giải thích đáp án<textarea name="explanation" rows="3" maxlength="3500">{{ old('explanation', $question?->explanation) }}</textarea></label>
+    <fieldset class="stack">
+        <legend>Liên kết với bộ đề thi</legend>
+        <input type="hidden" name="sync_quizzes" value="1">
+        <p class="muted small">Chọn một hoặc nhiều bộ đề thi để gắn câu hỏi này ngay khi lưu (hoặc tạo nhanh bộ đề mới).</p>
+        @php
+            $checkedQuizIds = array_map('intval', old('quiz_ids', $selectedQuizIds ?? []));
+        @endphp
+        @if ($quizzes->isNotEmpty())
+            <div class="quiz-check-grid">
+                @foreach ($quizzes as $quizItem)
+                    <label class="checkbox quiz-check-item">
+                        <input type="checkbox" name="quiz_ids[]" value="{{ $quizItem->id }}" @checked(in_array($quizItem->id, $checkedQuizIds, true))>
+                        <span>{{ $quizItem->title }}</span>
+                    </label>
+                @endforeach
+            </div>
+        @else
+            <p class="muted small">Chưa có bộ đề nào. Bạn có thể nhập tên bộ đề mới bên dưới để tạo và gắn luôn.</p>
+        @endif
+        <label>Tạo nhanh bộ đề mới và gắn câu hỏi này (tùy chọn)
+            <input type="text" name="new_quiz_title" value="{{ old('new_quiz_title') }}" placeholder="VD: Bộ đề kiểm tra ESG cơ bản" maxlength="255">
+        </label>
+    </fieldset>
     <div class="actions"><button class="button primary">Lưu câu hỏi</button></div>
 </form>
 @if ($question)

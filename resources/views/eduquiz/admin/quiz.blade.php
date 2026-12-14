@@ -8,50 +8,78 @@
     @csrf
     <div class="field-grid">
         <label>Tên bộ đề<input name="title" value="{{ old('title', $quiz?->title) }}" maxlength="255" required></label>
-        <label>Khóa đào tạo
-            <select name="course_id">
-                <option value="">Chưa gán khóa</option>
+        <label>Khóa đào tạo (tìm chọn hoặc nhập tên khóa mới)
+            <input type="text" name="course_name" list="eduquiz-course-list" value="{{ old('course_name', $selectedCourseTitle) }}" placeholder="Gõ để tìm khóa có sẵn hoặc nhập tên khóa mới..." maxlength="255" autocomplete="off">
+            <datalist id="eduquiz-course-list">
                 @foreach ($courses as $course)
-                    <option value="{{ $course->id }}" @selected(old('course_id', $quiz?->course_id ?? request('course')) == $course->id)>{{ $course->title }}</option>
+                    <option value="{{ $course->title }}"></option>
                 @endforeach
-            </select>
+            </datalist>
         </label>
     </div>
+
+    @php
+        $questionList = $questions->keyBy('id');
+        $selectedIds = array_map('intval', old('questions', $quiz?->questions->modelKeys() ?? []));
+    @endphp
+
     <section data-quiz-builder class="stack">
-        <h2>Thứ tự câu hỏi</h2>
-        <p class="muted">Chọn câu từ ngân hàng rồi dùng nút Lên hoặc Xuống để sắp xếp.</p>
-        <div class="actions">
-            <label style="flex: 1 1 280px;">Chọn câu hỏi
-                <select data-question-picker>
-                    <option value="">Chọn một câu</option>
+        <div class="card-header" style="margin-bottom: 0;">
+            <div>
+                <h2>Chọn nhiều câu hỏi vào bộ đề</h2>
+                <p class="muted small">Tick chọn nhiều câu hỏi từ ngân hàng rồi thêm một lần, sau đó sắp xếp thứ tự bên dưới.</p>
+            </div>
+            <span class="status-badge" data-selected-total>{{ count($selectedIds) }} câu trong đề</span>
+        </div>
+
+        @if ($questions->isEmpty())
+            <p class="empty-state-inline">Chưa có câu hỏi nào trong ngân hàng. <a href="{{ route('eduquiz.staff.questions.edit') }}">Tạo câu hỏi trước</a>.</p>
+        @else
+            <div class="picker-panel">
+                <div class="picker-toolbar">
+                    <input type="search" data-picker-search placeholder="Tìm nhanh câu hỏi trong ngân hàng..." aria-label="Tìm nhanh câu hỏi trong ngân hàng">
+                    <label class="checkbox bulk-select-all">
+                        <input type="checkbox" data-picker-all>
+                        <span>Chọn tất cả đang hiện</span>
+                    </label>
+                    <button type="button" class="button primary sm" data-add-selected disabled>+ Thêm câu đã chọn</button>
+                    <button type="button" class="button quiet sm" data-add-all-questions>+ Thêm tất cả</button>
+                </div>
+                <div class="picker-list" data-picker-list>
                     @foreach ($questions as $question)
-                        <option value="{{ $question->id }}">{{ Str::limit($question->prompt, 160) }}</option>
+                        @php($inQuiz = in_array($question->id, $selectedIds, true))
+                        <label class="picker-item {{ $inQuiz ? 'is-added' : '' }}" data-picker-item data-prompt="{{ mb_strtolower($question->prompt) }}">
+                            <input type="checkbox" value="{{ $question->id }}" data-picker-check @disabled($inQuiz)>
+                            <span class="picker-item-text">{{ Str::limit($question->prompt, 180) }}</span>
+                            <span class="picker-item-badge" data-picker-badge @unless($inQuiz) hidden @endunless>Đã có trong đề</span>
+                        </label>
                     @endforeach
-                </select>
-            </label>
-            <button type="button" class="button quiet" data-add-question>+ Thêm vào đề</button>
+                </div>
+            </div>
+        @endif
+
+        <div class="card-header" style="margin-bottom: 0; padding-top: 6px;">
+            <h3>Thứ tự câu hỏi trong bộ đề</h3>
             <button type="button" class="button danger-outline sm" data-clear-questions>Xóa hết câu trong đề</button>
         </div>
-        @if ($questions->isEmpty())
-            <p>Chưa có câu hỏi. <a href="{{ route('eduquiz.staff.questions.edit') }}">Tạo câu hỏi trước</a>.</p>
-        @endif
-        <p class="small" data-builder-feedback role="status"></p>
-        @php($questionList = $questions->keyBy('id'))
+        <p class="small muted" data-builder-feedback role="status"></p>
         <ol class="builder-list" data-question-list>
-            @foreach (old('questions', $quiz?->questions->modelKeys() ?? []) as $id)
+            @foreach ($selectedIds as $id)
                 @if ($item = $questionList->get($id))
-                    <li><input type="hidden" name="questions[]" value="{{ $item->id }}"><span>{{ Str::limit($item->prompt, 160) }}</span>
+                    <li data-question-id="{{ $item->id }}">
+                        <input type="hidden" name="questions[]" value="{{ $item->id }}">
+                        <span>{{ Str::limit($item->prompt, 180) }}</span>
                         <div class="actions">
-                            <button class="button quiet" type="button" data-order="up">Lên</button>
-                            <button class="button quiet" type="button" data-order="down">Xuống</button>
-                            <button class="button quiet" type="button" data-order="remove">Bỏ</button>
+                            <button class="button quiet sm" type="button" data-order="up">Lên</button>
+                            <button class="button quiet sm" type="button" data-order="down">Xuống</button>
+                            <button class="button danger sm" type="button" data-order="remove">Bỏ</button>
                         </div>
                     </li>
                 @endif
             @endforeach
         </ol>
     </section>
-    <div class="actions"><button class="button primary">Lưu bộ đề</button></div>
+
+    <div class="actions"><button class="button primary" type="submit">Lưu bộ đề</button></div>
 </form>
 @endsection
-

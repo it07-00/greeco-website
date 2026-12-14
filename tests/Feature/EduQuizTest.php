@@ -573,6 +573,96 @@ class EduQuizTest extends TestCase
         $this->assertSoftDeleted('eduquiz_sessions', ['id' => $room1->id]);
     }
 
+    public function test_staff_can_create_and_search_courses_and_type_course_name_in_quiz(): void
+    {
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('eduquiz.staff.courses.store'), [
+            'title' => 'Kiểm kê GHG ISO 14064',
+            'description' => 'Khóa nội bộ doanh nghiệp',
+        ])->assertRedirect(route('eduquiz.staff.courses'))->assertSessionHasNoErrors();
+
+        $this->post(route('eduquiz.staff.courses.store'), [
+            'title' => 'Báo cáo phát triển bền vững ESG',
+        ])->assertRedirect(route('eduquiz.staff.courses'))->assertSessionHasNoErrors();
+
+        $this->get(route('eduquiz.staff.courses', ['q' => 'ISO 14064']))
+            ->assertOk()
+            ->assertSee('<strong>Kiểm kê GHG ISO 14064</strong>', false)
+            ->assertDontSee('<strong>Báo cáo phát triển bền vững ESG</strong>', false);
+
+        $question = $this->question('Câu hỏi khóa mới');
+        $this->post(route('eduquiz.staff.quizzes.save'), [
+            'title' => 'Đề kiểm tra CBAM',
+            'course_name' => 'Đào tạo cơ chế CBAM',
+            'questions' => [$question->id],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $quiz = Quiz::where('title', 'Đề kiểm tra CBAM')->sole();
+        $this->assertNotNull($quiz->course_id);
+        $this->assertSame('Đào tạo cơ chế CBAM', $quiz->course->title);
+        $this->assertFalse($quiz->course->is_active);
+
+        // Saving another quiz with the same course_name reuses the existing course
+        $this->post(route('eduquiz.staff.quizzes.save'), [
+            'title' => 'Đề kiểm tra CBAM lần 2',
+            'course_name' => 'đào tạo cơ chế cbam',
+            'questions' => [$question->id],
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $quiz2 = Quiz::where('title', 'Đề kiểm tra CBAM lần 2')->sole();
+        $this->assertSame($quiz->course_id, $quiz2->course_id);
+    }
+
+    public function test_questions_can_link_directly_to_quizzes_on_save_import_and_bulk_attach(): void
+    {
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $existingQuiz = Quiz::create(['owner_id' => $admin->id, 'title' => 'Đề ESG có sẵn']);
+
+        // 1. Save question and link directly to existing quiz + create a new quiz
+        $this->post(route('eduquiz.staff.questions.save'), [
+            ...$this->questionData('Câu hỏi gắn trực tiếp'),
+            'sync_quizzes' => '1',
+            'quiz_ids' => [$existingQuiz->id],
+            'new_quiz_title' => 'Đề tạo nhanh từ câu hỏi',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $question = Question::where('prompt', 'Câu hỏi gắn trực tiếp')->sole();
+        $newQuiz = Quiz::where('title', 'Đề tạo nhanh từ câu hỏi')->sole();
+        $this->assertSame([$question->id], $existingQuiz->questions()->pluck('eduquiz_questions.id')->all());
+        $this->assertSame([$question->id], $newQuiz->questions()->pluck('eduquiz_questions.id')->all());
+
+        // 2. Filter questions by quiz and verify linked pills are displayed
+        $this->get(route('eduquiz.staff.questions', ['quiz' => $existingQuiz->id]))
+            ->assertOk()
+            ->assertSee('Câu hỏi gắn trực tiếp')
+            ->assertSee('Đề ESG có sẵn')
+            ->assertSee('Đề tạo nhanh từ câu hỏi');
+
+        // 3. Import CSV directly into a new quiz
+        $csv = "question,a,b,c,d,e,f,correct,seconds,explanation\nCâu import 1,Đáp A,Đáp B,,,,,A,30,\nCâu import 2,Đáp A,Đáp B,,,,,B,30,\n";
+        $this->post(route('eduquiz.staff.questions.import'), [
+            'file' => UploadedFile::fake()->createWithContent('import.csv', $csv),
+            'new_quiz_title' => 'Đề từ file Excel',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $importedQuiz = Quiz::where('title', 'Đề từ file Excel')->sole();
+        $this->assertSame(2, $importedQuiz->questions()->count());
+
+        // 4. Bulk-attach selected questions to existing quiz
+        $importedIds = $importedQuiz->questions()->pluck('eduquiz_questions.id')->all();
+        $this->post(route('eduquiz.staff.questions.bulk-attach'), [
+            'ids' => $importedIds,
+            'quiz_id' => $existingQuiz->id,
+        ])->assertRedirect(route('eduquiz.staff.questions'))
+            ->assertSessionHas('notice', 'Đã gắn 2 câu hỏi vào bộ đề "Đề ESG có sẵn".');
+
+        $this->assertSame(3, $existingQuiz->questions()->count());
+    }
+
     private function question(string $prompt): Question
     {
         $this->post(route('eduquiz.staff.questions.save'), $this->questionData($prompt))->assertRedirect()->assertSessionHasNoErrors();

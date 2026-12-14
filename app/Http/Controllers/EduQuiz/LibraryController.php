@@ -11,6 +11,7 @@ use App\Services\EduQuiz\QuestionInput;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LibraryController
@@ -19,12 +20,21 @@ class LibraryController
 
     public function questions(Request $request)
     {
-        $query = Access::scope(Question::query(), $request->user())->withCount('options')->latest('id');
+        $query = Access::scope(Question::query(), $request->user())
+            ->with(['quizzes:id,title'])
+            ->withCount('options')
+            ->latest('id');
         if ($search = $request->string('q')->trim()->limit(150)->value()) {
             $query->whereLike('prompt', '%'.$search.'%');
         }
+        if ($quizId = $request->integer('quiz')) {
+            $query->whereHas('quizzes', fn ($q) => $q->where('eduquiz_quizzes.id', $quizId));
+        }
 
-        return view('eduquiz.admin.questions', ['questions' => $query->paginate(20)->withQueryString()]);
+        return view('eduquiz.admin.questions', [
+            'questions' => $query->paginate(20)->withQueryString(),
+            'quizzes' => Access::scope(Quiz::query(), $request->user())->orderBy('title')->get(['id', 'title']),
+        ]);
     }
 
     public function editQuestion(Request $request, ?Question $question = null)
@@ -33,8 +43,13 @@ class LibraryController
             Access::authorize($question, $request->user());
         }
 
+        $owner = $question ? User::findOrFail($question->owner_id) : $request->user();
+        $quizzes = Access::scope(Quiz::query(), $owner)->orderBy('title')->get(['id', 'title']);
+
         return view('eduquiz.admin.question', [
-            'question' => $question?->load('options'),
+            'question' => $question?->load(['options', 'quizzes:id,title']),
+            'quizzes' => $quizzes,
+            'selectedQuizIds' => $question ? $question->quizzes->pluck('id')->all() : ($request->integer('quiz') ? [$request->integer('quiz')] : []),
             'revisions' => $question
                 ? DB::table('eduquiz_question_revisions')->where('question_id', $question->id)
                     ->leftJoin('users', 'users.id', '=', 'eduquiz_question_revisions.editor_id')
@@ -49,7 +64,13 @@ class LibraryController
         if ($question) {
             Access::authorize($question, $request->user());
         }
-        $request->validate(['image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'], 'options' => ['required', 'array', 'max:6']]);
+        $request->validate([
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'options' => ['required', 'array', 'max:6'],
+            'quiz_ids' => ['nullable', 'array'],
+            'quiz_ids.*' => ['integer'],
+            'new_quiz_title' => ['nullable', 'string', 'max:255'],
+        ]);
         [$attributes, $options] = $this->input->validate($request->all());
         if ($image = $request->file('image')) {
             $attributes['image'] = $image->store('eduquiz/questions', 'local');
@@ -58,9 +79,22 @@ class LibraryController
             $attributes['image'] = null;
         }
 
+        $isNew = ! $question;
         $question ??= new Question(['owner_id' => $request->user()->id]);
         try {
             $question->revise($attributes, $options, $request->user()->id);
+
+            if ($request->has('sync_quizzes') || $request->filled('quiz_ids') || $request->filled('new_quiz_title')) {
+                $targetQuizIds = array_map('intval', $request->input('quiz_ids', []));
+                if ($newTitle = trim((string) $request->input('new_quiz_title', ''))) {
+                    $createdQuiz = Quiz::create([
+                        'owner_id' => $question->owner_id,
+                        'title' => $newTitle,
+                    ]);
+                    $targetQuizIds[] = $createdQuiz->id;
+                }
+                $this->syncQuestionQuizzes($question, array_values(array_unique($targetQuizIds)), $isNew);
+            }
         } catch (\Throwable $exception) {
             if ($image) {
                 Storage::disk('local')->delete($attributes['image']);
@@ -115,6 +149,32 @@ class LibraryController
         return redirect()->route('eduquiz.staff.questions')->with('notice', "Đã xóa {$count} câu hỏi đã chọn.");
     }
 
+    public function bulkAttachQuestions(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+            'quiz_id' => ['required', 'integer'],
+        ], [
+            'ids.required' => 'Chọn ít nhất một câu hỏi.',
+            'quiz_id.required' => 'Chọn bộ đề cần gắn.',
+        ]);
+
+        $quiz = Quiz::findOrFail($data['quiz_id']);
+        Access::authorize($quiz, $request->user());
+
+        $owner = User::findOrFail($quiz->owner_id);
+        $validQuestionIds = Access::scope(Question::query(), $owner)
+            ->whereIn('id', $data['ids'])
+            ->pluck('id')
+            ->all();
+
+        $added = $this->attachQuestionsToQuiz($quiz, $validQuestionIds);
+
+        return redirect()->route('eduquiz.staff.questions')
+            ->with('notice', "Đã gắn {$added} câu hỏi vào bộ đề \"{$quiz->title}\".");
+    }
+
     public function image(Request $request, Question $question)
     {
         Access::authorize($question, $request->user());
@@ -125,17 +185,45 @@ class LibraryController
 
     public function import(Request $request)
     {
-        $request->validate(['file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'extensions:xlsx,csv', 'max:3072']]);
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'extensions:xlsx,csv', 'max:3072'],
+            'quiz_id' => ['nullable', 'integer'],
+            'new_quiz_title' => ['nullable', 'string', 'max:255'],
+        ]);
         $file = $request->file('file');
         $rows = $this->input->read($file->getRealPath(), strtolower($file->getClientOriginalExtension()));
         $editor = $request->user()->id;
-        DB::transaction(function () use ($rows, $editor) {
+
+        $targetQuiz = null;
+        if ($request->filled('quiz_id')) {
+            $targetQuiz = Quiz::findOrFail($request->integer('quiz_id'));
+            Access::authorize($targetQuiz, $request->user());
+        }
+
+        $createdIds = [];
+        DB::transaction(function () use ($rows, $editor, $request, &$targetQuiz, &$createdIds) {
             foreach ($rows as [$attributes, $options]) {
-                (new Question(['owner_id' => $editor]))->revise($attributes, $options, $editor);
+                $q = new Question(['owner_id' => $targetQuiz ? $targetQuiz->owner_id : $editor]);
+                $q->revise($attributes, $options, $editor);
+                $createdIds[] = $q->id;
+            }
+
+            if (! $targetQuiz && ($newTitle = trim((string) $request->input('new_quiz_title', '')))) {
+                $targetQuiz = Quiz::create([
+                    'owner_id' => $editor,
+                    'title' => $newTitle,
+                ]);
+            }
+
+            if ($targetQuiz && $createdIds) {
+                $this->attachQuestionsToQuiz($targetQuiz, $createdIds);
             }
         });
 
-        return back()->with('notice', 'Đã nhập '.count($rows).' câu hỏi.');
+        $message = 'Đã nhập '.count($rows).' câu hỏi'
+            .($targetQuiz ? ' và gắn vào bộ đề "'.$targetQuiz->title.'".' : '.');
+
+        return back()->with('notice', $message);
     }
 
     public function template()
@@ -158,10 +246,39 @@ class LibraryController
     public function courses(Request $request)
     {
         $quizzes = Access::scope(Quiz::query(), $request->user())->selectRaw('count(*)')->whereColumn('course_id', 'courses.id');
+        $query = Course::select('id', 'title', 'description', 'is_active')
+            ->addSelect(['quiz_count' => $quizzes])
+            ->orderBy('title');
+
+        if ($search = $request->string('q')->trim()->limit(150)->value()) {
+            $query->whereLike('title', '%'.$search.'%');
+        }
 
         return view('eduquiz.admin.courses', [
-            'courses' => Course::select('id', 'title')->addSelect(['quiz_count' => $quizzes])->orderBy('title')->paginate(30),
+            'courses' => $query->paginate(30)->withQueryString(),
         ]);
+    }
+
+    public function storeCourse(Request $request)
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'title.required' => 'Nhập tên khóa đào tạo.',
+        ]);
+
+        $title = trim($data['title']);
+        $existing = $this->findCourseByTitle($title);
+        if ($existing) {
+            return redirect()->route('eduquiz.staff.courses', ['q' => $existing->title])
+                ->with('notice', 'Khóa đào tạo đã tồn tại trong danh sách.');
+        }
+
+        $course = $this->createInternalCourse($title, filled($data['description'] ?? null) ? trim($data['description']) : null);
+
+        return redirect()->route('eduquiz.staff.courses')
+            ->with('notice', 'Đã thêm khóa đào tạo "'.$course->title.'".');
     }
 
     public function editQuiz(Request $request, ?Quiz $quiz = null)
@@ -170,10 +287,17 @@ class LibraryController
             Access::authorize($quiz, $request->user());
         }
 
+        $courses = Course::orderBy('title')->get(['id', 'title']);
+        $selectedCourseTitle = $quiz?->course?->title;
+        if ($selectedCourseTitle === null && $request->integer('course')) {
+            $selectedCourseTitle = $courses->firstWhere('id', $request->integer('course'))?->title;
+        }
+
         return view('eduquiz.admin.quiz', [
-            'quiz' => $quiz?->load('questions:id,prompt'),
+            'quiz' => $quiz?->load('questions:id,prompt', 'course:id,title'),
             'questions' => Access::scope(Question::query(), $this->quizOwner($request, $quiz))->latest('id')->get(['id', 'prompt']),
-            'courses' => Course::orderBy('title')->get(['id', 'title']),
+            'courses' => $courses,
+            'selectedCourseTitle' => $selectedCourseTitle,
         ]);
     }
 
@@ -185,21 +309,31 @@ class LibraryController
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'course_id' => ['nullable', 'exists:courses,id'],
+            'course_name' => ['nullable', 'string', 'max:255'],
             'questions' => ['required', 'array', 'min:1', 'max:100'],
             'questions.*' => ['required', 'integer', 'distinct'],
         ]);
+
+        $courseId = $data['course_id'] ?? null;
+        if (array_key_exists('course_name', $data)) {
+            $courseName = trim((string) ($data['course_name'] ?? ''));
+            $courseId = $courseName !== ''
+                ? $this->resolveOrCreateCourse($courseName)->id
+                : null;
+        }
+
         $ids = array_values($data['questions']);
         $questions = Access::scope(Question::query(), $this->quizOwner($request, $quiz))
             ->whereKey($ids)->orderBy('id')->lockForUpdate();
 
         $ownerId = $request->user()->id;
-        $quiz = DB::transaction(function () use ($data, $ids, $quiz, $questions, $ownerId) {
+        $quiz = DB::transaction(function () use ($data, $courseId, $ids, $quiz, $questions, $ownerId) {
             $quiz = $quiz ? Quiz::lockForUpdate()->findOrFail($quiz->id) : new Quiz(['owner_id' => $ownerId]);
             // Keep question validation and attachment atomic against deletion from the bank.
             if ($questions->get(['id'])->count() !== count($ids)) {
                 throw ValidationException::withMessages(['questions' => 'Có câu hỏi không còn khả dụng.']);
             }
-            $quiz->fill(['title' => $data['title'], 'course_id' => $data['course_id'] ?? null])->save();
+            $quiz->fill(['title' => $data['title'], 'course_id' => $courseId])->save();
             $positions = [];
             foreach ($ids as $position => $id) {
                 $positions[$id] = ['position' => $position];
@@ -244,6 +378,127 @@ class LibraryController
             ->delete();
 
         return redirect()->route('eduquiz.staff.quizzes')->with('notice', "Đã xóa {$count} bộ đề đã chọn.");
+    }
+
+    private function findCourseByTitle(string $title): ?Course
+    {
+        $normalized = mb_strtolower($title);
+        $slug = Str::slug($title);
+
+        return Course::query()
+            ->where('title', $title)
+            ->when($slug !== '', fn ($query) => $query->orWhere('slug', $slug))
+            ->get(['id', 'title', 'slug'])
+            ->first(fn (Course $course) => mb_strtolower($course->title) === $normalized || ($slug !== '' && $course->slug === $slug));
+    }
+
+    private function resolveOrCreateCourse(string $title): Course
+    {
+        return $this->findCourseByTitle($title) ?? $this->createInternalCourse($title);
+    }
+
+    private function createInternalCourse(string $title, ?string $description = null): Course
+    {
+        $base = Str::slug($title) ?: 'khoa-dao-tao';
+        $slug = $base;
+        $suffix = 2;
+        while (Course::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return Course::create([
+            'title' => $title,
+            'slug' => $slug,
+            'description' => $description,
+            'price' => 'Liên hệ',
+            'is_active' => false,
+            'is_indexable' => false,
+        ]);
+    }
+
+    private function syncQuestionQuizzes(Question $question, array $targetQuizIds, bool $onlyAttach = false): void
+    {
+        $ownerQuizzes = Quiz::where('owner_id', $question->owner_id)->get(['id']);
+        $allowedIds = $ownerQuizzes->pluck('id')->all();
+        $targetSet = array_values(array_intersect($targetQuizIds, $allowedIds));
+
+        DB::transaction(function () use ($question, $allowedIds, $targetSet, $onlyAttach) {
+            foreach ($allowedIds as $quizId) {
+                $shouldHave = in_array($quizId, $targetSet, true);
+                if (! $shouldHave && $onlyAttach) {
+                    continue;
+                }
+
+                $quiz = Quiz::lockForUpdate()->find($quizId);
+                if (! $quiz) {
+                    continue;
+                }
+
+                $currentIds = DB::table('eduquiz_quiz_questions')
+                    ->where('quiz_id', $quiz->id)
+                    ->orderBy('position')
+                    ->pluck('question_id')
+                    ->map(fn ($id) => (int) $id)
+                    ->all();
+
+                $hasNow = in_array($question->id, $currentIds, true);
+                if ($shouldHave && ! $hasNow) {
+                    $currentIds[] = $question->id;
+                    $this->writeQuizQuestionOrder($quiz->id, $currentIds);
+                } elseif (! $shouldHave && $hasNow) {
+                    $currentIds = array_values(array_filter($currentIds, fn ($id) => $id !== $question->id));
+                    $this->writeQuizQuestionOrder($quiz->id, $currentIds);
+                }
+            }
+        }, 3);
+    }
+
+    private function attachQuestionsToQuiz(Quiz $quiz, array $questionIds): int
+    {
+        if (! $questionIds) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($quiz, $questionIds) {
+            $quiz = Quiz::lockForUpdate()->findOrFail($quiz->id);
+            $currentIds = DB::table('eduquiz_quiz_questions')
+                ->where('quiz_id', $quiz->id)
+                ->orderBy('position')
+                ->pluck('question_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            $added = 0;
+            foreach ($questionIds as $id) {
+                $id = (int) $id;
+                if (! in_array($id, $currentIds, true)) {
+                    $currentIds[] = $id;
+                    $added++;
+                }
+            }
+
+            if ($added > 0) {
+                $this->writeQuizQuestionOrder($quiz->id, $currentIds);
+            }
+
+            return $added;
+        }, 3);
+    }
+
+    private function writeQuizQuestionOrder(int $quizId, array $questionIds): void
+    {
+        DB::table('eduquiz_quiz_questions')->where('quiz_id', $quizId)->delete();
+        $rows = [];
+        foreach (array_values($questionIds) as $position => $questionId) {
+            $rows[] = [
+                'quiz_id' => $quizId,
+                'question_id' => $questionId,
+                'position' => $position,
+            ];
+        }
+        if ($rows) {
+            DB::table('eduquiz_quiz_questions')->insert($rows);
+        }
     }
 
     private function quizOwner(Request $request, ?Quiz $quiz): User

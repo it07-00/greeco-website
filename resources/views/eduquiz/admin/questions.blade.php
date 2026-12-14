@@ -5,7 +5,7 @@
     <div>
         <p class="eyebrow">NỘI DUNG ĐÀO TẠO</p>
         <h1>Ngân hàng câu hỏi</h1>
-        <p class="muted">Hiện có <strong>{{ $questions->total() }}</strong> câu hỏi{{ request('q') ? ' phù hợp từ khóa' : '' }}.</p>
+        <p class="muted">Hiện có <strong>{{ $questions->total() }}</strong> câu hỏi{{ request('q') || request('quiz') ? ' phù hợp bộ lọc' : '' }}.</p>
     </div>
     <div class="actions">
         @if ($questions->total())
@@ -16,20 +16,35 @@
                 <button class="button danger-outline" type="submit">Xóa tất cả câu hỏi</button>
             </form>
         @endif
-        <a class="button primary" href="{{ route('eduquiz.staff.questions.edit') }}">+ Thêm câu hỏi</a>
+        <a class="button primary" href="{{ route('eduquiz.staff.questions.edit', request()->only('quiz')) }}">+ Thêm câu hỏi</a>
     </div>
 </header>
 
 <details class="card">
     <summary>Nhập câu hỏi hàng loạt từ Excel hoặc CSV</summary>
     <p class="muted small">Dùng đúng hàng tiêu đề trong tệp mẫu. Cột <code>correct</code> nhận A–F, ví dụ <code>A,C</code>. Tối đa 500 dòng mỗi lần nhập.</p>
-    <form class="import-form" method="post" enctype="multipart/form-data" action="{{ route('eduquiz.staff.questions.import') }}">
+    <form class="stack" style="margin-top: 12px;" method="post" enctype="multipart/form-data" action="{{ route('eduquiz.staff.questions.import') }}">
         @csrf
-        <label>Tệp câu hỏi (.xlsx, .csv)
-            <input type="file" name="file" accept=".xlsx,.csv" required>
-        </label>
-        <button class="button primary" type="submit">Nhập tệp</button>
-        <a class="button quiet" href="{{ route('eduquiz.staff.questions.template') }}">Tải tệp mẫu</a>
+        <div class="field-grid three">
+            <label>Tệp câu hỏi (.xlsx, .csv)
+                <input type="file" name="file" accept=".xlsx,.csv" required>
+            </label>
+            <label>Gắn vào bộ đề có sẵn (tùy chọn)
+                <select name="quiz_id">
+                    <option value="">Không gắn bộ đề</option>
+                    @foreach ($quizzes as $quizItem)
+                        <option value="{{ $quizItem->id }}" @selected(old('quiz_id', request('quiz')) == $quizItem->id)>{{ $quizItem->title }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>Hoặc tạo bộ đề mới từ tệp này
+                <input type="text" name="new_quiz_title" value="{{ old('new_quiz_title') }}" placeholder="Nhập tên bộ đề mới..." maxlength="255">
+            </label>
+        </div>
+        <div class="actions">
+            <button class="button primary" type="submit">Nhập tệp</button>
+            <a class="button quiet" href="{{ route('eduquiz.staff.questions.template') }}">Tải tệp mẫu</a>
+        </div>
     </form>
 </details>
 
@@ -39,8 +54,16 @@
             <label>Tìm câu hỏi
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Nhập từ khóa nội dung câu hỏi..." maxlength="150">
             </label>
-            <button class="button quiet" type="submit">Tìm kiếm</button>
-            @if (request('q'))
+            <label style="flex: 0 1 240px;">Lọc theo bộ đề thi
+                <select name="quiz">
+                    <option value="">Tất cả bộ đề</option>
+                    @foreach ($quizzes as $quizItem)
+                        <option value="{{ $quizItem->id }}" @selected(request('quiz') == $quizItem->id)>{{ $quizItem->title }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <button class="button quiet" type="submit">Áp dụng</button>
+            @if (request('q') || request('quiz'))
                 <a class="button quiet" href="{{ route('eduquiz.staff.questions') }}">Xóa lọc</a>
             @endif
         </form>
@@ -57,6 +80,19 @@
             </div>
             <div class="bulk-bar-right">
                 <button type="button" class="button quiet sm" data-bulk-clear hidden>Bỏ chọn</button>
+                @if ($quizzes->isNotEmpty())
+                    <form class="bulk-attach-inline" method="post" action="{{ route('eduquiz.staff.questions.bulk-attach') }}" data-bulk-attach-form>
+                        @csrf
+                        <div data-bulk-attach-inputs></div>
+                        <select name="quiz_id" required aria-label="Chọn bộ đề để gắn câu hỏi">
+                            <option value="">Chọn bộ đề để gắn…</option>
+                            @foreach ($quizzes as $quizItem)
+                                <option value="{{ $quizItem->id }}">{{ $quizItem->title }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="button quiet sm" data-bulk-attach-submit disabled>Gắn vào bộ đề</button>
+                    </form>
+                @endif
                 <form method="post" action="{{ route('eduquiz.staff.questions.bulk-delete') }}" data-bulk-form
                     data-confirm-template="Xóa {count} câu hỏi đã chọn khỏi ngân hàng và các bộ đề? Các phiên thi đã tạo và kết quả vẫn được giữ.">
                     @csrf
@@ -76,6 +112,13 @@
                     <div>
                         <a href="{{ route('eduquiz.staff.questions.edit', $question) }}">{{ Str::limit($question->prompt, 160) }}</a>
                         <br><span class="muted small">{{ $question->options_count }} đáp án · {{ $question->seconds }} giây</span>
+                        <div class="quiz-pill-list">
+                            @forelse ($question->quizzes as $linkedQuiz)
+                                <a class="quiz-pill" href="{{ route('eduquiz.staff.quizzes.edit', $linkedQuiz) }}">{{ $linkedQuiz->title }}</a>
+                            @empty
+                                <span class="muted small">Chưa gắn bộ đề</span>
+                            @endforelse
+                        </div>
                     </div>
                 </div>
                 <div class="actions">

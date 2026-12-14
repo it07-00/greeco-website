@@ -2182,6 +2182,150 @@ input[type="file"]::file-selector-button:hover {
     color: var(--danger);
 }
 
+/* Question <-> Quiz Linking UI */
+.quiz-check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+}
+
+.quiz-check-item {
+    padding: 8px 12px;
+    min-height: 40px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+}
+
+.quiz-check-item:has(input:checked) {
+    background: var(--green-soft);
+    border-color: var(--green-border);
+    color: var(--green-dark);
+}
+
+.quiz-pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.quiz-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8 !important;
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+}
+
+.quiz-pill:hover {
+    background: #dbeafe;
+}
+
+.bulk-attach-inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.bulk-attach-inline select {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+    width: auto;
+    max-width: 220px;
+}
+
+/* Multi-select Question Picker in Quiz Builder */
+.picker-panel {
+    display: grid;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius-md);
+}
+
+.picker-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.picker-toolbar input[type="search"] {
+    flex: 1 1 240px;
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+}
+
+.picker-list {
+    display: grid;
+    gap: 6px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.picker-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.picker-item:hover:not(.is-added) {
+    border-color: var(--green-border);
+    background: #fafefe;
+}
+
+.picker-item:has(input:checked) {
+    background: var(--green-soft);
+    border-color: var(--green-border);
+}
+
+.picker-item.is-added {
+    background: var(--soft);
+    color: var(--muted);
+    cursor: default;
+}
+
+.picker-item input {
+    margin-top: 2px;
+}
+
+.picker-item-text {
+    flex: 1 1 200px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.picker-item-badge {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green-dark);
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 @media (max-width: 480px) {
     .page-width {
         width: calc(100% - 24px);

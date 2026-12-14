@@ -526,38 +526,132 @@ function startArena(root) {
 }
 
 function startBuilder(builder) {
-    const picker = builder.querySelector('[data-question-picker]');
     const list = builder.querySelector('[data-question-list]');
     const feedback = builder.querySelector('[data-builder-feedback]');
+    const totalBadge = builder.querySelector('[data-selected-total]');
+    const searchInput = builder.querySelector('[data-picker-search]');
+    const selectAll = builder.querySelector('[data-picker-all]');
+    const addSelectedBtn = builder.querySelector('[data-add-selected]');
+    const pickerItems = [...builder.querySelectorAll('[data-picker-item]')];
+
+    function existingIds() {
+        return new Set([...list.querySelectorAll('input[name="questions[]"]')].map((input) => input.value));
+    }
+
+    function appendQuestion(id, label) {
+        const item = element('li');
+        item.dataset.questionId = id;
+        const input = element('input');
+        input.type = 'hidden';
+        input.name = 'questions[]';
+        input.value = id;
+        const controls = element('div', 'actions');
+        for (const [text, action, kind] of [['Lên', 'up', 'quiet sm'], ['Xuống', 'down', 'quiet sm'], ['Bỏ', 'remove', 'danger sm']]) {
+            const control = button(text, action, kind);
+            control.dataset.order = action;
+            controls.append(control);
+        }
+        item.append(input, element('span', '', label), controls);
+        list.append(item);
+    }
+
+    function syncPicker() {
+        const added = existingIds();
+        if (totalBadge) totalBadge.textContent = added.size + ' câu trong đề';
+
+        const visibleChecks = [];
+        let checkedCount = 0;
+        pickerItems.forEach((row) => {
+            const check = row.querySelector('[data-picker-check]');
+            const badge = row.querySelector('[data-picker-badge]');
+            const isAdded = added.has(check.value);
+            row.classList.toggle('is-added', isAdded);
+            check.disabled = isAdded;
+            if (isAdded) check.checked = false;
+            if (badge) badge.hidden = !isAdded;
+            if (!row.hidden && !isAdded) {
+                visibleChecks.push(check);
+            }
+            if (!isAdded && check.checked) {
+                checkedCount++;
+            }
+        });
+
+        if (selectAll) {
+            const visibleChecked = visibleChecks.filter((c) => c.checked).length;
+            selectAll.disabled = visibleChecks.length === 0;
+            selectAll.checked = visibleChecks.length > 0 && visibleChecked === visibleChecks.length;
+            selectAll.indeterminate = visibleChecked > 0 && visibleChecked < visibleChecks.length;
+        }
+        if (addSelectedBtn) {
+            addSelectedBtn.disabled = checkedCount === 0;
+            addSelectedBtn.textContent = checkedCount > 0 ? '+ Thêm ' + checkedCount + ' câu đã chọn' : '+ Thêm câu đã chọn';
+        }
+    }
+
+    searchInput?.addEventListener('input', () => {
+        const term = searchInput.value.trim().toLowerCase();
+        pickerItems.forEach((row) => {
+            const prompt = row.dataset.prompt || '';
+            row.hidden = term !== '' && !prompt.includes(term);
+        });
+        syncPicker();
+    });
+
+    selectAll?.addEventListener('change', () => {
+        pickerItems.forEach((row) => {
+            if (row.hidden) return;
+            const check = row.querySelector('[data-picker-check]');
+            if (!check.disabled) check.checked = selectAll.checked;
+        });
+        syncPicker();
+    });
+
+    builder.addEventListener('change', (event) => {
+        if (event.target.matches('[data-picker-check]')) {
+            syncPicker();
+        }
+    });
+
     builder.addEventListener('click', (event) => {
         const target = event.target;
-        if (target.matches('[data-add-question]')) {
-            if (!picker.value) {
-                feedback.textContent = 'Chọn câu hỏi cần thêm.';
-                toast('Chọn câu hỏi cần thêm.', 'warning');
+        if (target.matches('[data-add-selected]')) {
+            const added = existingIds();
+            let count = 0;
+            pickerItems.forEach((row) => {
+                const check = row.querySelector('[data-picker-check]');
+                if (!check.checked || check.disabled || added.has(check.value)) return;
+                appendQuestion(check.value, row.querySelector('.picker-item-text').textContent);
+                check.checked = false;
+                count++;
+            });
+            if (!count) {
+                toast('Chọn ít nhất một câu hỏi để thêm.', 'warning');
                 return;
             }
-            if ([...list.querySelectorAll('input')].some((input) => input.value === picker.value)) {
-                feedback.textContent = 'Câu hỏi đã có trong bộ đề.';
-                toast('Câu hỏi đã có trong bộ đề.', 'info');
+            syncPicker();
+            feedback.textContent = 'Đã thêm ' + count + ' câu hỏi vào bộ đề.';
+            toast('Đã thêm ' + count + ' câu hỏi vào bộ đề.', 'success');
+            return;
+        }
+        if (target.matches('[data-add-all-questions]')) {
+            const added = existingIds();
+            let count = 0;
+            pickerItems.forEach((row) => {
+                if (row.hidden) return;
+                const check = row.querySelector('[data-picker-check]');
+                if (added.has(check.value)) return;
+                appendQuestion(check.value, row.querySelector('.picker-item-text').textContent);
+                count++;
+            });
+            if (!count) {
+                toast('Tất cả câu hỏi đang hiện đã có trong bộ đề.', 'info');
                 return;
             }
-            const item = element('li');
-            const input = element('input');
-            input.type = 'hidden';
-            input.name = 'questions[]';
-            input.value = picker.value;
-            const controls = element('div', 'actions');
-            for (const [label, action] of [['Lên', 'up'], ['Xuống', 'down'], ['Bỏ', 'remove']]) {
-                const control = button(label, action);
-                control.dataset.order = action;
-                controls.append(control);
-            }
-            item.append(input, element('span', '', picker.selectedOptions[0].textContent), controls);
-            list.append(item);
-            picker.value = '';
-            feedback.textContent = 'Đã thêm câu hỏi.';
-            toast('Đã thêm câu hỏi vào bộ đề.', 'success');
+            syncPicker();
+            feedback.textContent = 'Đã thêm ' + count + ' câu hỏi vào bộ đề.';
+            toast('Đã thêm ' + count + ' câu hỏi vào bộ đề.', 'success');
+            return;
         }
         if (target.matches('[data-clear-questions]')) {
             if (!list.children.length) {
@@ -571,6 +665,7 @@ function startBuilder(builder) {
             }).then((confirmed) => {
                 if (!confirmed) return;
                 list.replaceChildren();
+                syncPicker();
                 feedback.textContent = 'Đã xóa toàn bộ câu hỏi khỏi bộ đề.';
                 toast('Đã xóa toàn bộ câu hỏi khỏi bộ đề.', 'success');
             });
@@ -586,10 +681,12 @@ function startBuilder(builder) {
             target.focus();
         } else if (target.dataset.order === 'remove') {
             item.remove();
-            picker.focus();
+            syncPicker();
         }
         feedback.textContent = 'Đã cập nhật thứ tự câu hỏi.';
     });
+
+    syncPicker();
 }
 
 function startBulkScope(scope) {
@@ -602,6 +699,9 @@ function startBulkScope(scope) {
     const submitBtn = scope.querySelector('[data-bulk-submit]');
     const form = scope.querySelector('[data-bulk-form]');
     const inputsWrap = scope.querySelector('[data-bulk-inputs]');
+    const attachForm = scope.querySelector('[data-bulk-attach-form]');
+    const attachBtn = scope.querySelector('[data-bulk-attach-submit]');
+    const attachInputsWrap = scope.querySelector('[data-bulk-attach-inputs]');
 
     function selectedItems() {
         return items.filter((item) => item.checked);
@@ -622,6 +722,10 @@ function startBulkScope(scope) {
             submitBtn.disabled = count === 0;
             submitBtn.textContent = count > 0 ? 'Xóa đã chọn (' + count + ')' : 'Xóa đã chọn';
         }
+        if (attachBtn) {
+            attachBtn.disabled = count === 0;
+            attachBtn.textContent = count > 0 ? 'Gắn vào bộ đề (' + count + ')' : 'Gắn vào bộ đề';
+        }
         items.forEach((item) => {
             item.closest('[data-bulk-row]')?.classList.toggle('is-selected', item.checked);
         });
@@ -637,6 +741,23 @@ function startBulkScope(scope) {
     clearBtn?.addEventListener('click', () => {
         items.forEach((item) => { item.checked = false; });
         sync();
+    });
+
+    attachForm?.addEventListener('submit', (event) => {
+        const chosen = selectedItems();
+        if (!chosen.length) {
+            event.preventDefault();
+            toast('Chọn ít nhất một câu hỏi để gắn vào bộ đề.', 'warning');
+            return;
+        }
+        attachInputsWrap.replaceChildren();
+        chosen.forEach((item) => {
+            const hidden = element('input');
+            hidden.type = 'hidden';
+            hidden.name = 'ids[]';
+            hidden.value = item.value;
+            attachInputsWrap.append(hidden);
+        });
     });
 
     form?.addEventListener('submit', async (event) => {

@@ -39,6 +39,7 @@ Route::prefix('quan-ly-eduquiz')->name('eduquiz.staff.')->middleware(Access::cla
     Route::post('/cau-hoi/soan/{question?}', [LibraryController::class, 'saveQuestion'])->whereNumber('question')->name('questions.save');
     Route::post('/cau-hoi/{question}/nhan-ban', [LibraryController::class, 'duplicate'])->whereNumber('question')->name('questions.copy');
     Route::get('/cau-hoi/{question}/anh', [LibraryController::class, 'image'])->whereNumber('question')->name('questions.image');
+    Route::post('/cau-hoi/gan-bo-de', [LibraryController::class, 'bulkAttachQuestions'])->name('questions.bulk-attach');
     Route::delete('/cau-hoi/xoa-hang-loat', [LibraryController::class, 'bulkDeleteQuestions'])->name('questions.bulk-delete');
     Route::delete('/cau-hoi', [LibraryController::class, 'deleteAllQuestions'])->name('questions.delete-all');
     Route::delete('/cau-hoi/{question}', [LibraryController::class, 'deleteQuestion'])->whereNumber('question')->name('questions.delete');
@@ -50,6 +51,7 @@ Route::prefix('quan-ly-eduquiz')->name('eduquiz.staff.')->middleware(Access::cla
     Route::delete('/bo-de', [LibraryController::class, 'deleteAllQuizzes'])->name('quizzes.delete-all');
     Route::delete('/bo-de/{quiz}', [LibraryController::class, 'deleteQuiz'])->whereNumber('quiz')->name('quizzes.delete');
     Route::get('/khoa-dao-tao', [LibraryController::class, 'courses'])->name('courses');
+    Route::post('/khoa-dao-tao', [LibraryController::class, 'storeCourse'])->name('courses.store');
 
     Route::get('/phong', [RoomController::class, 'index'])->name('rooms');
     Route::post('/phong', [RoomController::class, 'create'])->name('rooms.create');

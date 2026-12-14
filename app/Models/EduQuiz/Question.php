@@ -3,6 +3,7 @@
 namespace App\Models\EduQuiz;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,11 @@ class Question extends Model
     public function options(): HasMany
     {
         return $this->hasMany(Option::class)->orderBy('position');
+    }
+
+    public function quizzes(): BelongsToMany
+    {
+        return $this->belongsToMany(Quiz::class, 'eduquiz_quiz_questions')->withPivot('position');
     }
 
     public function snapshot(): array

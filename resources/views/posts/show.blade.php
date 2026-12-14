@@ -5,11 +5,11 @@
     $ogImage = $post->og_image
         ? asset('storage/' . $post->og_image)
         : ($post->thumbnail ? asset('storage/' . $post->thumbnail) : asset('assets/images/og-default.jpg'));
-    $ogType = 'article';
-    $publishedTime = $post->published_at?->toIso8601String();
-    $modifiedTime = $post->updated_at?->toIso8601String();
-    $articleSection = $post->category?->name;
-    $articleTags = $post->tags ?? [];
+    $seoType = 'article';
+    $seoPublishedTime = $post->published_at?->toIso8601String();
+    $seoModifiedTime = $post->updated_at?->toIso8601String();
+    $seoSection = $post->category?->name;
+    $seoTags = $post->tags ?? [];
     $indexable = $post->is_indexable;
     $subheaderLabel = $post->category?->name ?: __('Tin tức');
 

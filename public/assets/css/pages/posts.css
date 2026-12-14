@@ -431,11 +431,17 @@
 .greeco-article-toc-aside {
     position: sticky;
     top: 108px;
+    max-height: calc(100vh - 132px);
+    overflow-y: auto;
+    padding-right: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
 }
 
-.greeco-sticky-toc-inner {
+.greeco-article-page .post-toc-container.greeco-sticky-toc-inner {
     background: transparent !important;
     border: none !important;
+    border-left: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
@@ -466,7 +472,10 @@
 
 .greeco-sticky-toc-inner .post-toc-list {
     display: block !important;
+    border-top: none !important;
     border-left: 2px solid #e2e8f0;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
     padding-left: 0;
 }
 
@@ -489,11 +498,16 @@
     transition: color 0.18s ease, border-color 0.18s ease;
 }
 
+.greeco-sticky-toc-inner .post-toc-link span.fw-semibold {
+    color: inherit !important;
+}
+
 .greeco-sticky-toc-inner .post-toc-link:hover,
 .greeco-sticky-toc-inner .post-toc-link.active {
     color: #0B3B2E !important;
     border-left-color: var(--greeco-primary, #67b545);
     font-weight: 700;
+    transform: none !important;
 }
 
 /* Wide Unboxed Reading Prose (Up to 980px — Zero Cramping!) */
@@ -704,6 +718,8 @@
 
     .greeco-article-toc-aside {
         position: static;
+        max-height: none;
+        overflow-y: visible;
         padding: 18px 20px;
         border-radius: 14px;
         background: #f6f8f7;

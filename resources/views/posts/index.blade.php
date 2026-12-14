@@ -1,6 +1,7 @@
 @php
     $pageNumber = max((int) request()->query('page', 1), 1);
     $hasActiveTag = filled($activeTag);
+    $activeCategory = $activeCategory ?? '';
     $seoTitle = $hasActiveTag
         ? __('Tin tức về') . ' ' . $activeTag . ' ' . __('- Viện GREECO')
         : __('Tin tức & Sự kiện - Viện Nghiên cứu và Phát triển Kinh tế Xanh - GREECO');
@@ -23,8 +24,12 @@
 
     $breadcrumbs = [
         ['name' => __('Trang chủ'), 'url' => website_route('home')],
-        ['name' => __('Tin tức'), 'url' => website_route('posts.index')]
+        ['name' => __('Tin tức'), 'url' => website_route('posts.index')],
     ];
+
+    $showFeatured = $pageNumber === 1 && !$hasActiveTag && $activeCategory === '' && $posts->count() >= 4;
+    $featuredPost = $showFeatured ? $posts->first() : null;
+    $gridPosts = $showFeatured ? $posts->slice(1) : $posts;
 @endphp
 
 @extends('layouts.app')
@@ -50,30 +55,20 @@
         :url="$canonical"
     />
 
-    <div class="no-bottom no-top posts-index-page" id="content">
+    <div class="no-bottom no-top posts-index-page ww-news-page" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-6">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li class="active">{{ __('Tin tức') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Tin tức') }}</h1>
-                        <p class="col-lg-10 lead">{{ __('Kiến tạo không gian xanh hướng tới tương lai bền vững!') }}</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-ww-page-banner
+            :title="__('Tin tức & Sự kiện')"
+            :subtitle="__('Cập nhật góc nhìn chuyên gia, chính sách môi trường, ESG, kiểm kê khí nhà kính và các hoạt động nổi bật của Viện GREECO.')"
+            :image="asset('assets/images/services/5.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
-        <section>
+        <section class="ww-service-grid-section">
             <div class="container">
-                @php
-                    $activeCategory = $activeCategory ?? '';
-                @endphp
-                <div class="posts-filter-bar mb-4">
+                <!-- Category Chips & Search Filter Bar -->
+                <div class="posts-filter-bar ww-posts-filter-bar mb-4">
                     <div class="posts-category-chips">
                         <a href="{{ website_route('posts.index', array_filter(['search' => $activeTag ?: null])) }}"
                             class="posts-cat-chip {{ $activeCategory === '' ? 'is-active' : '' }}">
@@ -108,7 +103,7 @@
                 </div>
 
                 @if ($hasActiveTag || $activeCategory !== '')
-                    <div class="posts-active-filter mb-4">
+                    <div class="posts-active-filter ww-active-filter mb-4">
                         <span>
                             {{ __('Đang lọc theo:') }}
                             @if ($activeCategory !== '')
@@ -125,49 +120,134 @@
                     </div>
                 @endif
 
-                <div class="row g-4">
-                    @if($posts->isNotEmpty())
-                        @foreach($posts as $post)
-                            @php
-                                $postImg = $post->thumbnail ? asset('storage/' . $post->thumbnail) : asset('assets/images/blog/' . (($loop->index % 6) + 1) . '.webp');
-                            @endphp
-                            <!-- post -->
+                <!-- Featured Spotlight Article (Page 1, Unfiltered) -->
+                @if ($featuredPost)
+                    @php
+                        $featuredImg = $featuredPost->thumbnail
+                            ? asset('storage/' . $featuredPost->thumbnail)
+                            : asset('assets/images/blog/1.webp');
+                        $featuredDate = ($featuredPost->published_at ?? $featuredPost->created_at)?->format('d/m/Y');
+                        $featuredExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($featuredPost->excerpt ?: $featuredPost->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                    @endphp
+                    <article class="ww-news-featured mb-4">
+                        <div class="row g-0 align-items-stretch">
                             <div class="col-lg-6">
-                                <div class="rounded-1 bg-light overflow-hidden blog-post-card">
-                                    <div class="row g-2 h-100">
-                                        <div class="col-sm-6">
-                                            <div class="blog-post-img-container relative">
-                                                <img src="{{ $postImg }}" width="1024" height="1024" class="blog-post-img" alt="{{ $post->title }}" loading="lazy" decoding="async">
-                                            </div>
-                                        </div>   
-                                        <div class="col-sm-6 relative">
-                                            <div class="p-30 pb-40">
-                                                <h4><a class="text-dark" href="{{ website_route('slug.show', $post->slug) }}">{{ $post->title }}</a></h4>
-                                                <div class="post-card-meta mb-2">
-                                                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                                                    <span>{{ number_format($post->views_count ?? 0) }} {{ __('lượt xem') }}</span>
-                                                </div>
-                                                <p class="mb-0 fs-14 text-muted">{{ Str::limit($post->excerpt, 120) }}</p>
-                                            </div>
-                                        </div>                             
+                                <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="ww-news-featured-media">
+                                    <img
+                                        src="{{ $featuredImg }}"
+                                        width="1024"
+                                        height="680"
+                                        class="ww-news-featured-img"
+                                        alt="{{ $featuredPost->title }}"
+                                        loading="eager"
+                                        decoding="async"
+                                    >
+                                    <span class="ww-news-featured-badge">{{ __('Nổi bật') }}</span>
+                                </a>
+                            </div>
+                            <div class="col-lg-6 d-flex flex-column justify-content-center">
+                                <div class="ww-news-featured-body">
+                                    <div class="ww-news-meta-row mb-2">
+                                        @if ($featuredPost->category)
+                                            <span class="ww-news-cat-pill">{{ $featuredPost->category->name }}</span>
+                                        @endif
+                                        @if ($featuredDate)
+                                            <span class="ww-news-date-text">
+                                                <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>{{ $featuredDate }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                    <h2 class="ww-news-featured-title">
+                                        <a href="{{ website_route('slug.show', $featuredPost->slug) }}">{{ $featuredPost->title }}</a>
+                                    </h2>
+                                    @if ($featuredExcerpt !== '')
+                                        <p class="ww-news-featured-excerpt">{{ Str::limit($featuredExcerpt, 210) }}</p>
+                                    @endif
+                                    <div>
+                                        <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="ww-pill-btn">
+                                            <span>{{ __('Đọc bài viết') }}</span>
+                                            <span class="ww-pill-btn__icon" aria-hidden="true">
+                                                <i class="fa-solid fa-arrow-right"></i>
+                                            </span>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </article>
+                @endif
+
+                <!-- 3-Column News Card Grid -->
+                <div class="row g-4">
+                    @if($posts->isNotEmpty())
+                        @foreach($gridPosts as $post)
+                            @php
+                                $postImg = $post->thumbnail
+                                    ? asset('storage/' . $post->thumbnail)
+                                    : asset('assets/images/blog/' . (($loop->index % 6) + 1) . '.webp');
+                                $postDate = ($post->published_at ?? $post->created_at)?->format('d/m/Y');
+                                $postExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($post->excerpt ?: $post->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                            @endphp
+                            <div class="col-lg-4 col-md-6">
+                                <article class="ww-news-card h-100">
+                                    <a href="{{ website_route('slug.show', $post->slug) }}" class="ww-news-card-media">
+                                        <img
+                                            src="{{ $postImg }}"
+                                            width="640"
+                                            height="480"
+                                            class="ww-news-card-img"
+                                            alt="{{ $post->title }}"
+                                            loading="lazy"
+                                            decoding="async"
+                                        >
+                                    </a>
+                                    <div class="ww-news-card-body">
+                                        <div class="ww-news-meta-row mb-2">
+                                            @if ($post->category)
+                                                <span class="ww-news-cat-pill">{{ $post->category->name }}</span>
+                                            @endif
+                                            @if ($postDate)
+                                                <span class="ww-news-date-text">{{ $postDate }}</span>
+                                            @endif
+                                        </div>
+                                        <h3 class="ww-news-card-title">
+                                            <a href="{{ website_route('slug.show', $post->slug) }}">{{ $post->title }}</a>
+                                        </h3>
+                                        @if ($postExcerpt !== '')
+                                            <p class="ww-news-card-excerpt">{{ Str::limit($postExcerpt, 125) }}</p>
+                                        @endif
+                                        <div class="ww-news-card-footer">
+                                            <a href="{{ website_route('slug.show', $post->slug) }}" class="ww-news-read-more">
+                                                <span>{{ __('Xem chi tiết') }}</span>
+                                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
                         @endforeach
                     @else
-                        <div class="col-12 text-center py-5">
-                            <p class="text-muted">{{ __('Đang cập nhật danh sách bài viết...') }}</p>
+                        <div class="col-12">
+                            <div class="ww-news-empty text-center py-5">
+                                <i class="fa-regular fa-newspaper mb-3" aria-hidden="true"></i>
+                                <h3 class="h5 fw-bold text-dark mb-2">{{ __('Đang cập nhật danh sách bài viết...') }}</h3>
+                                @if ($hasActiveTag || $activeCategory !== '')
+                                    <a href="{{ website_route('posts.index') }}" class="ww-pill-btn mt-2">
+                                        <span>{{ __('Xem tất cả tin tức') }}</span>
+                                        <span class="ww-pill-btn__icon" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
                     @endif
 
                     @if($posts->hasPages())
-                        <div class="col-lg-12 pt-4 d-flex justify-content-center">
+                        <div class="col-lg-12 pt-4 d-flex justify-content-center ww-pagination-wrap">
                             {{ $posts->links() }}
                         </div>
                     @endif
                 </div>
             </div>
         </section>
-        
     </div>
 @endsection

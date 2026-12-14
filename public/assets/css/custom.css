@@ -4012,6 +4012,11 @@ button, input, select, textarea,
     font-family: "Montserrat", "Be Vietnam Pro", system-ui, -apple-system, sans-serif !important;
 }
 
+body {
+    font-weight: 400 !important;
+    color: #000000;
+}
+
 /* Reusable WinWin Signature Pill CTA Button */
 .ww-pill-btn {
     display: inline-flex;
@@ -5474,14 +5479,22 @@ header.header-mobile.menu-open #mainmenu li ul li a {
     padding: 112px 0 36px !important;
 }
 
+/* Override theme style.css mobile rule `nav { height: 0; }` on breadcrumbs & language switcher */
+nav.ww-page-breadcrumb,
+nav.language-switcher {
+    height: auto !important;
+    float: none !important;
+}
+
 .ww-page-breadcrumb {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
     font-size: 0.86rem;
-    color: #94a3b8;
-    margin-bottom: 18px;
+    line-height: 1.5;
+    color: #64748b;
+    margin-bottom: 16px;
 }
 
 .ww-crumb-home,
@@ -6038,21 +6051,71 @@ header.header-mobile.menu-open #mainmenu li ul li a {
 .ww-article-card {
     background: #ffffff;
     border: 1px solid #e6edf5;
-    border-radius: 20px;
+    border-radius: 18px;
     box-shadow: 0 10px 30px rgba(0, 82, 156, 0.05);
-    padding: 38px 40px;
+    padding: 28px 32px;
 }
 
 .ww-article-lead {
     background: #f0f6fc;
     border-left: 4px solid var(--ww-primary);
     border-radius: 0 12px 12px 0;
-    padding: 18px 22px;
-    color: #0f172a;
-    font-size: 1.04rem;
-    line-height: 1.72;
+    padding: 15px 18px;
+    color: #000000;
+    font-size: 0.98rem;
+    line-height: 1.68;
     font-weight: 500;
-    margin-bottom: 28px;
+    margin-bottom: 22px;
+}
+
+/* Crisp Black Readable Article Typography */
+.ww-article-page .post-text,
+.ww-article-page .post-text p,
+.ww-article-page .post-text li,
+.ww-article-page .post-text span,
+.service-content,
+.service-content p,
+.service-content li,
+.project-content,
+.project-content p,
+.project-content li {
+    color: #000000 !important;
+    font-weight: 400;
+}
+
+.ww-article-page .post-text strong,
+.ww-article-page .post-text b,
+.service-content strong,
+.project-content strong {
+    color: #000000 !important;
+    font-weight: 700 !important;
+}
+
+.ww-article-page .post-text {
+    font-size: 1rem !important;
+    line-height: 1.7 !important;
+}
+
+.ww-article-page .post-text p {
+    margin-bottom: 0.95rem !important;
+    line-height: 1.7 !important;
+}
+
+.ww-article-page .post-text ul,
+.ww-article-page .post-text ol {
+    margin-top: 0.5rem;
+    margin-bottom: 1rem;
+    padding-left: 1.35rem;
+}
+
+.ww-article-page .post-text li {
+    margin-bottom: 0.45rem !important;
+    line-height: 1.65 !important;
+}
+
+.ww-news-featured-excerpt,
+.ww-news-card-excerpt {
+    color: #000000 !important;
 }
 
 /* Article Rich-Text Typography & TOC synced to WinWin Cobalt Blue */
@@ -6128,17 +6191,28 @@ header.header-mobile.menu-open #mainmenu li ul li a {
     flex-shrink: 0;
 }
 
+.ww-article-page .post-text .post-inline-hashtag,
+.service-content .post-inline-hashtag,
+.project-content .post-inline-hashtag,
+.post-inline-hashtag {
+    color: var(--ww-primary, #00529C) !important;
+    font-weight: 700 !important;
+    display: inline-block;
+    margin-right: 4px;
+}
+
+.tag-pill,
 .ww-tag-pill {
     display: inline-block;
     background: #f1f5f9;
-    color: #334155 !important;
-    font-size: 0.8rem;
-    font-weight: 600;
+    color: var(--ww-primary, #00529C) !important;
+    font-size: 0.82rem;
+    font-weight: 700 !important;
     padding: 6px 14px;
     border-radius: 9999px;
     text-decoration: none !important;
     margin: 0 4px 8px 0;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #dbe7f4;
     transition: all 0.2s ease;
 }
 
@@ -6249,60 +6323,90 @@ header.header-mobile.menu-open #mainmenu li ul li a {
 }
 
 @media (max-width: 767px) {
+    .ww-page-breadcrumb {
+        font-size: 0.8rem;
+        gap: 6px;
+        margin-bottom: 12px !important;
+    }
+
     .ww-news-featured-media {
-        min-height: 210px;
+        min-height: 200px;
     }
 
     .ww-news-featured-body {
-        padding: 20px 18px 22px;
+        padding: 18px 16px 20px;
     }
 
     .ww-news-card-body {
-        padding: 16px 16px 18px;
+        padding: 15px 15px 16px;
     }
 
     .ww-article-hero {
-        padding: 92px 0 24px !important;
+        padding: 86px 0 20px !important;
+    }
+
+    .ww-article-hero-inner .ww-news-cat-pill {
+        margin-bottom: 10px !important;
     }
 
     .ww-article-title {
-        font-size: 1.38rem !important;
-        line-height: 1.34 !important;
+        font-size: 1.32rem !important;
+        line-height: 1.35 !important;
+        margin-bottom: 12px !important;
     }
 
     .ww-article-meta {
         font-size: 0.78rem;
         padding: 8px 12px;
-        border-radius: 12px;
+        border-radius: 10px;
+        width: 100%;
     }
 
     .ww-article-body-section {
-        padding: 24px 0 44px !important;
+        padding: 18px 0 40px !important;
     }
 
     .ww-article-card {
-        padding: 18px 15px;
+        padding: 16px 14px;
         border-radius: 14px;
     }
 
     .ww-article-lead {
-        padding: 14px 16px;
-        font-size: 0.94rem;
+        padding: 12px 14px;
+        font-size: 0.92rem;
         line-height: 1.6;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
+    }
+
+    .ww-article-page .post-text {
+        font-size: 0.94rem !important;
+        line-height: 1.65 !important;
+    }
+
+    .ww-article-page .post-text p {
+        margin-bottom: 0.82rem !important;
+        line-height: 1.65 !important;
+        text-align: left !important;
+    }
+
+    .ww-article-page .post-text li {
+        margin-bottom: 0.38rem !important;
+        line-height: 1.6 !important;
     }
 
     .ww-article-page .post-text h2 {
-        font-size: 1.25rem;
-        margin-top: 24px;
+        font-size: 1.2rem !important;
+        margin-top: 20px !important;
+        margin-bottom: 10px !important;
     }
 
     .ww-article-page .post-text h3 {
-        font-size: 1.1rem;
-        margin-top: 18px;
+        font-size: 1.06rem !important;
+        margin-top: 16px !important;
+        margin-bottom: 8px !important;
     }
 
     .ww-sidebar-card {
-        padding: 18px 16px;
+        padding: 16px 14px;
     }
 }

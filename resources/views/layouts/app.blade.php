@@ -407,6 +407,41 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                     fetch(ctaEndpoint, { method: 'POST', body: formData, keepalive: true }).catch(function() {});
                 }
             }, true);
+
+            // Global hashtag bolding across the entire website (#GREECO, #ESG, #NetZero, ...)
+            var mainContent = document.getElementById('main-content');
+            if (mainContent) {
+                var hashtagRegex = /#[\p{L}\p{N}_-]+/gu;
+                var walker = document.createTreeWalker(mainContent, NodeFilter.SHOW_TEXT, null);
+                var textNodes = [];
+                var currentNode;
+
+                while ((currentNode = walker.nextNode())) {
+                    if (currentNode.parentElement && currentNode.parentElement.closest('code, pre, script, style, input, textarea, select, option, button, .post-inline-hashtag')) {
+                        continue;
+                    }
+                    if (hashtagRegex.test(currentNode.nodeValue || '')) {
+                        hashtagRegex.lastIndex = 0;
+                        textNodes.push(currentNode);
+                    }
+                }
+
+                textNodes.forEach(function (node) {
+                    var frag = document.createDocumentFragment();
+                    var parts = (node.nodeValue || '').split(/(#[\p{L}\p{N}_-]+)/gu);
+                    parts.forEach(function (part) {
+                        if (/^#[\p{L}\p{N}_-]+$/u.test(part)) {
+                            var span = document.createElement('span');
+                            span.className = 'post-inline-hashtag';
+                            span.textContent = part;
+                            frag.appendChild(span);
+                        } else if (part) {
+                            frag.appendChild(document.createTextNode(part));
+                        }
+                    });
+                    node.parentNode.replaceChild(frag, node);
+                });
+            }
         });
     </script>
     <script>

@@ -247,14 +247,22 @@ class EduQuizTest extends TestCase
         ]);
         $first = $this->join($room);
         $this->getJson(route('eduquiz.state', $room->pin))->assertJsonPath('questions.0.multiple', true)
-            ->assertJsonPath('questions.0.correct', null);
+            ->assertJsonPath('questions.0.correct', null)
+            ->assertJsonPath('review', []);
         $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 0, 'choices' => [2]])->assertNoContent();
         $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 0, 'choices' => [2, 0]])->assertNoContent();
         $this->getJson(route('eduquiz.state', $room->pin))->assertJsonPath('questions.0.choices', [0, 2]);
         $this->travel(61)->seconds();
         $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 0, 'choices' => []])->assertConflict();
         app(Play::class)->expireDue();
-        $this->getJson(route('eduquiz.state', $room->pin))->assertJsonPath('result.score', 1)->assertJsonPath('result.elapsed_seconds', 60)->assertJsonPath('retry', true);
+        $this->getJson(route('eduquiz.state', $room->pin))
+            ->assertJsonPath('result.score', 1)
+            ->assertJsonPath('result.elapsed_seconds', 60)
+            ->assertJsonPath('retry', true)
+            ->assertJsonPath('review.0.choices', [0, 2])
+            ->assertJsonPath('review.0.correct', [0, 2])
+            ->assertJsonPath('review.0.isCorrect', true)
+            ->assertJsonPath('review.0.explanation', 'Lời giải');
 
         $response = $this->postJson(route('eduquiz.retry', $room->pin))->assertNoContent();
         $this->withCookie('eduquiz_'.$room->pin, $first);
@@ -456,8 +464,9 @@ class EduQuizTest extends TestCase
             ],
         ]);
 
-        // Learner A: 2/2 (100%)
+        // Learner A: cannot skip Q1 to answer Q2 directly; must answer Q1 first
         $this->join($room, ['name' => 'Học viên A', 'email' => 'a@example.test', 'job_title' => 'Chuyên viên', 'company' => 'Công ty A']);
+        $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 1, 'choices' => [0]])->assertConflict();
         $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 0, 'choices' => [1]])->assertNoContent();
         $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 1, 'choices' => [0]])->assertNoContent();
         $this->postJson(route('eduquiz.submit', $room->pin))->assertNoContent();

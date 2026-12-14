@@ -121,6 +121,13 @@ class Play
                 }
 
                 abort_if($previous, 409, 'Bạn đã gửi đáp án cho câu này.');
+            } elseif ($position > 0) {
+                $previousAnswer = $attempt->answers()->where('position', $position - 1)->first();
+                abort_unless(
+                    $previousAnswer && ! empty($previousAnswer->choices),
+                    409,
+                    'Hãy hoàn thành câu trước trước khi làm câu tiếp theo.',
+                );
             }
 
             $question = $room->questions[$position] ?? null;

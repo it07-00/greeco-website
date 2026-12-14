@@ -93,6 +93,7 @@ function startArena(root) {
     let state;
     let renderKey;
     let questionIndex = 0;
+    let initializedIndex = false;
     let deadline;
     let saving = false;
     let busy = false;
@@ -110,6 +111,21 @@ function startArena(root) {
 
     function secondsLeft() {
         return deadline === null ? null : Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+    }
+
+    function currentSelfChoices() {
+        const q = state?.questions?.[questionIndex];
+        if (!q) return [];
+        return selfChoices.get(q.position) ?? q.choices ?? [];
+    }
+
+    function syncSelfButtons() {
+        if (host || state?.mode !== 'self' || state?.phase !== 'open') return;
+        const answered = currentSelfChoices().length > 0;
+        const nextBtn = actions.querySelector('[data-action="next-question"]');
+        const submitBtn = actions.querySelector('[data-action="submit"]');
+        if (nextBtn) nextBtn.disabled = busy || !answered;
+        if (submitBtn) submitBtn.disabled = busy || !answered;
     }
 
     function clock() {
@@ -210,13 +226,62 @@ function startArena(root) {
 
         if (state.phase === 'finished') {
             const result = state.result;
+            const pct = result && result.total > 0 ? Math.round((100 * result.score) / result.total) : null;
             board.append(placeholder(
                 'Đã hoàn thành',
                 result
-                    ? 'Bạn trả lời đúng ' + result.score + '/' + result.total + ' câu.'
+                    ? 'Bạn trả lời đúng ' + result.score + '/' + result.total + ' câu' + (pct !== null ? ' (' + pct + '%).' : '.')
                     : 'Kết quả đã được ghi nhận.',
                 result ? result.score + '/' + result.total + ' điểm' : undefined,
             ));
+            if (!host && state.review?.length) {
+                const reviewWrap = element('section', 'review-section');
+                reviewWrap.append(element('h2', 'review-heading', 'Xem lại bài làm & đáp án đúng'));
+                const list = element('div', 'review-list');
+                state.review.forEach((item) => {
+                    const card = element('article', 'review-card ' + (item.isCorrect ? 'is-correct' : item.answered ? 'is-wrong' : 'is-unanswered'));
+                    const head = element('div', 'review-card-head');
+                    head.append(
+                        element('span', 'review-qnum', 'Câu ' + (item.position + 1) + '/' + state.total),
+                        element(
+                            'span',
+                            'review-status ' + (item.isCorrect ? 'high' : item.answered ? 'low' : 'muted'),
+                            item.isCorrect ? 'Đúng' : item.answered ? 'Sai' : 'Chưa trả lời',
+                        ),
+                    );
+                    card.append(head, element('h3', 'review-prompt', item.prompt));
+                    if (item.image) {
+                        const img = element('img', 'review-image');
+                        img.src = item.image;
+                        img.alt = 'Ảnh minh họa câu ' + (item.position + 1);
+                        card.append(img);
+                    }
+                    const opts = element('ul', 'review-options');
+                    item.options.forEach((text, index) => {
+                        const picked = item.choices.includes(index);
+                        const isRight = item.correct.includes(index);
+                        const li = element('li', 'review-option'
+                            + (isRight ? ' is-right' : '')
+                            + (picked && !isRight ? ' is-picked-wrong' : ''));
+                        li.append(element('span', 'review-opt-text', letter(index) + '. ' + text));
+                        if (picked && isRight) {
+                            li.append(element('span', 'review-tag right', 'Bạn chọn · Đúng'));
+                        } else if (isRight) {
+                            li.append(element('span', 'review-tag right', 'Đáp án đúng'));
+                        } else if (picked) {
+                            li.append(element('span', 'review-tag wrong', 'Bạn chọn'));
+                        }
+                        opts.append(li);
+                    });
+                    card.append(opts);
+                    if (item.explanation) {
+                        card.append(element('p', 'review-explanation', 'Giải thích: ' + item.explanation));
+                    }
+                    list.append(card);
+                });
+                reviewWrap.append(list);
+                board.append(reviewWrap);
+            }
             if (host && state.mode === 'live') actions.append(button('Bảng xếp hạng', 'leaders'));
             if (host && state.analytics) actions.append(button('Phổ điểm & Tỉ lệ đúng từng câu', 'analytics'));
             if (state.retry) actions.append(button('Làm lại (' + (state.attemptLimit - state.attempt) + ' lượt còn lại)', 'retry', 'primary'));
@@ -245,9 +310,17 @@ function startArena(root) {
             actions.append(button('Kết thúc phiên', 'finish', 'danger'));
         } else if (selfPaced && state.phase === 'open') {
             const hasNext = questionIndex + 1 < state.questions.length;
+            const answered = currentSelfChoices().length > 0;
             if (questionIndex > 0) actions.append(button('Quay lại', 'previous-question'));
-            if (hasNext) actions.append(button('Tiếp theo', 'next-question', 'primary'));
-            actions.append(button('Nộp bài', 'submit', hasNext ? 'quiet' : 'primary'));
+            if (hasNext) {
+                const nextBtn = button('Tiếp theo', 'next-question', 'primary');
+                nextBtn.disabled = !answered;
+                actions.append(nextBtn);
+            } else {
+                const submitBtn = button('Nộp bài', 'submit', 'primary');
+                submitBtn.disabled = !answered;
+                actions.append(submitBtn);
+            }
         }
     }
 
@@ -359,10 +432,16 @@ function startArena(root) {
         if (state?.questions[0]?.position !== incoming.questions[0]?.position) chartOpen = false;
         if (state?.attempt !== incoming.attempt) {
             questionIndex = 0;
+            initializedIndex = false;
             selfChoices.clear();
             pending.clear();
         }
         state = incoming;
+        if (!host && state.mode === 'self' && state.phase === 'open' && !initializedIndex && state.questions.length) {
+            const firstUnanswered = state.questions.findIndex((q) => !q.choices || q.choices.length === 0);
+            questionIndex = firstUnanswered === -1 ? state.questions.length - 1 : firstUnanswered;
+            initializedIndex = true;
+        }
         if (host && state.phase === 'finished' && state.analytics && !autoOpenedAnalytics) {
             analyticsOpen = true;
             autoOpenedAnalytics = true;
@@ -441,6 +520,7 @@ function startArena(root) {
         // Keep the last local selection even after autosave removes it from the queue.
         selfChoices.set(position, choices);
         pending.set(position, choices);
+        syncSelfButtons();
         message('Đang lưu lựa chọn…');
         void flush();
     }
@@ -471,6 +551,7 @@ function startArena(root) {
             busy = false;
             actions.querySelectorAll('button').forEach((node) => { node.disabled = false; });
             clock();
+            syncSelfButtons();
         }
     }
 
@@ -494,9 +575,19 @@ function startArena(root) {
         if (action === 'send') return;
         if (action === 'previous-question' || action === 'next-question') {
             if (busy) return;
+            if (action === 'next-question' && currentSelfChoices().length === 0) {
+                toast('Hãy chọn đáp án cho câu hiện tại trước khi qua câu tiếp theo.', 'warning');
+                message('Hãy chọn đáp án cho câu hiện tại trước khi qua câu tiếp theo.', true);
+                return;
+            }
+            if (action === 'next-question' && pending.size) {
+                await flush();
+                if (pending.size) return;
+            }
             questionIndex += action === 'next-question' ? 1 : -1;
             render();
             clock();
+            syncSelfButtons();
             const heading = board.querySelector('h2');
             heading.tabIndex = -1;
             heading.focus();

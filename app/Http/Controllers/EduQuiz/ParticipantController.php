@@ -107,6 +107,26 @@ class ParticipantController
             ];
         }
 
+        $review = [];
+        if ($phase === 'finished') {
+            $allAnswers = $attempt->answers()->get()->keyBy('position');
+            foreach ($room->questions as $position => $question) {
+                $answer = $allAnswers->get($position);
+                $choices = $answer ? array_values($answer->choices ?? []) : [];
+                $review[] = [
+                    'position' => $position,
+                    'prompt' => $question['prompt'],
+                    'options' => array_column($question['options'], 'text'),
+                    'image' => $question['image'] ? route('eduquiz.image', [$room->pin, $position]) : null,
+                    'choices' => $choices,
+                    'correct' => array_keys(array_filter(array_column($question['options'], 'correct'))),
+                    'isCorrect' => $answer ? (bool) $answer->correct : false,
+                    'answered' => count($choices) > 0,
+                    'explanation' => $question['explanation'] ?? null,
+                ];
+            }
+        }
+
         return $this->private(response()->json([
             'phase' => $phase,
             'mode' => $room->mode,
@@ -116,6 +136,7 @@ class ParticipantController
             'pausedSeconds' => $phase === 'paused' ? $room->paused_seconds : null,
             'now' => now()->toIso8601String(),
             'questions' => $questions,
+            'review' => $review,
             'result' => $attempt->finished_at ? $attempt->result?->only('score', 'total', 'elapsed_seconds') : null,
             'attempt' => $attempt->attempt,
             'attemptLimit' => $room->attempt_limit,
@@ -166,9 +187,12 @@ class ParticipantController
 
     public function image(Request $request, Room $room, int $position)
     {
-        abort_unless($this->play->attempt($room, $this->token($request, $room)), 403);
+        $attempt = $this->play->attempt($room, $this->token($request, $room));
+        abort_unless($attempt, 403);
         abort_unless(
-            $room->mode === 'self' || ($room->current === $position && ! in_array($room->phase(), ['lobby', 'finished'], true)),
+            $room->mode === 'self'
+                || $attempt->finished_at !== null
+                || ($room->current === $position && ! in_array($room->phase(), ['lobby', 'finished'], true)),
             404,
         );
         $path = $room->questions[$position]['image'] ?? null;

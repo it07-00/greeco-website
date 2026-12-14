@@ -66,45 +66,28 @@ class QaPortalTest extends TestCase
         $this->assertDatabaseCount('qa_questions', 0);
     }
 
-    public function test_only_public_answered_questions_appear_and_contact_info_stays_private(): void
+    public function test_qa_page_keeps_submitted_questions_private_and_shows_form_only(): void
     {
-        QaQuestion::query()->create([
-            'code' => 'HD-20261210-PUB1',
-            'sender_name' => 'Lê Hoàng',
-            'company_name' => 'Công ty ABC',
-            'industrial_park' => 'KCN Cát Lái',
-            'phone' => '0988777666',
-            'email' => 'secret@abc.vn',
-            'topic' => 'esg',
-            'title' => 'Tiêu chuẩn lập báo cáo ESG cho doanh nghiệp xuất khẩu',
-            'question' => 'Doanh nghiệp xuất khẩu sang EU nên áp dụng khung báo cáo ESG nào?',
-            'answer' => 'Doanh nghiệp nên tham khảo chuẩn GRI kết hợp ESRS để đáp ứng yêu cầu đối tác EU.',
-            'answered_by' => 'TS. Chuyên gia GREECO',
-            'answered_at' => now(),
-            'status' => 'answered',
-            'is_public' => true,
-        ]);
-
         QaQuestion::query()->create([
             'code' => 'HD-20261210-PRV1',
             'sender_name' => 'Trần Bình',
             'company_name' => 'Công ty XYZ',
             'phone' => '0911222333',
+            'email' => 'secret@xyz.vn',
             'topic' => 'esg',
-            'title' => 'Câu hỏi riêng tư chưa duyệt công khai',
-            'question' => 'Nội dung câu hỏi nội bộ chưa được duyệt công khai.',
+            'title' => 'Câu hỏi riêng tư doanh nghiệp',
+            'question' => 'Nội dung câu hỏi nội bộ.',
             'status' => 'pending',
             'is_public' => false,
         ]);
 
         $this->get(route('qa.index'))
             ->assertOk()
-            ->assertSee('Tiêu chuẩn lập báo cáo ESG cho doanh nghiệp xuất khẩu')
-            ->assertSee('Doanh nghiệp nên tham khảo chuẩn GRI kết hợp ESRS')
-            ->assertSee('KCN Cát Lái')
-            ->assertDontSee('0988777666')
-            ->assertDontSee('secret@abc.vn')
-            ->assertDontSee('Câu hỏi riêng tư chưa duyệt công khai');
+            ->assertSee('Đặt câu hỏi cho Chuyên gia GREECO')
+            ->assertDontSee('Thư viện giải đáp')
+            ->assertDontSee('0911222333')
+            ->assertDontSee('secret@xyz.vn')
+            ->assertDontSee('Câu hỏi riêng tư doanh nghiệp');
     }
 
     public function test_admin_can_access_qa_questions_resource(): void

@@ -75,18 +75,18 @@
         }
 
         .qa-submit-btn {
-            background: #1f8a45;
-            border-color: #1f8a45;
+            background: var(--ww-primary, #00529C);
+            border-color: var(--ww-primary, #00529C);
             color: #ffffff !important;
             font-weight: 700;
-            padding: 12px 22px;
-            border-radius: 10px;
+            padding: 13px 24px;
+            border-radius: 9999px;
             transition: all 0.2s ease;
         }
 
         .qa-submit-btn:hover {
-            background: #176b35;
-            border-color: #176b35;
+            background: var(--ww-accent, #F58220);
+            border-color: var(--ww-accent, #F58220);
         }
 
         .qa-success-box {
@@ -249,29 +249,18 @@
     <div class="no-bottom no-top qa-portal-page" id="content">
         <div id="top"></div>
 
-        <section id="subheader" class="relative">
-            <div class="container relative z-index-1000">
-                <div class="row">
-                    <div class="col-lg-8">
-                        <ul class="crumb">
-                            <li><a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a></li>
-                            <li class="active">{{ __('Hỏi đáp Chuyên gia') }}</li>
-                        </ul>
-                        <h1 class="text-uppercase">{{ __('Cổng Hỏi đáp Doanh nghiệp & KCN') }}</h1>
-                        <p class="col-lg-11 lead">
-                            {{ __('Gửi câu hỏi trực tiếp tới Hội đồng Chuyên gia Viện GREECO về kiểm kê khí nhà kính, ESG, tín chỉ carbon, EPR và pháp lý môi trường.') }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <x-ww-page-banner
+            :title="__('Cổng Hỏi đáp Doanh nghiệp & KCN')"
+            :subtitle="__('Gửi câu hỏi trực tiếp tới Hội đồng Chuyên gia Viện GREECO về kiểm kê khí nhà kính, ESG, tín chỉ carbon, EPR và pháp lý môi trường.')"
+            :image="asset('assets/images/services/5.webp')"
+            :breadcrumbs="$breadcrumbs"
+        />
 
-        <section class="py-5">
+        <section class="ww-service-grid-section">
             <div class="container">
-                <div class="row g-4 align-items-start">
-                    <!-- Left / Top on mobile: Ask a Question Form -->
-                    <div class="col-lg-5" id="qa-form-card">
-                        <div class="qa-card qa-form-sticky">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 col-xl-7" id="qa-form-card">
+                        <div class="qa-card">
                             <span class="qa-section-badge">
                                 <i class="fa-solid fa-comments"></i> {{ __('Gửi câu hỏi mới') }}
                             </span>
@@ -457,168 +446,6 @@
                                     <i class="fa-solid fa-paper-plane me-2"></i>{{ __('Gửi câu hỏi ngay') }}
                                 </button>
                             </form>
-                        </div>
-                    </div>
-
-                    <!-- Right / Below on mobile: Public Answered Q&A List -->
-                    <div class="col-lg-7">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                            <div>
-                                <span class="qa-section-badge mb-1">
-                                    <i class="fa-solid fa-book-open"></i> {{ __('Thư viện giải đáp') }}
-                                </span>
-                                <h2 class="h4 fw-bold text-dark mb-0">
-                                    {{ __('Câu hỏi đã được Chuyên gia GREECO giải đáp') }}
-                                    @if ($totalAnswered > 0)
-                                        <span class="text-success">({{ $totalAnswered }})</span>
-                                    @endif
-                                </h2>
-                            </div>
-                        </div>
-
-                        <!-- Filter & Search Bar -->
-                        <div class="posts-filter-bar mb-4">
-                            <div class="posts-category-chips">
-                                <a
-                                    href="{{ website_route('qa.index', array_filter(['search' => $search ?: null, 'kcn' => $prefilledKcn ?: null])) }}"
-                                    class="posts-cat-chip {{ $activeTopic === '' ? 'is-active' : '' }}"
-                                >
-                                    {{ __('Tất cả') }}
-                                </a>
-                                @foreach ($topics as $key => $label)
-                                    <a
-                                        href="{{ website_route('qa.index', array_filter(['topic' => $key, 'search' => $search ?: null, 'kcn' => $prefilledKcn ?: null])) }}"
-                                        class="posts-cat-chip {{ $activeTopic === $key ? 'is-active' : '' }}"
-                                    >
-                                        {{ __($label) }}
-                                    </a>
-                                @endforeach
-                            </div>
-
-                            <form method="GET" action="{{ website_route('qa.index') }}" class="posts-search-form">
-                                @if (app()->getLocale() === 'en')
-                                    <input type="hidden" name="lang" value="en">
-                                @endif
-                                @if ($activeTopic !== '')
-                                    <input type="hidden" name="topic" value="{{ $activeTopic }}">
-                                @endif
-                                @if ($prefilledKcn !== '')
-                                    <input type="hidden" name="kcn" value="{{ $prefilledKcn }}">
-                                @endif
-                                <input
-                                    type="search"
-                                    name="search"
-                                    value="{{ $search }}"
-                                    placeholder="{{ __('Tìm câu hỏi đã giải đáp...') }}"
-                                    class="posts-search-input"
-                                >
-                                <button type="submit" class="posts-search-btn" aria-label="{{ __('Tìm kiếm') }}">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                </button>
-                            </form>
-                        </div>
-
-                        @if ($questions->isNotEmpty())
-                            <div id="qa-public-accordion">
-                                @foreach ($questions as $index => $item)
-                                    @php
-                                        $collapseId = 'qa-collapse-' . $item->id;
-                                        $isOpen = $index === 0;
-                                    @endphp
-                                    <article class="qa-item-card">
-                                        <button
-                                            type="button"
-                                            class="qa-item-header"
-                                            data-bs-toggle="collapse"
-                                            data-bs-target="#{{ $collapseId }}"
-                                            aria-expanded="{{ $isOpen ? 'true' : 'false' }}"
-                                            aria-controls="{{ $collapseId }}"
-                                        >
-                                            <div>
-                                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                                    <span class="qa-topic-pill">{{ __($item->topic_label) }}</span>
-                                                    @if ($item->industrial_park)
-                                                        <span class="qa-kcn-pill">
-                                                            <i class="fa-solid fa-industry"></i> {{ $item->industrial_park }}
-                                                        </span>
-                                                    @endif
-                                                    @if ($item->is_featured)
-                                                        <span class="badge bg-warning text-dark">{{ __('Nổi bật') }}</span>
-                                                    @endif
-                                                </div>
-                                                <h3 class="qa-item-title">{{ $item->title }}</h3>
-                                            </div>
-                                            <i class="fa-solid fa-chevron-down qa-item-chevron" aria-hidden="true"></i>
-                                        </button>
-
-                                        <div
-                                            id="{{ $collapseId }}"
-                                            class="collapse {{ $isOpen ? 'show' : '' }}"
-                                            data-bs-parent="#qa-public-accordion"
-                                        >
-                                            <div class="qa-item-body">
-                                                <div class="qa-question-box">
-                                                    <strong class="d-block small text-muted mb-1">{{ __('Câu hỏi từ doanh nghiệp:') }}</strong>
-                                                    {{ $item->question }}
-                                                </div>
-
-                                                <div class="qa-answer-box">
-                                                    <div class="qa-answer-label">
-                                                        <span>
-                                                            <i class="fa-solid fa-user-tie me-1"></i>
-                                                            {{ $item->answered_by ?: __('Hội đồng Chuyên gia GREECO') }}
-                                                        </span>
-                                                        @if ($item->answered_at)
-                                                            <span class="text-muted fw-normal">
-                                                                {{ $item->answered_at->format('d/m/Y') }}
-                                                            </span>
-                                                        @endif
-                                                    </div>
-                                                    <div class="qa-answer-content">
-                                                        {!! nl2br(e($item->answer)) !!}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </article>
-                                @endforeach
-                            </div>
-
-                            @if ($questions->hasPages())
-                                <div class="mt-4 d-flex justify-content-center">
-                                    {{ $questions->links('pagination::bootstrap-5') }}
-                                </div>
-                            @endif
-                        @else
-                            <div class="qa-card text-center py-5">
-                                <i class="fa-regular fa-comments text-success mb-3" style="font-size: 2.5rem;"></i>
-                                <h3 class="h5 fw-bold text-dark mb-2">{{ __('Chưa có câu hỏi công khai nào phù hợp') }}</h3>
-                                <p class="small mb-3 mx-auto" style="max-width: 460px;">
-                                    {{ __('Hãy gửi câu hỏi của doanh nghiệp bạn ở biểu mẫu bên cạnh — Hội đồng Chuyên gia GREECO sẽ trực tiếp giải đáp và chia sẻ các nội dung hữu ích tại đây.') }}
-                                </p>
-                                @if ($activeTopic !== '' || $search !== '')
-                                    <a href="{{ website_route('qa.index') }}" class="btn btn-outline-success btn-sm rounded-pill px-4">
-                                        {{ __('Xem tất cả chủ đề') }}
-                                    </a>
-                                @endif
-                            </div>
-                        @endif
-
-                        <!-- Engagement CTA Banner: guide KCN visitors deeper into GREECO website -->
-                        <div class="qa-card mt-4" style="background: linear-gradient(135deg, #0f2c28 0%, #17443d 100%); border: none;">
-                            <div class="row align-items-center g-3">
-                                <div class="col-md-8">
-                                    <h3 class="h5 fw-bold text-white mb-1">{{ __('Cần đào tạo In-house hoặc tư vấn chuyên sâu cho KCN?') }}</h3>
-                                    <p class="small mb-0" style="color: rgba(255,255,255,0.85) !important;">
-                                        {{ __('Khám phá các chương trình đào tạo ISO, Kiểm kê Khí nhà kính, ESG và hệ thống văn bản pháp luật mới nhất tại Viện GREECO.') }}
-                                    </p>
-                                </div>
-                                <div class="col-md-4 text-md-end">
-                                    <a href="{{ website_route('services.dao-tao') }}" class="btn btn-light fw-bold text-success rounded-pill px-4 py-2">
-                                        {{ __('Xem khóa học') }} <i class="fa-solid fa-arrow-right ms-1"></i>
-                                    </a>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>

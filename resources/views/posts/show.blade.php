@@ -56,53 +56,32 @@
     <div class="no-bottom no-top posts-show-page greeco-article-page" id="content">
         <div id="top"></div>
 
-        <!-- Dark Forest Teal 2-Column Split Hero -->
-        <section class="greeco-editorial-hero greeco-editorial-hero--article no-top no-bottom">
+        <!-- Clean Editorial Article Header (Bao Chau-inspired, No Cover Image) -->
+        <section class="greeco-article-header no-top no-bottom">
             <div class="greeco-article-container">
-                <div class="greeco-editorial-hero-grid {{ $post->thumbnail && $post->content_type !== 'pdf' ? '' : 'greeco-editorial-hero-grid--single' }}">
-                    <div class="greeco-editorial-hero-copy">
-                        <nav class="greeco-hero-breadcrumb" aria-label="{{ __('Đường dẫn') }}">
-                            <a href="{{ website_route('home') }}">{{ __('Trang chủ') }}</a>
-                            <span aria-hidden="true">/</span>
-                            <a href="{{ website_route('posts.index') }}">{{ __('Tin tức') }}</a>
-                            @if ($post->category)
-                                <span aria-hidden="true">/</span>
-                                <a href="{{ website_route('posts.index', ['category' => $post->category->slug]) }}">{{ $post->category->name }}</a>
-                            @endif
-                        </nav>
-
-                        <span class="greeco-news-cat-pill mb-3">{{ $subheaderLabel }}</span>
-
-                        <h1 class="greeco-editorial-hero-title greeco-article-hero-h1">{{ $post->title }}</h1>
-
-                        @if($post->excerpt)
-                            <p class="greeco-editorial-hero-lead">{{ $post->excerpt }}</p>
-                        @endif
-
-                        <div class="post-detail-meta greeco-article-meta">
-                            @if($post->published_at)
-                                <span class="post-detail-meta__item">
-                                    <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-                                    <time datetime="{{ $post->published_at->format('Y-m-d') }}">{{ $post->published_at->format('d/m/Y') }}</time>
-                                </span>
-                            @endif
-                            <span class="post-detail-meta__item">
-                                <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                                <span>{{ $readTime }} {{ __('phút đọc') }}</span>
-                            </span>
-                        </div>
-                    </div>
-
-                    @if($post->thumbnail && $post->content_type !== 'pdf')
-                        <div class="greeco-editorial-hero-media greeco-editorial-hero-media--natural">
-                            <img
-                                src="{{ asset('storage/' . $post->thumbnail) }}"
-                                alt="{{ $post->title }}"
-                                loading="eager"
-                                decoding="async"
-                            >
-                        </div>
+                <div class="greeco-bc-header-inner">
+                    @if ($post->category)
+                        <a href="{{ website_route('posts.index', ['category' => $post->category->slug]) }}" class="greeco-bc-cat-pill">
+                            {{ $subheaderLabel }}
+                        </a>
+                    @else
+                        <span class="greeco-bc-cat-pill">{{ $subheaderLabel }}</span>
                     @endif
+
+                    <h1 class="greeco-bc-title">{{ $post->title }}</h1>
+
+                    <div class="greeco-bc-meta-bar">
+                        @if($post->published_at)
+                            <span class="greeco-bc-meta-item">
+                                <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                                <time datetime="{{ $post->published_at->format('Y-m-d') }}">{{ $post->published_at->format('d/m/Y') }}</time>
+                            </span>
+                        @endif
+                        <span class="greeco-bc-meta-item">
+                            <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                            <span>{{ $readTime }} {{ __('phút đọc') }}</span>
+                        </span>
+                    </div>
                 </div>
             </div>
         </section>
@@ -116,6 +95,9 @@
 
                     <!-- Main Wide Reading Column -->
                     <article class="greeco-article-prose blog-read">
+                        @if($post->excerpt)
+                            <p class="greeco-bc-lead">{{ $post->excerpt }}</p>
+                        @endif
                         <div class="post-text">
                             @if($post->content_type === 'pdf' && $post->pdf_path)
                                 <!-- Desktop PDF Iframe Viewer -->

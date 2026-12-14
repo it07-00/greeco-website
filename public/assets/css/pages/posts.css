@@ -403,20 +403,15 @@
 }
 
 /* ==========================================================================
-   3. NEWS DETAIL — SPACIOUS LEFT STICKY TOC + WIDE UNBOXED PROSE
+   3. NEWS DETAIL — CLEAN BAO CHAU-INSPIRED HEADER + STICKY TOC + WIDE PROSE
    ========================================================================== */
 .greeco-article-page {
+    position: relative;
+    isolation: isolate;
     background: #ffffff;
 }
 
-.greeco-article-body-section {
-    position: relative;
-    isolation: isolate;
-    background: #ffffff !important;
-    padding: clamp(44px, 5vw, 72px) 0 clamp(56px, 6vw, 88px) !important;
-}
-
-.greeco-article-body-section::before {
+.greeco-article-page::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -430,9 +425,93 @@
     z-index: 0;
 }
 
-.greeco-article-body-section > .greeco-article-container {
+.greeco-article-header,
+.greeco-article-body-section,
+.greeco-related-section {
     position: relative;
     z-index: 1;
+}
+
+/* Clean Light Single-Column Article Header (No Cover Image) */
+.greeco-article-header {
+    background: transparent !important;
+    padding: 136px 0 0 !important;
+}
+
+.greeco-bc-header-inner {
+    text-align: left;
+}
+
+.greeco-bc-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(103, 181, 69, 0.65);
+    background: transparent;
+    color: #0F513E !important;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none !important;
+    box-shadow: 0 4px 10px -2px rgba(103, 181, 69, 0.22);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.greeco-bc-cat-pill:hover {
+    background: rgba(103, 181, 69, 0.08);
+    border-color: var(--greeco-primary, #67b545);
+    box-shadow: 0 6px 14px -2px rgba(103, 181, 69, 0.35);
+    color: #0B3B2E !important;
+}
+
+.greeco-bc-title {
+    font-size: clamp(1.625rem, 1.4375rem + 0.9375vw, 2.5rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -0.025em;
+    color: #0B3B2E !important;
+    margin: 20px 0 18px !important;
+    max-width: none;
+    text-align: left;
+}
+
+.greeco-bc-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.greeco-bc-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: #1e293b;
+}
+
+.greeco-bc-meta-item i {
+    color: var(--greeco-primary, #67b545);
+    font-size: 0.9rem;
+}
+
+.greeco-bc-lead {
+    font-size: 1rem;
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1.72;
+    color: #1e293b;
+    margin: 0 0 22px;
+}
+
+.greeco-article-body-section {
+    background: transparent !important;
+    padding: clamp(28px, 3vw, 40px) 0 clamp(56px, 6vw, 88px) !important;
 }
 
 .greeco-article-layout {
@@ -831,7 +910,11 @@
         gap: 24px;
     }
 
-    .greeco-article-body-section::before {
+    .greeco-article-header {
+        padding: 104px 0 0 !important;
+    }
+
+    .greeco-article-page::before {
         background-attachment: scroll;
         background-position: center 220px;
         background-size: 320px auto;

@@ -2,6 +2,11 @@
     $seoTitle = __('Viện Nghiên cứu và Phát triển Kinh tế Xanh - GREECO');
     $seoDescription = __('Viện Nghiên cứu và Phát triển Kinh tế Xanh (GREECO) - Đơn vị hàng đầu về chuyển giao công nghệ xanh, kinh tế tuần hoàn và ứng phó biến đổi khí hậu.');
     $canonical = website_route('home');
+    $keepTogether = static fn (string $text): string => str_replace(
+        ['giải pháp', 'tiến sĩ', 'giáo sư', 'chuyên gia', 'đầu ngành', 'doanh nghiệp', 'kinh tế xanh', 'Kinh tế Xanh', 'môi trường', 'bền vững', 'Net Zero', 'tuần hoàn', 'Tuần hoàn'],
+        ['giải&nbsp;pháp', 'tiến&nbsp;sĩ', 'giáo&nbsp;sư', 'chuyên&nbsp;gia', 'đầu&nbsp;ngành', 'doanh&nbsp;nghiệp', 'kinh&nbsp;tế&nbsp;xanh', 'Kinh&nbsp;tế&nbsp;Xanh', 'môi&nbsp;trường', 'bền&nbsp;vững', 'Net&nbsp;Zero', 'tuần&nbsp;hoàn', 'Tuần&nbsp;hoàn'],
+        e($text)
+    );
 @endphp
 
 @extends('layouts.app')
@@ -101,9 +106,9 @@
             <div class="container position-relative z-2">
                 <div class="ww-eyebrow ww-eyebrow--light wow fadeInUp">{{ __('Giới thiệu chung') }}</div>
                 <h1 class="ww-editorial-heading ww-editorial-heading--light wow fadeInUp" data-wow-delay=".15s">
-                    {{ __('Viện Nghiên cứu và Phát triển Kinh tế Xanh (GREECO) — Tiên phong') }}
-                    <span class="ww-highlight">{{ __('chuyển giao công nghệ xanh, kiểm kê khí nhà kính & phát triển bền vững') }}</span>
-                    {{ __('đồng hành cùng doanh nghiệp Việt Nam.') }}
+                    {!! $keepTogether(__('Viện Nghiên cứu và Phát triển Kinh tế Xanh (GREECO) — Tiên phong')) !!}
+                    <span class="ww-highlight">{!! $keepTogether(__('chuyển giao công nghệ xanh, kiểm kê khí nhà kính & phát triển bền vững')) !!}</span>
+                    {!! $keepTogether(__('đồng hành cùng doanh nghiệp Việt Nam.')) !!}
                 </h1>
                 <p class="ww-about-subtext wow fadeInUp" data-wow-delay=".25s">
                     {{ __('Với đội ngũ chuyên gia đa ngành trong lĩnh vực môi trường, năng lượng tái tạo, tín chỉ carbon và quản trị ESG, GREECO kết nối nghiên cứu khoa học với thực tiễn sản xuất của doanh nghiệp và khu công nghiệp.') }}
@@ -209,9 +214,9 @@
                     <div class="col-lg-6">
                         <div class="ww-eyebrow ww-eyebrow--light wow fadeInUp">{{ __('Dự án & Công trình') }}</div>
                         <h2 class="ww-split-heading wow fadeInUp" data-wow-delay=".15s">
-                            {{ __('Triển khai thực tiễn các giải pháp') }}
-                            <span class="ww-highlight">{{ __('Kinh tế Tuần hoàn & Net Zero') }}</span>
-                            {{ __('cho doanh nghiệp') }}
+                            {!! $keepTogether(__('Triển khai thực tiễn các giải pháp')) !!}
+                            <span class="ww-highlight">{!! $keepTogether(__('Kinh tế Tuần hoàn & Net Zero')) !!}</span>
+                            {!! $keepTogether(__('cho doanh nghiệp')) !!}
                         </h2>
                         <p class="ww-split-copy wow fadeInUp" data-wow-delay=".2s">
                             {{ setting('journey_desc', __('Được thành lập bởi đội ngũ nhà khoa học, chuyên gia tâm huyết, Viện GREECO định hướng kết nối nghiên cứu với thực tiễn, đồng hành cùng doanh nghiệp và cộng đồng trong các giải pháp chuyển đổi xanh, phát triển bền vững.')) }}
@@ -389,7 +394,7 @@
                         <div>
                             <div class="ww-eyebrow wow fadeInUp">{{ __('Hội đồng khoa học') }}</div>
                             <h2 class="ww-editorial-heading ww-text-primary wow fadeInUp" data-wow-delay=".15s">
-                                {{ __('Quy tụ đội ngũ') }} <span class="ww-highlight-dark">{{ __('giáo sư, tiến sĩ & chuyên gia đầu ngành') }}</span> {{ __('về kinh tế xanh và môi trường.') }}
+                                {!! $keepTogether(__('Quy tụ đội ngũ')) !!} <span class="ww-highlight-dark">{!! $keepTogether(__('giáo sư, tiến sĩ & chuyên gia đầu ngành')) !!}</span> {!! $keepTogether(__('về kinh tế xanh và môi trường.')) !!}
                             </h2>
                         </div>
                         <div class="mt-3 mt-lg-0 wow fadeInUp" data-wow-delay=".2s">

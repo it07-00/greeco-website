@@ -5028,3 +5028,265 @@ header .menu_side_area a.btn-line:hover {
         text-align: center;
     }
 }
+
+/* ==========================================================================
+   12. WINWIN-STYLE HEADER — FULL DESKTOP & MOBILE POLISH
+   ========================================================================== */
+header {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #d5dbe2 !important;
+}
+
+header:not(.header-mobile) {
+    height: 76px !important;
+    display: flex;
+    align-items: center;
+}
+
+header:not(.header-mobile) > .container-fluid {
+    width: 100%;
+}
+
+header:not(.header-mobile) .de-flex {
+    min-height: 76px;
+    align-items: center;
+}
+
+header div#logo .logo-text-wrap img {
+    max-height: 46px !important;
+    width: auto !important;
+}
+
+header:not(.header-mobile) #mainmenu > li > a {
+    text-transform: none !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--ww-ink) !important;
+    padding-top: 26px !important;
+    padding-bottom: 26px !important;
+}
+
+header:not(.header-mobile) #mainmenu > li > a:hover,
+header:not(.header-mobile) #mainmenu > li > a.is-active {
+    color: var(--ww-primary) !important;
+}
+
+@media (min-width: 1201px) {
+    header:not(.header-mobile) #mainmenu > li > a.is-active::after {
+        bottom: 16px !important;
+        height: 2.5px !important;
+        background: var(--ww-primary) !important;
+    }
+}
+
+/* Modern Elevated Dropdown Menus */
+header:not(.header-mobile) #mainmenu li ul {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 16px 38px rgba(0, 82, 156, 0.14) !important;
+    padding: 8px !important;
+    min-width: 240px !important;
+    top: 74px !important;
+}
+
+header:not(.header-mobile) #mainmenu li ul li {
+    border: none !important;
+}
+
+header:not(.header-mobile) #mainmenu li ul li a {
+    border-radius: 8px !important;
+    padding: 9px 14px !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    color: #334155 !important;
+}
+
+header:not(.header-mobile) #mainmenu li ul li a:hover {
+    background: rgba(0, 82, 156, 0.08) !important;
+    color: var(--ww-primary) !important;
+    padding-left: 18px !important;
+}
+
+/* Borderless Minimalist Search Button */
+.header-tools-group {
+    gap: 14px;
+    margin-right: 14px;
+}
+
+.header-search-btn {
+    width: 34px;
+    height: 34px;
+    border: none !important;
+    background: transparent !important;
+    color: var(--ww-ink) !important;
+    border-radius: 50%;
+}
+
+.header-search-btn:hover {
+    background: rgba(0, 82, 156, 0.08) !important;
+    color: var(--ww-primary) !important;
+}
+
+.header-search-wrap.is-open .header-search-btn {
+    color: #ef4444 !important;
+    background: rgba(239, 68, 68, 0.08) !important;
+}
+
+/* Inline WinWin Language Switcher (VI | EN) */
+.ww-lang-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    line-height: 1;
+}
+
+.ww-lang-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: #94a3b8 !important;
+    text-decoration: none !important;
+    letter-spacing: 0.02em;
+    padding: 4px 2px;
+    transition: color 0.18s ease;
+}
+
+.ww-lang-link:hover {
+    color: var(--ww-primary) !important;
+}
+
+.ww-lang-link.is-active {
+    color: var(--ww-ink) !important;
+    font-weight: 700;
+}
+
+.ww-lang-sep {
+    color: #cbd5e1;
+    font-size: 13px;
+    user-select: none;
+}
+
+/* Compact Desktop CTA Pill */
+header .menu_side_area a.btn-line {
+    padding: 8px 18px !important;
+    font-size: 13px !important;
+    text-transform: none !important;
+    font-weight: 600 !important;
+}
+
+/* Laptop 1201px - 1399px tuning for 7 items in single line */
+@media only screen and (min-width: 1201px) and (max-width: 1399px) {
+    header:not(.header-mobile) #mainmenu > li {
+        margin-right: 12px !important;
+    }
+
+    header:not(.header-mobile) #mainmenu > li > a {
+        font-size: 13px !important;
+    }
+
+    header div#logo .logo-text-wrap img {
+        max-height: 40px !important;
+    }
+
+    header .menu_side_area a.btn-line {
+        padding: 7px 14px !important;
+        font-size: 12.5px !important;
+    }
+}
+
+/* Sync Hero Accordion Offset to Crisp 76px Desktop / 66px Mobile Header */
+.ww-services-accordion-section {
+    margin-top: 76px;
+}
+
+.ww-acc-track {
+    height: calc(100vh - 76px);
+}
+
+/* Mobile Header (<= 1200px): Exact WinWin Minimalist Bar ([Logo]  🔍  VI | EN  ☰) */
+header.header-mobile {
+    background: #ffffff !important;
+    padding: 10px 0 !important;
+    min-height: 66px;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 10px rgba(0, 82, 156, 0.05) !important;
+}
+
+header.header-mobile .sm-pt10 {
+    padding-top: 0 !important;
+}
+
+header.header-mobile div#logo .logo-text-wrap img {
+    max-height: 40px !important;
+}
+
+header.header-mobile #menu-btn {
+    color: var(--ww-primary) !important;
+    font-size: 22px !important;
+    width: 36px !important;
+    height: 36px !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+header.header-mobile #menu-btn:before {
+    color: var(--ww-primary) !important;
+}
+
+header.header-mobile .header-tools-group {
+    gap: 10px;
+    margin-right: 8px;
+}
+
+/* Clean White Mobile Menu Drawer */
+header.header-mobile.menu-open {
+    background: #ffffff !important;
+}
+
+header.header-mobile.menu-open #mainmenu {
+    display: block !important;
+    position: relative !important;
+    top: 12px !important;
+    padding: 12px 4px 28px !important;
+    background: #ffffff !important;
+}
+
+header.header-mobile.menu-open #mainmenu > li {
+    border-bottom: 1px solid #eef2f6 !important;
+}
+
+header.header-mobile.menu-open #mainmenu > li > a.menu-item {
+    color: var(--ww-ink) !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    padding: 13px 4px !important;
+    text-transform: none !important;
+}
+
+header.header-mobile.menu-open #mainmenu > li > a.menu-item.is-active {
+    color: var(--ww-primary) !important;
+}
+
+header.header-mobile.menu-open #mainmenu li ul li a {
+    color: #475569 !important;
+    font-size: 14px !important;
+    padding: 9px 10px !important;
+}
+
+@media (max-width: 991px) {
+    .ww-services-accordion-section {
+        margin-top: 0;
+        padding-top: 66px !important;
+    }
+
+    .ww-acc-track {
+        height: auto;
+    }
+
+    header.header-mobile .header-search-popover {
+        right: -96px;
+        width: min(330px, calc(100vw - 24px));
+    }
+}

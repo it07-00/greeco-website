@@ -161,12 +161,7 @@
                                 <x-language-switcher />
                             </div>
                             <a href="{{ website_route('contact') }}" class="btn-main btn-line">{{ __('Liên hệ ngay') }}</a>
-                            <span id="menu-btn"></span>
-                        </div>
-
-                        <div id="btn-extra">
-                            <span></span>
-                            <span></span>
+                            <span id="menu-btn" aria-label="Menu"></span>
                         </div>
                     </div>
                 </div>

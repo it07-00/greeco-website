@@ -1,0 +1,699 @@
+/* ==========================================================================
+   GREECO NEWS ARCHIVE & EDITORIAL ARTICLE DETAIL PAGE
+   Spacious Magazine Layout — Deep Forest Teal (#0B3B2E) + Leaf Green (#67b545)
+   ========================================================================== */
+
+/* Shared spacious editorial container (1360px on large desktops) */
+.greeco-news-container,
+.greeco-article-container {
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
+}
+
+/* ==========================================================================
+   1. NEWS ARCHIVE PAGE (/tin-tuc)
+   ========================================================================== */
+.greeco-news-main-section {
+    background: #f6f8f7;
+    padding: 36px 0 88px !important;
+}
+
+/* Toolbar: Category Tabs + Search */
+.greeco-news-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    background: #ffffff;
+    border: 1px solid rgba(11, 59, 46, 0.08);
+    border-radius: 18px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 26px rgba(11, 59, 46, 0.04);
+    margin-bottom: 32px;
+}
+
+.greeco-news-toolbar .posts-category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 420px;
+}
+
+.greeco-news-toolbar .posts-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid #d9e4df;
+    background: #f8fbf9;
+    color: #1e293b !important;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+}
+
+.greeco-news-toolbar .posts-cat-chip:hover {
+    border-color: var(--greeco-primary, #67b545);
+    background: #eef6f2;
+    color: var(--greeco-primary-text, #0B3B2E) !important;
+}
+
+.greeco-news-toolbar .posts-cat-chip.is-active {
+    background: var(--greeco-primary-btn, #0F513E) !important;
+    border-color: var(--greeco-primary-btn, #0F513E) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(15, 81, 62, 0.22);
+}
+
+.greeco-news-toolbar .posts-search-form {
+    position: relative;
+    flex: 0 1 320px;
+    width: 100%;
+    max-width: 340px;
+}
+
+.greeco-news-toolbar .posts-search-input {
+    width: 100%;
+    height: 44px;
+    padding: 0 50px 0 18px;
+    border-radius: 999px;
+    border: 1px solid #d9e4df;
+    background: #f8fbf9;
+    color: #0f172a;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.greeco-news-toolbar .posts-search-input:focus {
+    background: #ffffff;
+    border-color: var(--greeco-primary, #67b545);
+    box-shadow: 0 0 0 3px rgba(103, 181, 69, 0.18);
+    outline: none;
+}
+
+.greeco-news-toolbar .posts-search-btn {
+    position: absolute;
+    right: 5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--greeco-primary-btn, #0F513E) !important;
+    color: #ffffff !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.greeco-news-toolbar .posts-search-btn:hover {
+    background: var(--greeco-primary, #67b545) !important;
+}
+
+/* Featured Spotlight Card */
+.greeco-news-featured {
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(11, 59, 46, 0.08);
+    box-shadow: 0 16px 40px rgba(11, 59, 46, 0.07);
+    margin-bottom: 36px;
+    transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.greeco-news-featured:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 22px 48px rgba(11, 59, 46, 0.11);
+}
+
+.greeco-news-featured-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    align-items: stretch;
+}
+
+.greeco-news-featured-media {
+    position: relative;
+    display: block;
+    min-height: 380px;
+    height: 100%;
+    overflow: hidden;
+    background: #0B3B2E;
+}
+
+.greeco-news-featured-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.greeco-news-featured:hover .greeco-news-featured-img {
+    transform: scale(1.04);
+}
+
+.greeco-news-featured-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--greeco-primary, #67b545);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 8px 20px rgba(7, 40, 31, 0.28);
+}
+
+.greeco-news-featured-body {
+    padding: 40px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.greeco-news-featured-title {
+    font-size: clamp(1.35rem, 2vw, 1.78rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.32 !important;
+    margin: 0 0 14px !important;
+}
+
+.greeco-news-featured-title a {
+    color: #0B3B2E !important;
+    text-decoration: none !important;
+    transition: color 0.2s ease;
+}
+
+.greeco-news-featured:hover .greeco-news-featured-title a {
+    color: #0F513E !important;
+}
+
+.greeco-news-featured-excerpt {
+    font-size: 0.96rem;
+    line-height: 1.72;
+    color: #334155 !important;
+    margin: 0 0 26px;
+}
+
+/* 3-Column Editorial News Cards */
+.greeco-news-page .greeco-news-card {
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(11, 59, 46, 0.08);
+    box-shadow: 0 10px 28px rgba(11, 59, 46, 0.05);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.26s ease, box-shadow 0.26s ease, border-color 0.26s ease;
+}
+
+.greeco-news-page .greeco-news-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #0F513E 0%, #67b545 100%);
+    opacity: 0;
+    transition: opacity 0.26s ease;
+}
+
+.greeco-news-page .greeco-news-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(11, 59, 46, 0.1);
+    border-color: rgba(103, 181, 69, 0.35);
+}
+
+.greeco-news-page .greeco-news-card:hover::after {
+    opacity: 1;
+}
+
+.greeco-news-page .greeco-news-card-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #e9f2ee;
+}
+
+.greeco-news-page .greeco-news-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.greeco-news-page .greeco-news-card:hover .greeco-news-card-img {
+    transform: scale(1.06);
+}
+
+.greeco-news-card-cat-overlay {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(11, 59, 46, 0.88);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.greeco-news-page .greeco-news-card-body {
+    padding: 22px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.greeco-news-date-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.greeco-news-date-chip i {
+    color: var(--greeco-primary, #67b545);
+}
+
+.greeco-news-page .greeco-news-card-title {
+    font-size: 1.08rem !important;
+    font-weight: 700 !important;
+    line-height: 1.44 !important;
+    margin: 0 0 12px !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.greeco-news-page .greeco-news-card-title a {
+    color: #0f172a !important;
+    text-decoration: none !important;
+    transition: color 0.18s ease;
+}
+
+.greeco-news-page .greeco-news-card:hover .greeco-news-card-title a {
+    color: var(--greeco-primary-text, #0B3B2E) !important;
+}
+
+.greeco-news-page .greeco-news-card-excerpt {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #475569 !important;
+    margin: 0 0 18px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.greeco-news-page .greeco-news-card-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid #eef2f0;
+}
+
+.greeco-news-page .greeco-news-read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--greeco-primary-text, #0B3B2E) !important;
+    text-decoration: none !important;
+    transition: gap 0.2s ease, color 0.2s ease;
+}
+
+.greeco-news-page .greeco-news-read-more i {
+    color: var(--greeco-primary, #67b545);
+}
+
+.greeco-news-page .greeco-news-card:hover .greeco-news-read-more {
+    gap: 12px;
+    color: var(--greeco-primary-btn, #0F513E) !important;
+}
+
+/* ==========================================================================
+   2. NEWS DETAIL PAGE (/tin-tuc/{slug} & /{slug}) — SPACIOUS EDITORIAL LAYOUT
+   ========================================================================== */
+.greeco-article-page {
+    background: #f6f8f7;
+}
+
+.greeco-article-hero {
+    background: linear-gradient(180deg, #eff5f2 0%, #ffffff 100%) !important;
+    padding: 118px 0 36px !important;
+    border-bottom: 1px solid rgba(11, 59, 46, 0.08);
+}
+
+.greeco-article-hero-inner {
+    max-width: 1020px;
+}
+
+.greeco-article-title {
+    font-size: clamp(1.65rem, 2.75vw, 2.55rem) !important;
+    font-weight: 800 !important;
+    color: #0B3B2E !important;
+    line-height: 1.28 !important;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px !important;
+}
+
+.greeco-article-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 10px 20px;
+    background: #ffffff !important;
+    border: 1px solid #d5e4dc !important;
+    border-radius: 999px;
+    color: #1e293b !important;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(11, 59, 46, 0.04);
+}
+
+.greeco-article-meta .post-detail-meta__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.greeco-article-meta i {
+    color: var(--greeco-primary, #67b545) !important;
+}
+
+/* Spacious 2-Column Editorial Grid: Wide Main Article + Sleek 340px Sidebar */
+.greeco-article-body-section {
+    background: #f6f8f7 !important;
+    background-image: none !important;
+    padding: 40px 0 88px !important;
+}
+
+.greeco-article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 38px;
+    align-items: start;
+}
+
+.greeco-article-card {
+    background: #ffffff;
+    border: 1px solid rgba(11, 59, 46, 0.08);
+    border-radius: 22px;
+    box-shadow: 0 14px 36px rgba(11, 59, 46, 0.05);
+    padding: 44px 52px;
+}
+
+.greeco-article-cover {
+    margin: -12px 0 32px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #edf5f1;
+    border: 1px solid rgba(11, 59, 46, 0.06);
+}
+
+.greeco-article-cover img {
+    width: 100%;
+    height: auto;
+    max-height: 540px;
+    object-fit: cover;
+    display: block;
+}
+
+.greeco-article-lead {
+    background: #eef6f2;
+    border-left: 4px solid var(--greeco-primary, #67b545);
+    border-radius: 0 14px 14px 0;
+    padding: 20px 24px;
+    color: #0f172a;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    font-weight: 500;
+    margin-bottom: 30px;
+}
+
+/* Comfortable, Airy Reading Typography */
+.greeco-article-page .post-text {
+    font-size: 1.05rem !important;
+    line-height: 1.82 !important;
+    color: #000000 !important;
+}
+
+.greeco-article-page .post-text p {
+    margin-bottom: 1.2rem !important;
+    line-height: 1.82 !important;
+}
+
+.greeco-article-page .post-text h2 {
+    color: #0B3B2E !important;
+    font-size: 1.48rem !important;
+    font-weight: 800 !important;
+    margin-top: 36px !important;
+    margin-bottom: 14px !important;
+    line-height: 1.35 !important;
+}
+
+.greeco-article-page .post-text h3 {
+    color: #0f172a !important;
+    font-size: 1.22rem !important;
+    font-weight: 700 !important;
+    margin-top: 28px !important;
+    margin-bottom: 12px !important;
+}
+
+.greeco-article-page .post-text img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 14px;
+    margin: 22px auto;
+    display: block;
+    box-shadow: 0 8px 24px rgba(11, 59, 46, 0.08);
+}
+
+.greeco-article-page .post-text ul,
+.greeco-article-page .post-text ol {
+    margin-top: 0.65rem;
+    margin-bottom: 1.25rem;
+    padding-left: 1.5rem;
+}
+
+.greeco-article-page .post-text li {
+    margin-bottom: 0.55rem !important;
+    line-height: 1.75 !important;
+}
+
+.greeco-article-page .post-text blockquote {
+    background: #eef6f2;
+    border-left: 4px solid var(--greeco-primary, #67b545);
+    border-radius: 0 14px 14px 0;
+    padding: 20px 26px;
+    margin: 26px 0;
+    color: #0B3B2E;
+    font-style: italic;
+}
+
+.greeco-article-page .post-toc-container {
+    background: #f4f8f6 !important;
+    border: 1px solid #d5e4dc !important;
+    border-left: 4px solid var(--greeco-primary, #67b545) !important;
+    border-radius: 14px !important;
+    margin-bottom: 28px !important;
+}
+
+/* Sticky Sidebar Refined */
+.greeco-article-page .greeco-sidebar-card {
+    background: #ffffff;
+    border: 1px solid rgba(11, 59, 46, 0.08);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(11, 59, 46, 0.05);
+    padding: 24px 22px;
+    margin-bottom: 22px;
+}
+
+.greeco-article-page .greeco-sidebar-title {
+    font-size: 1rem !important;
+    font-weight: 800 !important;
+    color: #0B3B2E !important;
+    margin: 0 0 18px !important;
+    padding-left: 12px;
+    border-left: 4px solid var(--greeco-primary, #67b545);
+}
+
+.greeco-article-page .greeco-related-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eef2f0;
+    text-decoration: none !important;
+    transition: transform 0.2s ease;
+}
+
+.greeco-article-page .greeco-related-item:hover {
+    transform: translateX(3px);
+}
+
+.greeco-article-page .greeco-related-img {
+    width: 80px;
+    height: 64px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.greeco-article-page .greeco-related-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.42;
+}
+
+.greeco-article-page .greeco-sidebar-cta {
+    border-radius: 20px;
+    padding: 30px 24px;
+}
+
+/* ==========================================================================
+   RESPONSIVE ADJUSTMENTS
+   ========================================================================== */
+@media (max-width: 1199.98px) {
+    .greeco-article-layout {
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 28px;
+    }
+
+    .greeco-article-card {
+        padding: 34px 36px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .greeco-news-featured-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .greeco-news-featured-media {
+        min-height: 260px;
+    }
+
+    .greeco-news-featured-body {
+        padding: 28px 26px;
+    }
+
+    .greeco-article-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .greeco-article-card {
+        padding: 28px 26px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .greeco-news-container,
+    .greeco-article-container {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .greeco-news-main-section {
+        padding: 24px 0 56px !important;
+    }
+
+    .greeco-news-toolbar {
+        padding: 14px;
+        border-radius: 16px;
+        margin-bottom: 22px;
+    }
+
+    .greeco-news-toolbar .posts-search-form {
+        max-width: 100%;
+        flex: 1 1 100%;
+    }
+
+    .greeco-news-featured-body {
+        padding: 20px 18px 24px;
+    }
+
+    .greeco-news-page .greeco-news-card-body {
+        padding: 18px 18px 20px;
+    }
+
+    .greeco-article-hero {
+        padding: 88px 0 24px !important;
+    }
+
+    .greeco-article-title {
+        font-size: 1.42rem !important;
+        line-height: 1.34 !important;
+        margin-bottom: 14px !important;
+    }
+
+    .greeco-article-meta {
+        width: 100%;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 0.82rem;
+    }
+
+    .greeco-article-body-section {
+        padding: 20px 0 52px !important;
+    }
+
+    .greeco-article-card {
+        padding: 20px 16px;
+        border-radius: 16px;
+    }
+
+    .greeco-article-cover {
+        margin: -4px 0 20px;
+        border-radius: 12px;
+    }
+
+    .greeco-article-lead {
+        padding: 14px 16px;
+        font-size: 0.96rem;
+        margin-bottom: 20px;
+    }
+
+    .greeco-article-page .post-text {
+        font-size: 0.96rem !important;
+        line-height: 1.72 !important;
+    }
+
+    .greeco-article-page .post-text h2 {
+        font-size: 1.24rem !important;
+        margin-top: 24px !important;
+    }
+}

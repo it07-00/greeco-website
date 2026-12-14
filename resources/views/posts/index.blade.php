@@ -34,6 +34,10 @@
 
 @extends('layouts.app')
 
+@push('styles')
+    <link href="{{ versioned_asset('assets/css/pages/posts.css') }}" rel="stylesheet" type="text/css">
+@endpush
+
 @if($posts->previousPageUrl())
     @push('seo')
         <link rel="prev" href="{{ $posts->previousPageUrl() }}">
@@ -65,10 +69,10 @@
             :breadcrumbs="$breadcrumbs"
         />
 
-        <section class="greeco-service-grid-section">
-            <div class="container">
+        <section class="greeco-news-main-section">
+            <div class="greeco-news-container">
                 <!-- Category Chips & Search Filter Bar -->
-                <div class="posts-filter-bar greeco-posts-filter-bar mb-4">
+                <div class="posts-filter-bar greeco-posts-filter-bar greeco-news-toolbar">
                     <div class="posts-category-chips">
                         <a href="{{ website_route('posts.index', array_filter(['search' => $activeTag ?: null])) }}"
                             class="posts-cat-chip {{ $activeCategory === '' ? 'is-active' : '' }}">
@@ -129,9 +133,9 @@
                         $featuredDate = ($featuredPost->published_at ?? $featuredPost->created_at)?->format('d/m/Y');
                         $featuredExcerpt = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($featuredPost->excerpt ?: $featuredPost->content)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
                     @endphp
-                    <article class="greeco-news-featured mb-4">
-                        <div class="row g-0 align-items-stretch">
-                            <div class="col-lg-6">
+                    <article class="greeco-news-featured">
+                        <div class="greeco-news-featured-grid">
+                            <div class="greeco-news-featured-col-media">
                                 <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-news-featured-media">
                                     <img
                                         src="{{ $featuredImg }}"
@@ -145,32 +149,30 @@
                                     <span class="greeco-news-featured-badge">{{ __('Nổi bật') }}</span>
                                 </a>
                             </div>
-                            <div class="col-lg-6 d-flex flex-column justify-content-center">
-                                <div class="greeco-news-featured-body">
-                                    <div class="greeco-news-meta-row mb-2">
-                                        @if ($featuredPost->category)
-                                            <span class="greeco-news-cat-pill">{{ $featuredPost->category->name }}</span>
-                                        @endif
-                                        @if ($featuredDate)
-                                            <span class="greeco-news-date-text">
-                                                <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>{{ $featuredDate }}
-                                            </span>
-                                        @endif
-                                    </div>
-                                    <h2 class="greeco-news-featured-title">
-                                        <a href="{{ website_route('slug.show', $featuredPost->slug) }}">{{ $featuredPost->title }}</a>
-                                    </h2>
-                                    @if ($featuredExcerpt !== '')
-                                        <p class="greeco-news-featured-excerpt">{{ Str::limit($featuredExcerpt, 210) }}</p>
+                            <div class="greeco-news-featured-body">
+                                <div class="greeco-news-meta-row mb-3">
+                                    @if ($featuredPost->category)
+                                        <span class="greeco-news-cat-pill">{{ $featuredPost->category->name }}</span>
                                     @endif
-                                    <div>
-                                        <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-pill-btn">
-                                            <span>{{ __('Đọc bài viết') }}</span>
-                                            <span class="greeco-pill-btn__icon" aria-hidden="true">
-                                                <i class="fa-solid fa-arrow-right"></i>
-                                            </span>
-                                        </a>
-                                    </div>
+                                    @if ($featuredDate)
+                                        <span class="greeco-news-date-text">
+                                            <i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>{{ $featuredDate }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <h2 class="greeco-news-featured-title">
+                                    <a href="{{ website_route('slug.show', $featuredPost->slug) }}">{{ $featuredPost->title }}</a>
+                                </h2>
+                                @if ($featuredExcerpt !== '')
+                                    <p class="greeco-news-featured-excerpt">{{ Str::limit($featuredExcerpt, 220) }}</p>
+                                @endif
+                                <div>
+                                    <a href="{{ website_route('slug.show', $featuredPost->slug) }}" class="greeco-pill-btn">
+                                        <span>{{ __('Đọc bài viết') }}</span>
+                                        <span class="greeco-pill-btn__icon" aria-hidden="true">
+                                            <i class="fa-solid fa-arrow-right"></i>
+                                        </span>
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -200,16 +202,17 @@
                                             loading="lazy"
                                             decoding="async"
                                         >
+                                        @if ($post->category)
+                                            <span class="greeco-news-card-cat-overlay">{{ $post->category->name }}</span>
+                                        @endif
                                     </a>
                                     <div class="greeco-news-card-body">
-                                        <div class="greeco-news-meta-row mb-2">
-                                            @if ($post->category)
-                                                <span class="greeco-news-cat-pill">{{ $post->category->name }}</span>
-                                            @endif
-                                            @if ($postDate)
-                                                <span class="greeco-news-date-text">{{ $postDate }}</span>
-                                            @endif
-                                        </div>
+                                        @if ($postDate)
+                                            <div class="greeco-news-date-chip">
+                                                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                                <span>{{ $postDate }}</span>
+                                            </div>
+                                        @endif
                                         <h3 class="greeco-news-card-title">
                                             <a href="{{ website_route('slug.show', $post->slug) }}">{{ $post->title }}</a>
                                         </h3>

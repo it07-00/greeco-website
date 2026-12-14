@@ -24,6 +24,10 @@
 
 @extends('layouts.app')
 
+@push('styles')
+    <link href="{{ versioned_asset('assets/css/pages/posts.css') }}" rel="stylesheet" type="text/css">
+@endpush
+
 @section('content')
     <x-schema.breadcrumb :items="$breadcrumbs" />
     <x-schema.article
@@ -42,7 +46,7 @@
 
         <!-- Clean GREECO Editorial Article Header -->
         <section class="greeco-article-hero no-top no-bottom">
-            <div class="container">
+            <div class="greeco-article-container">
                 <nav class="greeco-page-breadcrumb" aria-label="{{ __('Đường dẫn') }}">
                     <a href="{{ website_route('home') }}" class="greeco-crumb-home" aria-label="{{ __('Trang chủ') }}">
                         <i class="fa-solid fa-house" aria-hidden="true"></i>
@@ -76,12 +80,23 @@
         </section>
 
         <!-- Main Article Body + Sticky Sidebar -->
-        <section class="greeco-service-grid-section greeco-article-body-section">
-            <div class="container">
-                <div class="row g-4 gx-lg-5 align-items-start">
+        <section class="greeco-article-body-section">
+            <div class="greeco-article-container">
+                <div class="greeco-article-layout">
                     <!-- Main Content -->
-                    <div class="col-lg-8">
+                    <div class="greeco-article-main">
                         <article class="greeco-article-card blog-read">
+                            @if($post->thumbnail && $post->content_type !== 'pdf')
+                                <div class="greeco-article-cover">
+                                    <img
+                                        src="{{ asset('storage/' . $post->thumbnail) }}"
+                                        alt="{{ $post->title }}"
+                                        loading="eager"
+                                        decoding="async"
+                                    >
+                                </div>
+                            @endif
+
                             @if($post->excerpt)
                                 <div class="greeco-article-lead">
                                     {{ $post->excerpt }}
@@ -181,7 +196,7 @@
                     </div>
 
                     <!-- Sticky Right Sidebar -->
-                    <div class="col-lg-4">
+                    <div class="greeco-article-side">
                         <aside class="post-sidebar-sticky">
                             <!-- Related Posts Card -->
                             <div class="greeco-sidebar-card">

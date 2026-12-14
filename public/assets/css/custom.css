@@ -2701,7 +2701,7 @@ blockquote .blockquote-footer {
 }
 
 .zalo-share-icon {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Montserrat', 'Be Vietnam Pro', system-ui, sans-serif;
     font-size: 0.9rem;
 }
 
@@ -5980,6 +5980,22 @@ header.header-mobile.menu-open #mainmenu li ul li a {
 }
 
 /* ---- News Detail Page (posts/show) ---- */
+#wrapper:has(.posts-show-page) {
+    overflow: visible !important;
+    overflow-x: clip !important;
+}
+
+.posts-show-page > section {
+    overflow: visible !important;
+}
+
+@media (min-width: 992px) {
+    .post-sidebar-sticky {
+        position: sticky;
+        top: 112px;
+    }
+}
+
 .ww-article-hero {
     background: #ffffff !important;
     padding: 116px 0 32px !important;

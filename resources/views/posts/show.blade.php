@@ -24,26 +24,6 @@
 
 @extends('layouts.app')
 
-@push('styles')
-    <style>
-        #wrapper:has(.posts-show-page) {
-            overflow: visible !important;
-            overflow-x: clip !important;
-        }
-
-        .posts-show-page > section {
-            overflow: visible !important;
-        }
-
-        @media (min-width: 992px) {
-            .post-sidebar-sticky {
-                position: sticky;
-                top: 112px;
-            }
-        }
-    </style>
-@endpush
-
 @section('content')
     <x-schema.breadcrumb :items="$breadcrumbs" />
     <x-schema.article

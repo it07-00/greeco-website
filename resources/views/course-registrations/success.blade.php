@@ -8,59 +8,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <style>
-        .registration-success-page {
-            align-items: center;
-            background: #f4f8f7;
-            display: flex;
-            min-height: 75vh;
-            padding: 140px 0 80px;
-        }
-
-        .registration-success-card {
-            background: #fff;
-            border: 1px solid #dfe9e6;
-            border-radius: 20px;
-            box-shadow: 0 16px 45px rgba(9, 32, 28, .08);
-            margin: auto;
-            max-width: 720px;
-            padding: 48px;
-            text-align: center;
-        }
-
-        .registration-success-card p {
-            color: #000000 !important;
-        }
-
-        .success-icon {
-            align-items: center;
-            background: #e4f7f1;
-            border-radius: 50%;
-            color: #008f79;
-            display: inline-flex;
-            font-size: 2rem;
-            height: 78px;
-            justify-content: center;
-            width: 78px;
-        }
-
-        .registration-code {
-            background: #f3f7f6;
-            border: 1px dashed #9abcb4;
-            border-radius: 12px;
-            color: #153b35;
-            font-size: 1.25rem;
-            font-weight: 800;
-            letter-spacing: .06em;
-            padding: 14px;
-        }
-
-        @media (max-width: 575px) {
-            .registration-success-card {
-                padding: 34px 20px;
-            }
-        }
-    </style>
+    <link href="{{ versioned_asset('assets/css/pages/course-registrations.css') }}" rel="stylesheet" type="text/css">
 @endpush
 
 @section('content')

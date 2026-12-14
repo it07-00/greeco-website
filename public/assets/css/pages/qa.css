@@ -1,0 +1,227 @@
+.qa-portal-page {
+    background: #f4f8f7;
+    color: #000000;
+}
+
+.qa-card {
+    background: #ffffff;
+    border: 1px solid #dfe9e6;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(9, 32, 28, 0.06);
+    padding: 28px;
+}
+
+.qa-card,
+.qa-card .form-label,
+.qa-card .form-control,
+.qa-card .form-select,
+.qa-card p {
+    color: #000000 !important;
+}
+
+.qa-card .form-control::placeholder {
+    color: #6b7280;
+    opacity: 1;
+}
+
+.qa-card .form-control:focus,
+.qa-card .form-select:focus {
+    border-color: #008f79;
+    box-shadow: 0 0 0 3px rgba(0, 143, 121, 0.14);
+}
+
+.qa-kcn-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 9999px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46 !important;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.qa-section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    background: #e6f4f1;
+    color: #006c5c !important;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+}
+
+.qa-submit-btn {
+    background: var(--ww-primary, #00529C);
+    border-color: var(--ww-primary, #00529C);
+    color: #ffffff !important;
+    font-weight: 700;
+    padding: 13px 24px;
+    border-radius: 9999px;
+    transition: all 0.2s ease;
+}
+
+.qa-submit-btn:hover {
+    background: var(--ww-accent, #F58220);
+    border-color: var(--ww-accent, #F58220);
+}
+
+.qa-success-box {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+}
+
+.qa-success-code {
+    display: inline-block;
+    background: #ffffff;
+    border: 1px dashed #059669;
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #065f46 !important;
+}
+
+.qa-item-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.qa-item-header {
+    width: 100%;
+    background: #ffffff;
+    border: none;
+    padding: 18px 20px;
+    text-align: left;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.qa-item-header:hover {
+    background: #f8fafc;
+}
+
+.qa-item-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.45;
+    margin: 6px 0 0;
+}
+
+.qa-item-chevron {
+    color: #008f79;
+    margin-top: 6px;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.qa-item-header[aria-expanded="true"] .qa-item-chevron {
+    transform: rotate(180deg);
+}
+
+.qa-topic-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #e6f4f1;
+    color: #006c5c;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.qa-kcn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.qa-item-body {
+    padding: 0 20px 20px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.qa-question-box {
+    padding: 14px 0 12px;
+    color: #1e293b;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    white-space: pre-line;
+}
+
+.qa-answer-box {
+    background: #f0fdfa;
+    border-left: 4px solid #008f79;
+    border-radius: 0 12px 12px 0;
+    padding: 16px 18px;
+}
+
+.qa-answer-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #006c5c;
+    margin-bottom: 8px;
+}
+
+.qa-answer-content {
+    color: #0f172a;
+    font-size: 0.94rem;
+    line-height: 1.7;
+}
+
+.qa-answer-content p:last-child {
+    margin-bottom: 0;
+}
+
+@media (min-width: 992px) {
+    .qa-form-sticky {
+        position: sticky;
+        top: 100px;
+    }
+}
+
+@media (max-width: 767px) {
+    .qa-card {
+        padding: 18px 14px;
+        border-radius: 12px;
+    }
+
+    .qa-item-header {
+        padding: 14px;
+    }
+
+    .qa-item-body {
+        padding: 0 14px 16px;
+    }
+}

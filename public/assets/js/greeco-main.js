@@ -1,5 +1,5 @@
  /* --------------------------------------------------
-  * © Copyright 2024 - Gardyn by Designesia
+  * GREECO Main Frontend Script
   * --------------------------------------------------*/
 (function($) {
 	'use strict';

@@ -82,7 +82,7 @@ class PerformanceMarkupTest extends TestCase
         );
         $this->assertStringContainsString('assets/css/style.css', $content);
         $this->assertMatchesRegularExpression('/assets\/js\/plugins\.js(?:\?v=\d+)?" defer/', $content);
-        $this->assertMatchesRegularExpression('/assets\/js\/designesia\.js(?:\?v=\d+)?" defer/', $content);
+        $this->assertMatchesRegularExpression('/assets\/js\/greeco-main\.js(?:\?v=\d+)?" defer/', $content);
     }
 
     public function test_page_scripts_wait_for_the_deferred_global_scripts(): void
@@ -107,7 +107,7 @@ class PerformanceMarkupTest extends TestCase
     {
         $htaccess = file_get_contents(public_path('.htaccess'));
         $style = file_get_contents(public_path('assets/css/style.css'));
-        $themeScript = file_get_contents(public_path('assets/js/designesia.js'));
+        $themeScript = file_get_contents(public_path('assets/js/greeco-main.js'));
         $fontAwesome = file_get_contents(public_path('assets/fonts/fontawesome4/css/font-awesome.css'));
         $elegantIcons = file_get_contents(public_path('assets/fonts/elegant_font/HTML_CSS/style.css'));
         $etLine = file_get_contents(public_path('assets/fonts/et-line-font/style.css'));

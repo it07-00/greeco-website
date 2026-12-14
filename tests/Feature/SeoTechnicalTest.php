@@ -310,8 +310,7 @@ class SeoTechnicalTest extends TestCase
             ->getContent();
 
         $this->assertSame(1, preg_match_all('/<h1\b/i', $content));
-        $this->assertStringContainsString('<p class="text-uppercase h1 mb-0">'.e($category->name).'</p>', $content);
-        $this->assertStringNotContainsString('<p class="text-uppercase h1 mb-0">Tin tức</p>', $content);
+        $this->assertStringContainsString('<span class="greeco-news-cat-pill mb-3">'.e($category->name).'</span>', $content);
     }
 
     public function test_post_detail_meta_uses_compact_items_without_pipe_separator(): void
@@ -337,7 +336,7 @@ class SeoTechnicalTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('class="post-detail-meta mb-3"', $content);
+        $this->assertStringContainsString('class="post-detail-meta greeco-article-meta"', $content);
         $this->assertStringContainsString('class="post-detail-meta__item"', $content);
         $this->assertStringContainsString('datetime="2026-06-15"', $content);
         $this->assertStringNotContainsString('<span class="mx-2">|</span>', $content);

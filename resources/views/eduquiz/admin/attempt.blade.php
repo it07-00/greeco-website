@@ -7,8 +7,19 @@
     <span class="status-badge">{{ $attempt->result ? $attempt->result->score.'/'.$attempt->result->total.' điểm' : 'Đang làm' }}</span>
 </header>
 <section class="card">
-    <p>{{ $attempt->participant->email }} {{ $attempt->participant->phone }}</p>
-    @if ($attempt->result)<p class="muted">Thời gian hoàn thành {{ $attempt->result->elapsed_seconds }} giây</p>@endif
+    <div class="participant-meta-grid">
+        <div><span class="muted small">Email</span><strong>{{ $attempt->participant->email ?: '—' }}</strong></div>
+        <div><span class="muted small">Số điện thoại</span><strong>{{ $attempt->participant->phone ?: '—' }}</strong></div>
+        <div><span class="muted small">Chức vụ</span><strong>{{ $attempt->participant->job_title ?: '—' }}</strong></div>
+        <div><span class="muted small">Công ty / Đơn vị</span><strong>{{ $attempt->participant->company ?: '—' }}</strong></div>
+        <div>
+            <span class="muted small">Thỏa thuận dữ liệu cá nhân</span>
+            <strong>{{ $attempt->participant->consent_accepted_at ? 'Đã đồng ý ('.$attempt->participant->consent_accepted_at->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i').')' : 'Đã đồng ý' }}</strong>
+        </div>
+        @if ($attempt->result)
+            <div><span class="muted small">Thời gian hoàn thành</span><strong>{{ $attempt->result->elapsed_seconds }} giây</strong></div>
+        @endif
+    </div>
     <ol class="answer-review">
         @php($answers = $attempt->answers->keyBy('position'))
         @foreach ($room->questions as $position => $question)
@@ -25,4 +36,3 @@
     </ol>
 </section>
 @endsection
-

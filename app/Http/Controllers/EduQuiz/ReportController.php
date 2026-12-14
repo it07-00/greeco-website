@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\EduQuiz\Attempt;
 use App\Models\EduQuiz\Room;
 use App\Services\EduQuiz\Access;
+use App\Services\EduQuiz\Analytics;
 use Carbon\CarbonImmutable;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -18,31 +19,60 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ReportController
 {
-    private const HEADERS = ['Họ tên', 'Email', 'Điện thoại', 'Khóa đào tạo', 'Bộ đề', 'PIN', 'Ngày tạo phiên', 'Lượt', 'Điểm', 'Thời gian (giây)', 'Trạng thái'];
+    private const HEADERS = [
+        'Họ tên',
+        'Email',
+        'Điện thoại',
+        'Chức vụ',
+        'Công ty / Đơn vị',
+        'Khóa đào tạo',
+        'Bộ đề',
+        'PIN',
+        'Ngày tạo phiên',
+        'Lượt',
+        'Điểm',
+        'Thời gian (giây)',
+        'Trạng thái',
+        'Đồng ý chia sẻ dữ liệu',
+    ];
+
+    public function __construct(private Analytics $analytics) {}
 
     public function index(Request $request, string $section = 'results')
     {
         $rooms = Access::scope(Room::withTrashed(), $request->user());
         $courses = Course::whereIn('id', (clone $rooms)->select('course_id'))->orderBy('title')->get(['id', 'title']);
         $query = $this->query($request);
-        $stats = null;
+
+        $selectedRoom = $request->filled('session')
+            ? (clone $rooms)->where('id', (int) $request->input('session'))->first()
+            : null;
+
+        $analytics = null;
+        $questionStats = null;
         if ($section === 'participants') {
             $query->where('a.id', function (Builder $latest) {
                 $latest->from('eduquiz_session_participants as recent')->selectRaw('max(recent.id)')
                     ->whereColumn('recent.participant_id', 'a.participant_id');
             });
         } else {
-            $stats = (clone $query)->reorder()->select([])
-                ->selectRaw('count(distinct p.id) as participants, count(r.attempt_id) as completed, avg(100.0 * r.score / nullif(r.total, 0)) as average')
-                ->first();
+            $analytics = $this->analytics->summary($query, $selectedRoom);
+            if ($selectedRoom) {
+                $questionStats = $this->analytics->questionStats(
+                    $selectedRoom,
+                    (clone $query)->reorder()->select('a.id'),
+                );
+            }
         }
 
         return view('eduquiz.admin.results', [
             'section' => $section,
             'rows' => $query->paginate(25)->withQueryString(),
-            'rooms' => $rooms->latest('id')->get(['id', 'title', 'pin', 'deleted_at']),
+            'rooms' => $rooms->latest('id')->get(['id', 'title', 'pin', 'company_name', 'deleted_at']),
             'courses' => $courses,
-            'stats' => $stats,
+            'selectedRoom' => $selectedRoom,
+            'analytics' => $analytics,
+            'questionStats' => $questionStats,
         ]);
     }
 
@@ -63,13 +93,22 @@ class ReportController
     public function export(Request $request, string $format)
     {
         $query = $this->query($request);
+        $selectedRoom = $request->filled('session')
+            ? Access::scope(Room::withTrashed(), $request->user())->where('id', (int) $request->input('session'))->first()
+            : null;
+        $analytics = $this->analytics->summary($query, $selectedRoom);
+        $questionStats = $selectedRoom
+            ? $this->analytics->questionStats($selectedRoom, (clone $query)->reorder()->select('a.id'))
+            : null;
+
         if ($format === 'xlsx') {
-            return response()->streamDownload(function () use ($query) {
+            return response()->streamDownload(function () use ($query, $analytics, $questionStats, $selectedRoom) {
                 $workbook = new Spreadsheet;
                 $sheet = $workbook->getActiveSheet();
                 $sheet->setTitle('Kết quả');
                 $sheet->fromArray(self::HEADERS);
-                $sheet->getStyle('A1:K1')->getFont()->setBold(true);
+                $lastCol = 'N';
+                $sheet->getStyle("A1:{$lastCol}1")->getFont()->setBold(true);
                 $sheet->freezePane('A2');
                 $index = 2;
                 foreach ($query->cursor() as $row) {
@@ -78,10 +117,75 @@ class ReportController
                     }
                     $index++;
                 }
-                foreach (range('A', 'K') as $column) {
-                    $sheet->getColumnDimension($column)->setWidth(in_array($column, ['A', 'B', 'D', 'E'], true) ? 32 : 18);
+                foreach (range('A', $lastCol) as $column) {
+                    $sheet->getColumnDimension($column)->setWidth(in_array($column, ['A', 'B', 'D', 'E', 'F', 'G'], true) ? 28 : 18);
                 }
-                $sheet->setAutoFilter('A1:K'.($index - 1));
+                $sheet->setAutoFilter("A1:{$lastCol}".max(1, $index - 1));
+
+                $statsSheet = $workbook->createSheet();
+                $statsSheet->setTitle('Thống kê & Phổ điểm');
+                $r = 1;
+                $statsSheet->setCellValue("A{$r}", 'TỔNG QUAN KẾT QUẢ'.($selectedRoom ? ' · '.$selectedRoom->title.' (PIN '.$selectedRoom->pin.')' : ''));
+                $statsSheet->getStyle("A{$r}")->getFont()->setBold(true);
+                $r += 2;
+
+                $summaryRows = [
+                    ['Học viên theo phiên', (string) $analytics['participants']],
+                    ['Lượt hoàn thành', (string) $analytics['completed']],
+                    ['Điểm trung bình', $analytics['average'] === null ? '—' : number_format($analytics['average'], 1, ',', '.').'%'],
+                    ['Điểm trung vị', $analytics['median'] === null ? '—' : number_format($analytics['median'], 1, ',', '.').'%'],
+                    [
+                        'Điểm cao nhất',
+                        $analytics['highest_percent'] === null
+                            ? '—'
+                            : ($analytics['highest_score'].'/'.$analytics['highest_total'].' ('.number_format($analytics['highest_percent'], 1, ',', '.').'%)'),
+                    ],
+                    ['Điểm thấp nhất', $analytics['lowest_percent'] === null ? '—' : number_format($analytics['lowest_percent'], 1, ',', '.').'%'],
+                ];
+                foreach ($summaryRows as [$label, $val]) {
+                    $statsSheet->setCellValueExplicit([1, $r], $label, DataType::TYPE_STRING);
+                    $statsSheet->setCellValueExplicit([2, $r], $val, DataType::TYPE_STRING);
+                    $r++;
+                }
+
+                $r++;
+                $statsSheet->setCellValue("A{$r}", 'PHỔ ĐIỂM (THEO TỈ LỆ ĐÚNG)');
+                $statsSheet->getStyle("A{$r}")->getFont()->setBold(true);
+                $r++;
+                $statsSheet->fromArray(['Mức điểm', 'Số lượt', 'Tỉ lệ (%)'], null, "A{$r}");
+                $statsSheet->getStyle("A{$r}:C{$r}")->getFont()->setBold(true);
+                $r++;
+                foreach ($analytics['distribution'] as $band) {
+                    $statsSheet->setCellValueExplicit([1, $r], $band['label'], DataType::TYPE_STRING);
+                    $statsSheet->setCellValueExplicit([2, $r], (string) $band['count'], DataType::TYPE_STRING);
+                    $statsSheet->setCellValueExplicit([3, $r], number_format($band['percent'], 1, ',', '.').'%', DataType::TYPE_STRING);
+                    $r++;
+                }
+
+                if ($questionStats && ! empty($questionStats['questions'])) {
+                    $r++;
+                    $statsSheet->setCellValue("A{$r}", 'TỈ LỆ ĐÚNG TỪNG CÂU');
+                    $statsSheet->getStyle("A{$r}")->getFont()->setBold(true);
+                    $r++;
+                    $statsSheet->fromArray(['Câu', 'Nội dung câu hỏi', 'Số lượt trả lời', 'Trả lời đúng', 'Trả lời sai', 'Tỉ lệ đúng (%)', 'Thời gian TB (giây)'], null, "A{$r}");
+                    $statsSheet->getStyle("A{$r}:G{$r}")->getFont()->setBold(true);
+                    $r++;
+                    foreach ($questionStats['questions'] as $q) {
+                        $statsSheet->setCellValueExplicit([1, $r], 'Câu '.$q['number'], DataType::TYPE_STRING);
+                        $statsSheet->setCellValueExplicit([2, $r], $q['prompt'], DataType::TYPE_STRING);
+                        $statsSheet->setCellValueExplicit([3, $r], (string) $q['answered'], DataType::TYPE_STRING);
+                        $statsSheet->setCellValueExplicit([4, $r], (string) $q['correct'], DataType::TYPE_STRING);
+                        $statsSheet->setCellValueExplicit([5, $r], (string) $q['wrong'], DataType::TYPE_STRING);
+                        $statsSheet->setCellValueExplicit([6, $r], $q['correct_rate'] === null ? '—' : number_format($q['correct_rate'], 1, ',', '.').'%', DataType::TYPE_STRING);
+                        $statsSheet->setCellValueExplicit([7, $r], $q['avg_elapsed'] === null ? '—' : number_format($q['avg_elapsed'], 1, ',', '.'), DataType::TYPE_STRING);
+                        $r++;
+                    }
+                }
+
+                foreach (range('A', 'G') as $col) {
+                    $statsSheet->getColumnDimension($col)->setWidth($col === 'B' ? 46 : 20);
+                }
+
                 (new Xlsx($workbook))->save('php://output');
             }, 'eduquiz-ket-qua.xlsx', ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
         }
@@ -98,6 +202,9 @@ class ReportController
         $pdf->loadHtml(view('eduquiz.admin.pdf', [
             'headers' => self::HEADERS,
             'rows' => $rows->map(fn ($row) => $this->cells($row)),
+            'selectedRoom' => $selectedRoom,
+            'analytics' => $analytics,
+            'questionStats' => $questionStats,
         ])->render(), 'UTF-8');
         $pdf->setPaper('A4', 'landscape');
         $pdf->render();
@@ -122,8 +229,9 @@ class ReportController
             ->join('eduquiz_sessions as s', 's.id', '=', 'p.session_id')
             ->leftJoin('eduquiz_results as r', 'r.attempt_id', '=', 'a.id')
             ->select([
-                'a.id', 'a.attempt', 'a.finished_at', 'a.started_at', 'p.name', 'p.email', 'p.phone',
-                's.course_title', 's.title', 's.pin', 's.created_at as session_date',
+                'a.id', 'a.attempt', 'a.finished_at', 'a.started_at',
+                'p.name', 'p.email', 'p.phone', 'p.job_title', 'p.company', 'p.consent_accepted_at',
+                's.course_title', 's.company_name', 's.title', 's.pin', 's.created_at as session_date',
                 'r.score', 'r.total', 'r.elapsed_seconds',
             ])->orderByDesc('a.id');
         if (Access::instructor($request->user())) {
@@ -136,7 +244,9 @@ class ReportController
             $query->where(fn (Builder $query) => $query->whereLike('p.name', $pattern)
                 ->orWhereLike('p.email', $pattern)
                 ->orWhereLike('p.phone', $pattern)
-                ->orWhereLike('p.phone', str_starts_with($phonePattern, '%0') ? '%+84'.substr($phonePattern, 2) : $phonePattern));
+                ->orWhereLike('p.phone', str_starts_with($phonePattern, '%0') ? '%+84'.substr($phonePattern, 2) : $phonePattern)
+                ->orWhereLike('p.job_title', $pattern)
+                ->orWhereLike('p.company', $pattern));
         }
         if (! empty($data['session'])) {
             $query->where('s.id', $data['session']);
@@ -157,10 +267,22 @@ class ReportController
     private function cells(object $row): array
     {
         return [
-            $row->name, $row->email, $row->phone, $row->course_title, $row->title, $row->pin,
+            $row->name,
+            $row->email,
+            $row->phone,
+            $row->job_title,
+            $row->company,
+            $row->course_title,
+            $row->title,
+            $row->pin,
             CarbonImmutable::parse($row->session_date)->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'),
-            $row->attempt, $row->finished_at ? $row->score.'/'.$row->total : '',
-            $row->elapsed_seconds, $row->finished_at ? 'Hoàn thành' : 'Đang làm',
+            $row->attempt,
+            $row->finished_at ? $row->score.'/'.$row->total : '',
+            $row->elapsed_seconds,
+            $row->finished_at ? 'Hoàn thành' : 'Đang làm',
+            $row->consent_accepted_at
+                ? CarbonImmutable::parse($row->consent_accepted_at)->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i')
+                : 'Đã đồng ý',
         ];
     }
 }

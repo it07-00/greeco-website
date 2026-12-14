@@ -14,6 +14,7 @@ Route::prefix('eduquiz')->name('eduquiz.')->group(function () {
     Route::post('/tham-gia', [ParticipantController::class, 'join'])->middleware('throttle:120,1')->name('join.store');
     Route::prefix('{room:pin}')->where(['room' => '[0-9]{8}'])->group(function () {
         Route::get('/', [ParticipantController::class, 'entry'])->name('room');
+        Route::get('/logo', [ParticipantController::class, 'logo'])->name('logo');
         Route::post('/tham-gia', [ParticipantController::class, 'join'])->middleware('throttle:120,1')->name('room.join');
         Route::middleware(ThrottlePlayer::class)->group(function () {
             Route::get('/state', [ParticipantController::class, 'state'])->name('state');
@@ -57,6 +58,7 @@ Route::prefix('quan-ly-eduquiz')->name('eduquiz.staff.')->middleware(Access::cla
         Route::get('/state', [RoomController::class, 'state'])->middleware('throttle:120,1')->name('state');
         Route::post('/control', [RoomController::class, 'control'])->name('control');
         Route::get('/qr.svg', [RoomController::class, 'qr'])->name('qr');
+        Route::get('/logo', [RoomController::class, 'logo'])->withTrashed()->name('logo');
         Route::get('/image/{position}', [RoomController::class, 'image'])->whereNumber('position')->name('image');
         Route::post('/invite', [RoomController::class, 'invite'])->name('invite');
         Route::post('/anonymize', [RoomController::class, 'anonymize'])->name('anonymize');

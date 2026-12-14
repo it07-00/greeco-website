@@ -83,6 +83,7 @@ function startArena(root) {
     const phase = root.querySelector('[data-phase]');
     const chart = root.querySelector('[data-chart]');
     const leaders = root.querySelector('[data-leaders]');
+    const analyticsPanel = root.querySelector('[data-analytics]');
     const phases = {
         lobby: 'Phòng chờ', open: 'Đang mở', paused: 'Tạm dừng',
         closed: 'Đã khóa câu hỏi', revealed: 'Đã hiện đáp án', finished: 'Đã kết thúc',
@@ -99,6 +100,8 @@ function startArena(root) {
     let disconnected = false;
     let chartOpen = false;
     let leadersOpen = false;
+    let analyticsOpen = false;
+    let autoOpenedAnalytics = false;
 
     function message(text, error = false) {
         feedback.textContent = text;
@@ -215,6 +218,7 @@ function startArena(root) {
                 result ? result.score + '/' + result.total + ' điểm' : undefined,
             ));
             if (host && state.mode === 'live') actions.append(button('Bảng xếp hạng', 'leaders'));
+            if (host && state.analytics) actions.append(button('Phổ điểm & Tỉ lệ đúng từng câu', 'analytics'));
             if (state.retry) actions.append(button('Làm lại (' + (state.attemptLimit - state.attempt) + ' lượt còn lại)', 'retry', 'primary'));
             return;
         }
@@ -224,6 +228,7 @@ function startArena(root) {
                 self ? 'Học viên có thể mở liên kết để làm bài ngay.'
                     : host ? 'Chia sẻ mã QR hoặc mã PIN để học viên tham gia.' : 'Bài thi sẽ xuất hiện khi giảng viên bắt đầu.'));
             if (host && !self) actions.append(button('Bắt đầu', 'start', 'primary'));
+            if (host && self && state.analytics) actions.append(button('Phổ điểm & Tỉ lệ đúng từng câu', 'analytics'));
         } else {
             const questions = selfPaced ? state.questions.slice(questionIndex, questionIndex + 1) : state.questions;
             for (const question of questions) board.append(questionPanel(question));
@@ -251,10 +256,22 @@ function startArena(root) {
         const question = state.questions[0];
         const showChart = chartOpen && question && ['closed', 'revealed'].includes(state.phase);
         const showLeaders = leadersOpen && ['closed', 'revealed', 'finished'].includes(state.phase);
+        const showAnalytics = Boolean(analyticsPanel && analyticsOpen && state.analytics);
         chart.hidden = !showChart;
         leaders.hidden = !showLeaders;
+        if (analyticsPanel) analyticsPanel.hidden = !showAnalytics;
         if (showChart) {
-            chart.replaceChildren(element('h2', '', 'Tỷ lệ lựa chọn đáp án'));
+            const heading = element('h2', '', 'Tỷ lệ lựa chọn đáp án');
+            chart.replaceChildren(heading);
+            if (state.correctRate !== null && state.correctRate !== undefined) {
+                const rateNote = element(
+                    'p',
+                    'muted small',
+                    'Tỉ lệ trả lời đúng câu này: ' + state.correctCount + '/' + state.answered + ' lượt (' + state.correctRate + '%)',
+                );
+                rateNote.style.marginBottom = '12px';
+                chart.append(rateNote);
+            }
             const list = element('div');
             question.options.forEach((option, index) => {
                 const votes = state.counts[index] ?? 0;
@@ -275,8 +292,63 @@ function startArena(root) {
             state.leaders.forEach((row) => list.append(element('li', '', row.label + ' · ' + row.score + ' điểm')));
             leaders.replaceChildren(element('h2', '', 'Bảng xếp hạng'), list.childElementCount ? list : element('p', '', 'Chưa có điểm được ghi nhận.'));
         }
+        if (showAnalytics) {
+            const summary = state.analytics.summary;
+            const qStats = state.analytics.questions;
+            analyticsPanel.replaceChildren();
+            analyticsPanel.append(element('h2', '', 'Phổ điểm & Tỉ lệ đúng từng câu'));
+
+            const kpi = element('div', 'room-analytics-kpi');
+            kpi.append(
+                element('span', 'status-badge', 'Hoàn thành: ' + summary.completed + ' lượt'),
+                element('span', 'status-badge', 'Điểm cao nhất: ' + (summary.highest_percent !== null ? summary.highest_score + '/' + summary.highest_total + ' (' + summary.highest_percent + '%)' : '—')),
+                element('span', 'status-badge', 'Điểm TB: ' + (summary.average !== null ? summary.average + '%' : '—')),
+            );
+            analyticsPanel.append(kpi);
+
+            if (summary.completed > 0) {
+                const distTitle = element('h3', 'room-analytics-sub', 'Phổ điểm');
+                const distWrap = element('div', 'dist-grid');
+                summary.distribution.forEach((band) => {
+                    const row = element('div', 'dist-row' + (band.is_peak ? ' is-peak' : ''));
+                    const track = element('div', 'dist-track');
+                    const bar = element('div', 'dist-bar');
+                    bar.style.width = band.percent + '%';
+                    track.append(bar);
+                    row.append(
+                        element('span', 'dist-label', band.label),
+                        track,
+                        element('span', 'dist-value', band.count + ' lượt (' + band.percent + '%)'),
+                    );
+                    distWrap.append(row);
+                });
+                analyticsPanel.append(distTitle, distWrap);
+            }
+
+            if (qStats?.questions?.length) {
+                const qTitle = element('h3', 'room-analytics-sub', 'Tỉ lệ đúng từng câu');
+                const qList = element('div', 'dist-grid');
+                qStats.questions.forEach((q) => {
+                    const row = element('div', 'dist-row');
+                    const track = element('div', 'rate-track');
+                    const bar = element('div', 'rate-bar ' + q.level);
+                    bar.style.width = (q.correct_rate ?? 0) + '%';
+                    track.append(bar);
+                    const labelText = 'Câu ' + q.number + ': ' + (q.prompt.length > 48 ? q.prompt.slice(0, 48) + '…' : q.prompt);
+                    const valText = q.correct_rate !== null ? q.correct + '/' + q.answered + ' (' + q.correct_rate + '%)' : 'Chưa có lượt';
+                    row.append(
+                        element('span', 'dist-label', labelText),
+                        track,
+                        element('span', 'dist-value', valText),
+                    );
+                    qList.append(row);
+                });
+                analyticsPanel.append(qTitle, qList);
+            }
+        }
         actions.querySelector('[data-action="chart"]')?.setAttribute('aria-expanded', Boolean(showChart));
         actions.querySelector('[data-action="leaders"]')?.setAttribute('aria-expanded', Boolean(showLeaders));
+        actions.querySelector('[data-action="analytics"]')?.setAttribute('aria-expanded', Boolean(showAnalytics));
     }
 
     async function refresh() {
@@ -291,6 +363,10 @@ function startArena(root) {
             pending.clear();
         }
         state = incoming;
+        if (host && state.phase === 'finished' && state.analytics && !autoOpenedAnalytics) {
+            analyticsOpen = true;
+            autoOpenedAnalytics = true;
+        }
         deadline = state.deadline ? (started + performance.now()) / 2 + Date.parse(state.deadline) - Date.parse(state.now) : null;
         phase.textContent = phases[state.phase] ?? state.phase;
         meta.hidden = false;
@@ -339,7 +415,10 @@ function startArena(root) {
                 phase.textContent = 'Đã đóng';
                 board.replaceChildren(placeholder('Phòng thi không còn khả dụng', 'Mã PIN và liên kết của phòng này không còn sử dụng được.'));
                 actions.replaceChildren();
-                if (host) chart.hidden = leaders.hidden = true;
+                if (host) {
+                    chart.hidden = leaders.hidden = true;
+                    if (analyticsPanel) analyticsPanel.hidden = true;
+                }
                 message('');
                 return;
             }
@@ -430,9 +509,10 @@ function startArena(root) {
             save(form);
             return;
         }
-        if (action === 'chart' || action === 'leaders') {
+        if (action === 'chart' || action === 'leaders' || action === 'analytics') {
             if (action === 'chart') chartOpen = !chartOpen;
-            else leadersOpen = !leadersOpen;
+            else if (action === 'leaders') leadersOpen = !leadersOpen;
+            else analyticsOpen = !analyticsOpen;
             drawStats();
             return;
         }

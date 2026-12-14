@@ -21,9 +21,12 @@ class ParticipantController
             return $this->private(response()->view('eduquiz.participant', ['room' => $room]));
         }
 
+        $privacy = app(Privacy::class);
+
         return $this->private(response()->view('eduquiz.join', [
             'room' => $room,
-            'retentionDays' => app(Privacy::class)->days(),
+            'retentionDays' => $privacy->days(),
+            'privacyAgreement' => $privacy->agreement($room?->company_name),
         ]));
     }
 
@@ -34,6 +37,8 @@ class ParticipantController
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required_without:phone', 'nullable', 'email', 'max:254'],
             'phone' => ['required_without:email', 'nullable', 'string', 'max:40'],
+            'job_title' => ['nullable', 'string', 'max:150'],
+            'company' => ['nullable', 'string', 'max:150'],
             'invite' => ['nullable', 'string', 'max:64'],
             'consent' => ['accepted'],
         ], [
@@ -41,7 +46,7 @@ class ParticipantController
             'name.required' => 'Nhập họ và tên.',
             'email.required_without' => 'Nhập email hoặc số điện thoại.',
             'phone.required_without' => 'Nhập email hoặc số điện thoại.',
-            'consent.accepted' => 'Vui lòng xác nhận thông báo sử dụng dữ liệu.',
+            'consent.accepted' => 'Vui lòng đồng ý với thỏa thuận chia sẻ dữ liệu cá nhân.',
         ]);
 
         if ($room && $room->pin !== (string) $data['pin']) {
@@ -150,6 +155,13 @@ class ParticipantController
         $token = $this->play->retry($room, $token);
 
         return response()->noContent()->withCookie($this->cookie($request, $room, $token));
+    }
+
+    public function logo(Room $room)
+    {
+        abort_unless($room->company_logo && Storage::disk('local')->exists($room->company_logo), 404);
+
+        return $this->private(Storage::disk('local')->response($room->company_logo));
     }
 
     public function image(Request $request, Room $room, int $position)

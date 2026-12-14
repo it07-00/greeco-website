@@ -33,6 +33,8 @@ class StaffController
 
         return view('eduquiz.admin.settings', [
             'retentionDays' => $privacy->days(),
+            'privacyAgreement' => $privacy->rawAgreement() ?? '',
+            'defaultAgreement' => $privacy->agreement(),
             'instructors' => DB::table('eduquiz_instructors')->join('users', 'users.id', '=', 'eduquiz_instructors.user_id')
                 ->orderBy('users.name')->get(['users.name', 'users.email']),
         ]);
@@ -41,9 +43,15 @@ class StaffController
     public function saveSettings(Request $request)
     {
         abort_if(Access::instructor($request->user()), 403);
-        $data = $request->validate(['retention_days' => ['required', 'integer', 'between:1,3650']]);
+        $data = $request->validate([
+            'retention_days' => ['required', 'integer', 'between:1,3650'],
+            'privacy_agreement' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $data['privacy_agreement'] = filled($data['privacy_agreement'] ?? null)
+            ? trim($data['privacy_agreement'])
+            : null;
         DB::table('eduquiz_settings')->updateOrInsert(['id' => 1], $data);
 
-        return back()->with('notice', 'Đã lưu thời hạn lưu giữ.');
+        return back()->with('notice', 'Đã lưu cài đặt lưu giữ và thỏa thuận dữ liệu.');
     }
 }

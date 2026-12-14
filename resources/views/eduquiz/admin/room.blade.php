@@ -4,10 +4,18 @@
 <section class="card arena-shell" data-quiz="host" data-state="{{ route('eduquiz.staff.rooms.state', $room) }}"
     data-control="{{ route('eduquiz.staff.rooms.control', $room) }}">
     <header class="section-head">
-        <div>
-            <p class="eyebrow">{{ $room->mode === 'live' ? 'EDUQUIZ LIVE' : 'BÀI KIỂM TRA TỰ LÀM' }} · PIN {{ $room->pin }}</p>
-            <h1>{{ $room->title }}</h1>
-            <p class="muted">{{ $room->course_title ?? 'Màn hình điều khiển của giảng viên' }}</p>
+        <div class="room-head-brand">
+            @if ($room->company_logo)
+                <img class="room-company-logo" src="{{ route('eduquiz.staff.rooms.logo', $room) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
+            @endif
+            <div>
+                <p class="eyebrow">{{ $room->mode === 'live' ? 'EDUQUIZ LIVE' : 'BÀI KIỂM TRA TỰ LÀM' }} · PIN {{ $room->pin }}</p>
+                <h1>{{ $room->title }}</h1>
+                <p class="muted">
+                    @if ($room->company_name)<strong>{{ $room->company_name }}</strong> · @endif
+                    {{ $room->course_title ?? 'Màn hình điều khiển của giảng viên' }}
+                </p>
+            </div>
         </div>
         <p class="status-badge" data-phase>Đang kết nối</p>
     </header>
@@ -24,6 +32,7 @@
     <div class="actions control-bar" data-actions></div>
     <section class="chart-panel" data-chart hidden aria-label="Tỷ lệ lựa chọn đáp án"></section>
     <section class="chart-panel" data-leaders hidden aria-label="Bảng xếp hạng"></section>
+    <section class="chart-panel" data-analytics hidden aria-label="Phổ điểm và tỉ lệ đúng từng câu"></section>
     <noscript><p class="notice error">Bật JavaScript để điều khiển phòng thi.</p></noscript>
 </section>
 
@@ -63,13 +72,13 @@
         <div class="card-header" style="margin-bottom: 0;">
             <h2>Báo cáo phiên thi</h2>
         </div>
-        <p class="muted">Xem chi tiết lượt tham gia, đáp án từng câu và điểm số đã ghi nhận của học viên.</p>
+        <p class="muted">Xem chi tiết lượt tham gia, đáp án từng câu, phổ điểm và tỉ lệ đúng từng câu.</p>
         <div class="actions">
             <a class="button quiet" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">Xem kết quả & thống kê</a>
         </div>
         @if (!\App\Services\EduQuiz\Access::instructor(auth()->user()) && $room->finished_at && !$room->anonymized_at)
             <form method="post" class="invite" action="{{ route('eduquiz.staff.rooms.anonymize', $room) }}"
-                data-confirm="Xóa họ tên, thông tin liên hệ, mã mời và quyền truy cập của học viên trong phiên này? Điểm và đáp án sẽ được giữ ở dạng ẩn danh.">
+                data-confirm="Xóa họ tên, thông tin liên hệ, chức vụ, công ty, mã mời và quyền truy cập của học viên trong phiên này? Điểm và đáp án sẽ được giữ ở dạng ẩn danh.">
                 @csrf
                 <button class="button danger">Ẩn danh học viên</button>
             </form>

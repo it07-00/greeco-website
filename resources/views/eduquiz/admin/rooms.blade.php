@@ -2,7 +2,7 @@
 
 @section('content')
 <header class="section-head"><div><p class="eyebrow">TỔ CHỨC ĐÀO TẠO</p><h1>Phòng thi</h1><p class="muted">Tạo phiên trực tiếp hoặc cấp liên kết cho học viên tự làm.</p></div></header>
-<form class="card stack" method="post" action="{{ route('eduquiz.staff.rooms.create') }}" data-room-form>
+<form class="card stack" method="post" action="{{ route('eduquiz.staff.rooms.create') }}" enctype="multipart/form-data" data-room-form>
     @csrf
     <h2>Tạo phiên thi</h2>
     <div class="field-grid">
@@ -25,6 +25,18 @@
         <label>Thời lượng tự làm (phút)<input type="number" min="1" max="240" name="duration_minutes" value="{{ old('duration_minutes', 15) }}"></label>
         <label>Giới hạn số lượt tự làm<input type="number" min="1" max="10" name="attempt_limit" value="{{ old('attempt_limit', 1) }}"></label>
     </div>
+    <fieldset class="stack">
+        <legend>Tổ chức riêng cho doanh nghiệp (tùy chọn)</legend>
+        <p class="muted small">Nếu bài kiểm tra dành riêng cho một công ty, nhập tên và tải lên logo để hiển thị cùng thương hiệu GREECO.</p>
+        <div class="field-grid">
+            <label>Tên công ty / doanh nghiệp
+                <input type="text" name="company_name" value="{{ old('company_name') }}" placeholder="VD: Công ty TNHH ABC" maxlength="150">
+            </label>
+            <label>Logo công ty (PNG, JPG, WEBP · tối đa 2MB)
+                <input type="file" name="company_logo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+            </label>
+        </div>
+    </fieldset>
     <label class="checkbox"><input type="checkbox" name="requires_invite" value="1" @checked(old('requires_invite'))> Yêu cầu mã mời cá nhân cho phiên này</label>
     <div class="actions">
         @if ($quizzes->isNotEmpty())
@@ -39,7 +51,18 @@
     <ul class="record-list">
         @forelse ($rooms as $room)
             <li>
-                <div><a href="{{ route('eduquiz.staff.rooms.show', $room) }}">{{ $room->title }}</a><br><span class="muted small">PIN {{ $room->pin }} · {{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm' }}</span></div>
+                <div class="room-list-info">
+                    @if ($room->company_logo)
+                        <img class="room-list-logo" src="{{ route('eduquiz.staff.rooms.logo', $room) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
+                    @endif
+                    <div>
+                        <a href="{{ route('eduquiz.staff.rooms.show', $room) }}">{{ $room->title }}</a>
+                        @if ($room->company_name)
+                            <span class="company-pill">{{ $room->company_name }}</span>
+                        @endif
+                        <br><span class="muted small">PIN {{ $room->pin }} · {{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm' }}</span>
+                    </div>
+                </div>
                 <div class="actions">
                     <span class="status-badge">{{ $room->finished_at ? 'Đã kết thúc' : 'Đang mở' }}</span>
                     <form method="post" action="{{ route('eduquiz.staff.rooms.delete', $room) }}"
@@ -68,4 +91,3 @@
     </details>
 @endif
 @endsection
-

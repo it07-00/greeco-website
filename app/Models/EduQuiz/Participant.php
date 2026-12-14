@@ -9,7 +9,14 @@ class Participant extends Model
 {
     protected $table = 'eduquiz_participants';
 
-    protected $fillable = ['name', 'email', 'phone'];
+    protected $fillable = ['name', 'email', 'phone', 'job_title', 'company', 'consent_accepted_at'];
+
+    protected function casts(): array
+    {
+        return [
+            'consent_accepted_at' => 'immutable_datetime',
+        ];
+    }
 
     public function attempts(): HasMany
     {

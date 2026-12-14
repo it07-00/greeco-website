@@ -7,6 +7,7 @@ use App\Models\EduQuiz\Quiz;
 use App\Models\EduQuiz\Room;
 use App\Services\CourseRegistrationQrCode;
 use App\Services\EduQuiz\Access;
+use App\Services\EduQuiz\Analytics;
 use App\Services\EduQuiz\Contact;
 use App\Services\EduQuiz\Play;
 use App\Services\EduQuiz\Privacy;
@@ -19,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 class RoomController
 {
-    public function __construct(private Play $play) {}
+    public function __construct(private Play $play, private Analytics $analytics) {}
 
     public function index(Request $request)
     {
@@ -37,34 +38,51 @@ class RoomController
             'duration_minutes' => ['required_if:mode,self', 'nullable', 'integer', 'between:1,240'],
             'attempt_limit' => ['required_if:mode,self', 'nullable', 'integer', 'between:1,10'],
             'requires_invite' => ['sometimes', 'accepted'],
+            'company_name' => ['nullable', 'string', 'max:150'],
+            'company_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $room = DB::transaction(function () use ($request, $data) {
-            $quiz = Quiz::lockForUpdate()->findOrFail($data['quiz_id']);
-            Access::authorize($quiz, $request->user());
-            $quiz->load(['course', 'questions.options']);
-            if ($quiz->questions->isEmpty()) {
-                throw ValidationException::withMessages(['quiz_id' => 'Bộ đề chưa có câu hỏi.']);
+        $logoPath = null;
+        if ($logo = $request->file('company_logo')) {
+            $logoPath = $logo->store('eduquiz/logos', 'local');
+            abort_unless($logoPath, 500, 'Không lưu được logo công ty.');
+        }
+
+        try {
+            $room = DB::transaction(function () use ($request, $data, $logoPath) {
+                $quiz = Quiz::lockForUpdate()->findOrFail($data['quiz_id']);
+                Access::authorize($quiz, $request->user());
+                $quiz->load(['course', 'questions.options']);
+                if ($quiz->questions->isEmpty()) {
+                    throw ValidationException::withMessages(['quiz_id' => 'Bộ đề chưa có câu hỏi.']);
+                }
+
+                $attributes = [
+                    'owner_id' => $request->user()->id,
+                    'quiz_id' => $quiz->id,
+                    'course_id' => $quiz->course_id,
+                    'title' => $quiz->title,
+                    'course_title' => $quiz->course?->title,
+                    'company_name' => filled($data['company_name'] ?? null) ? trim($data['company_name']) : null,
+                    'company_logo' => $logoPath,
+                    'mode' => $data['mode'],
+                    'questions' => $quiz->questions->map->snapshot()->all(),
+                    'duration_seconds' => $data['mode'] === 'self' ? $data['duration_minutes'] * 60 : 0,
+                    'attempt_limit' => $data['mode'] === 'self' ? $data['attempt_limit'] : 1,
+                    'requires_invite' => isset($data['requires_invite']),
+                ];
+
+                return retry(5, fn () => Room::create([
+                    ...$attributes,
+                    'pin' => (string) random_int(10000000, 99999999),
+                ]), 0, fn (\Throwable $error) => $error instanceof UniqueConstraintViolationException);
+            }, 3);
+        } catch (\Throwable $exception) {
+            if ($logoPath) {
+                Storage::disk('local')->delete($logoPath);
             }
-
-            $attributes = [
-                'owner_id' => $request->user()->id,
-                'quiz_id' => $quiz->id,
-                'course_id' => $quiz->course_id,
-                'title' => $quiz->title,
-                'course_title' => $quiz->course?->title,
-                'mode' => $data['mode'],
-                'questions' => $quiz->questions->map->snapshot()->all(),
-                'duration_seconds' => $data['mode'] === 'self' ? $data['duration_minutes'] * 60 : 0,
-                'attempt_limit' => $data['mode'] === 'self' ? $data['attempt_limit'] : 1,
-                'requires_invite' => isset($data['requires_invite']),
-            ];
-
-            return retry(5, fn () => Room::create([
-                ...$attributes,
-                'pin' => (string) random_int(10000000, 99999999),
-            ]), 0, fn (\Throwable $error) => $error instanceof UniqueConstraintViolationException);
-        }, 3);
+            throw $exception;
+        }
 
         return redirect()->route('eduquiz.staff.rooms.show', $room);
     }
@@ -130,12 +148,16 @@ class RoomController
         $members = $room->participants()->count();
         $counts = [];
         $answered = 0;
+        $correctCount = 0;
         if ($question) {
             $counts = array_fill(0, count($question['options']), 0);
             $answers = Answer::whereIn('attempt_id', $attemptIds)->where('position', $room->current);
             if (in_array($phase, ['closed', 'revealed'], true)) {
-                foreach ($answers->select('id', 'choices')->lazyById() as $answer) {
+                foreach ($answers->select('id', 'choices', 'correct')->lazyById() as $answer) {
                     $answered++;
+                    if ($answer->correct) {
+                        $correctCount++;
+                    }
                     foreach ($answer->choices as $choice) {
                         $counts[$choice]++;
                     }
@@ -175,11 +197,26 @@ class RoomController
                 'explanation' => $phase === 'revealed' ? $question['explanation'] : null,
             ]] : [],
             'counts' => $counts,
+            'correctCount' => $question && in_array($phase, ['closed', 'revealed'], true) ? $correctCount : null,
+            'correctRate' => $question && in_array($phase, ['closed', 'revealed'], true) && $answered > 0
+                ? round((100.0 * $correctCount) / $answered, 1)
+                : null,
             'leaders' => $leaders,
             'completed' => $phase === 'finished' || $room->mode === 'self'
                 ? $this->play->attempts($room)->whereNotNull('finished_at')->count()
                 : null,
+            'analytics' => $phase === 'finished' || $room->mode === 'self'
+                ? $this->analytics->forRoom($room)
+                : null,
         ]);
+    }
+
+    public function logo(Request $request, Room $room)
+    {
+        Access::authorize($room, $request->user());
+        abort_unless($room->company_logo && Storage::disk('local')->exists($room->company_logo), 404);
+
+        return Storage::disk('local')->response($room->company_logo);
     }
 
     public function image(Request $request, Room $room, int $position)

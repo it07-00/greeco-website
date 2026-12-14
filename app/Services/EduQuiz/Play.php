@@ -59,7 +59,14 @@ class Play
                 DB::table('eduquiz_invitations')->where('id', $invitation->id)->update(['used_at' => now()]);
             }
 
-            $participant = $room->participants()->create(['name' => $data['name'], 'email' => $email, 'phone' => $phone]);
+            $participant = $room->participants()->create([
+                'name' => trim($data['name']),
+                'email' => $email,
+                'phone' => $phone,
+                'job_title' => filled($data['job_title'] ?? null) ? trim($data['job_title']) : null,
+                'company' => filled($data['company'] ?? null) ? trim($data['company']) : null,
+                'consent_accepted_at' => now(),
+            ]);
 
             return $this->startAttempt($room, $participant->id, 1);
         }, 3);

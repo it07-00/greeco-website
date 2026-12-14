@@ -13,7 +13,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class EduQuizTest extends TestCase
@@ -331,6 +333,200 @@ class EduQuizTest extends TestCase
         $this->assertDatabaseHas('eduquiz_participants', ['session_id' => $room->id, 'name' => 'Học viên đã ẩn danh', 'email' => null]);
         $this->assertDatabaseHas('eduquiz_session_participants', ['token_hash' => null]);
         $this->assertDatabaseCount('eduquiz_results', 1);
+    }
+
+    public function test_participant_profile_privacy_agreement_company_logo_and_anonymization(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        $this->post(route('eduquiz.staff.settings.save'), [
+            'retention_days' => 180,
+            'privacy_agreement' => 'Thỏa thuận riêng cho {company_name}, lưu giữ {retention_days} ngày.',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $question = $this->question('Câu hỏi doanh nghiệp');
+        $this->post(route('eduquiz.staff.quizzes.save'), [
+            'title' => 'Đào tạo ESG nội bộ',
+            'questions' => [$question->id],
+        ])->assertRedirect();
+        $quiz = Quiz::sole();
+
+        $this->post(route('eduquiz.staff.rooms.create'), [
+            'quiz_id' => $quiz->id,
+            'mode' => 'self',
+            'duration_minutes' => 15,
+            'attempt_limit' => 1,
+            'company_name' => 'Công ty Xanh ABC',
+            'company_logo' => UploadedFile::fake()->image('abc-logo.png', 240, 80),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $room = Room::sole();
+        $this->assertSame('Công ty Xanh ABC', $room->company_name);
+        $this->assertNotNull($room->company_logo);
+        Storage::disk('local')->assertExists($room->company_logo);
+
+        $this->get(route('eduquiz.staff.rooms.show', $room))
+            ->assertOk()
+            ->assertSee('Công ty Xanh ABC')
+            ->assertSee(route('eduquiz.staff.rooms.logo', $room));
+        $this->get(route('eduquiz.staff.rooms.logo', $room))->assertOk();
+
+        Auth::forgetGuards();
+        $this->get(route('eduquiz.room', $room->pin))
+            ->assertOk()
+            ->assertSee('Công ty Xanh ABC')
+            ->assertSee(route('eduquiz.logo', $room->pin))
+            ->assertSee('Thỏa thuận riêng cho Công ty Xanh ABC, lưu giữ 180 ngày.');
+        $this->get(route('eduquiz.logo', $room->pin))->assertOk();
+
+        $this->join($room, [
+            'name' => 'Trần Minh Quân',
+            'email' => 'quan@abc.test',
+            'job_title' => 'Trưởng phòng Môi trường',
+            'company' => 'Công ty Xanh ABC',
+        ]);
+
+        $this->assertDatabaseHas('eduquiz_participants', [
+            'session_id' => $room->id,
+            'name' => 'Trần Minh Quân',
+            'job_title' => 'Trưởng phòng Môi trường',
+            'company' => 'Công ty Xanh ABC',
+        ]);
+        $this->assertNotNull($room->participants()->sole()->consent_accepted_at);
+
+        $this->get(route('eduquiz.room', $room->pin))
+            ->assertOk()
+            ->assertSee('Công ty Xanh ABC')
+            ->assertSee(route('eduquiz.logo', $room->pin));
+
+        $this->postJson(route('eduquiz.submit', $room->pin))->assertNoContent();
+
+        $this->actingAs($admin)
+            ->get(route('eduquiz.staff.results', ['q' => 'Môi trường', 'session' => $room->id]))
+            ->assertOk()
+            ->assertSee('Trần Minh Quân')
+            ->assertSee('Trưởng phòng Môi trường')
+            ->assertSee('Công ty Xanh ABC');
+
+        $this->get(route('eduquiz.staff.results.detail', Attempt::sole()))
+            ->assertOk()
+            ->assertSee('Trưởng phòng Môi trường')
+            ->assertSee('Công ty Xanh ABC')
+            ->assertSee('Đã đồng ý');
+
+        $this->control($admin, $room, 'finish', 0)->assertNoContent();
+        app(Privacy::class)->anonymize($room);
+        $this->assertDatabaseHas('eduquiz_participants', [
+            'session_id' => $room->id,
+            'name' => 'Học viên đã ẩn danh',
+            'email' => null,
+            'phone' => null,
+            'job_title' => null,
+            'company' => null,
+        ]);
+    }
+
+    public function test_per_question_accuracy_highest_score_and_score_distribution_in_reports_room_state_and_exports(): void
+    {
+        $admin = User::factory()->create();
+        $room = $this->room($admin, 'self', [
+            'questions' => [
+                [
+                    'prompt' => 'Câu hỏi 1 về Scope 2',
+                    'seconds' => 30,
+                    'explanation' => 'Giải thích 1',
+                    'image' => null,
+                    'options' => [
+                        ['text' => 'Scope 1', 'correct' => false],
+                        ['text' => 'Scope 2', 'correct' => true],
+                    ],
+                ],
+                [
+                    'prompt' => 'Câu hỏi 2 về Scope 3',
+                    'seconds' => 30,
+                    'explanation' => 'Giải thích 2',
+                    'image' => null,
+                    'options' => [
+                        ['text' => 'Scope 3', 'correct' => true],
+                        ['text' => 'Scope 1', 'correct' => false],
+                    ],
+                ],
+            ],
+        ]);
+
+        // Learner A: 2/2 (100%)
+        $this->join($room, ['name' => 'Học viên A', 'email' => 'a@example.test', 'job_title' => 'Chuyên viên', 'company' => 'Công ty A']);
+        $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 0, 'choices' => [1]])->assertNoContent();
+        $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 1, 'choices' => [0]])->assertNoContent();
+        $this->postJson(route('eduquiz.submit', $room->pin))->assertNoContent();
+
+        // Learner B: 1/2 (50%) - Q1 right, Q2 wrong
+        $this->withCookie('eduquiz_'.$room->pin, '');
+        $this->join($room, ['name' => 'Học viên B', 'email' => 'b@example.test', 'job_title' => 'Kỹ sư', 'company' => 'Công ty B']);
+        $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 0, 'choices' => [1]])->assertNoContent();
+        $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 1, 'choices' => [1]])->assertNoContent();
+        $this->postJson(route('eduquiz.submit', $room->pin))->assertNoContent();
+
+        // Learner C: 0/2 (0%) - Q1 wrong, Q2 wrong
+        $this->withCookie('eduquiz_'.$room->pin, '');
+        $this->join($room, ['name' => 'Học viên C', 'email' => 'c@example.test', 'job_title' => 'Quản lý', 'company' => 'Công ty C']);
+        $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 0, 'choices' => [0]])->assertNoContent();
+        $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 1, 'choices' => [1]])->assertNoContent();
+        $this->postJson(route('eduquiz.submit', $room->pin))->assertNoContent();
+
+        // Check RoomController::state analytics
+        $this->actingAs($admin)->getJson(route('eduquiz.staff.rooms.state', $room))
+            ->assertOk()
+            ->assertJsonPath('analytics.summary.completed', 3)
+            ->assertJsonPath('analytics.summary.highest_score', 2)
+            ->assertJsonPath('analytics.summary.highest_total', 2)
+            ->assertJsonPath('analytics.summary.highest_percent', 100)
+            ->assertJsonPath('analytics.summary.average', 50)
+            ->assertJsonPath('analytics.summary.median', 50)
+            ->assertJsonPath('analytics.questions.questions.0.answered', 3)
+            ->assertJsonPath('analytics.questions.questions.0.correct', 2)
+            ->assertJsonPath('analytics.questions.questions.0.correct_rate', 66.7)
+            ->assertJsonPath('analytics.questions.questions.1.answered', 3)
+            ->assertJsonPath('analytics.questions.questions.1.correct', 1)
+            ->assertJsonPath('analytics.questions.questions.1.correct_rate', 33.3);
+
+        // Check ReportController::index renders highest score, score distribution, and per-question accuracy
+        $this->get(route('eduquiz.staff.results', ['session' => $room->id]))
+            ->assertOk()
+            ->assertSee('Điểm cao nhất')
+            ->assertSee('Phổ điểm')
+            ->assertSee('Tỉ lệ đúng từng câu')
+            ->assertSee('2/2')
+            ->assertSee('100,0%')
+            ->assertSee('66,7%')
+            ->assertSee('33,3%')
+            ->assertSee('Học viên A');
+
+        // Check Excel export has both sheets and analytics data
+        $xlsxContent = $this->get(route('eduquiz.staff.results.export', ['format' => 'xlsx', 'session' => $room->id]))
+            ->assertOk()
+            ->streamedContent();
+        $tmp = tempnam(sys_get_temp_dir(), 'eduquiz_xlsx_');
+        file_put_contents($tmp, $xlsxContent);
+        try {
+            $spreadsheet = IOFactory::load($tmp);
+            $this->assertSame(['Kết quả', 'Thống kê & Phổ điểm'], $spreadsheet->getSheetNames());
+            $this->assertSame('Chức vụ', $spreadsheet->getSheet(0)->getCell('D1')->getValue());
+            $this->assertSame('Công ty / Đơn vị', $spreadsheet->getSheet(0)->getCell('E1')->getValue());
+            $statsText = json_encode($spreadsheet->getSheet(1)->toArray(), JSON_UNESCAPED_UNICODE);
+            $this->assertStringContainsString('PHỔ ĐIỂM', $statsText);
+            $this->assertStringContainsString('TỈ LỆ ĐÚNG TỪNG CÂU', $statsText);
+            $this->assertStringContainsString('66,7%', $statsText);
+            $this->assertStringContainsString('33,3%', $statsText);
+        } finally {
+            @unlink($tmp);
+        }
+
+        // Check PDF export
+        $pdf = $this->get(route('eduquiz.staff.results.export', ['format' => 'pdf', 'session' => $room->id]))->assertOk();
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
     }
 
     private function question(string $prompt): Question

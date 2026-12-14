@@ -103,7 +103,6 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
 <body>
     <div id="wrapper">
         <a href="#" id="back-to-top" aria-label="{{ __('Cuộn lên đầu trang') }}" title="{{ __('Cuộn lên đầu trang') }}"></a>
-        <a href="#footer" id="scroll-to-bottom" aria-label="{{ __('Cuộn xuống cuối trang') }}" title="{{ __('Cuộn xuống cuối trang') }}"></a>
 
         <!-- Floating Contact Buttons -->
         @php
@@ -387,34 +386,6 @@ $faviconVersion = is_file(public_path($faviconPath)) ? filemtime(public_path($fa
                     fetch(ctaEndpoint, { method: 'POST', body: formData, keepalive: true }).catch(function() {});
                 }
             }, true);
-
-            // Scroll-to-bottom button (mutually exclusive with #back-to-top at scrollY = 100px)
-            var scrollToBottomBtn = document.getElementById('scroll-to-bottom');
-            if (scrollToBottomBtn) {
-                function updateScrollToBottom() {
-                    var docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-                    var isScrollable = docHeight > window.innerHeight + 200;
-                    var isAtTopZone = window.scrollY <= 100;
-                    var nearBottom = (window.scrollY + window.innerHeight) >= (docHeight - 120);
-                    if (isScrollable && isAtTopZone && !nearBottom) {
-                        scrollToBottomBtn.classList.add('show');
-                        scrollToBottomBtn.classList.remove('hide');
-                    } else {
-                        scrollToBottomBtn.classList.remove('show');
-                        scrollToBottomBtn.classList.add('hide');
-                    }
-                }
-
-                scrollToBottomBtn.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    var docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-                    window.scrollTo({ top: docHeight, behavior: 'smooth' });
-                });
-
-                window.addEventListener('scroll', updateScrollToBottom, { passive: true });
-                window.addEventListener('resize', updateScrollToBottom, { passive: true });
-                updateScrollToBottom();
-            }
         });
     </script>
 </body>

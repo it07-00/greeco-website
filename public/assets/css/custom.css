@@ -4267,16 +4267,24 @@ header .menu_side_area a.btn-line:hover {
     margin: 0 !important;
 }
 
-/* Part 2: Full-Bleed Expanding Services Accordion */
+/* Part 2: Full-Bleed Expanding Services Accordion Hero (directly below header) */
 .ww-services-accordion-section {
     padding: 0 !important;
+    margin-top: 90px;
     background: #0a2540;
+}
+
+@media (max-width: 991px) {
+    .ww-services-accordion-section {
+        margin-top: 0;
+        padding-top: 76px !important;
+    }
 }
 
 .ww-acc-track {
     display: flex;
     width: 100%;
-    min-height: 520px;
+    min-height: 580px;
     overflow: hidden;
 }
 
@@ -4331,8 +4339,8 @@ header .menu_side_area a.btn-line:hover {
     flex-direction: column;
     justify-content: flex-end;
     height: 100%;
-    min-height: 520px;
-    padding: 32px 26px;
+    min-height: 580px;
+    padding: 36px 26px;
     text-decoration: none !important;
     color: #ffffff !important;
 }

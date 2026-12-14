@@ -2,16 +2,9 @@
     $seoTitle = __('Viện Nghiên cứu và Phát triển Kinh tế Xanh - GREECO');
     $seoDescription = __('Viện Nghiên cứu và Phát triển Kinh tế Xanh (GREECO) - Đơn vị hàng đầu về chuyển giao công nghệ xanh, kinh tế tuần hoàn và ứng phó biến đổi khí hậu.');
     $canonical = website_route('home');
-    $lcpBannerImage = $banners->isNotEmpty()
-        ? asset('storage/' . $banners->first()->image)
-        : asset('assets/images/5.webp');
 @endphp
 
 @extends('layouts.app')
-
-@push('preloads')
-    <link rel="preload" as="image" href="{{ $lcpBannerImage }}" fetchpriority="high">
-@endpush
 
 @push('vendor-styles')
     <link href="{{ versioned_asset('assets/css/swiper.css') }}" rel="stylesheet" type="text/css">
@@ -19,7 +12,6 @@
 
 @push('scripts')
     <script src="{{ versioned_asset('assets/js/swiper.js') }}" defer></script>
-    <script src="{{ versioned_asset('assets/js/custom-swiper-2.js') }}" defer></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             // Interactive Expanding Services Accordion (Desktop hover / tap)
@@ -70,54 +62,7 @@
     <div class="no-bottom no-top ww-home-page" id="content">
         <div id="top"></div>
 
-        <!-- 1. Dynamic Top Hero Banner Slider -->
-        <section id="section-intro" class="text-light no-top no-bottom relative overflow-hidden z-1000">
-            <div class="v-center relative">
-                <div class="swiper">
-                    <div class="swiper-wrapper">
-                        @if($banners->isNotEmpty())
-                            @foreach($banners as $banner)
-                                <div class="swiper-slide banner-slide-{{ $loop->iteration }}">
-                                    <div class="swiper-inner">
-                                        @if($banner->url)
-                                            <a href="{{ website_url($banner->url) }}">
-                                                <img src="{{ asset('storage/' . $banner->image) }}" class="w-100 banner-img"
-                                                    alt="GREECO Banner" width="2160" height="1215"
-                                                    loading="{{ $loop->first ? 'eager' : 'lazy' }}"
-                                                    fetchpriority="{{ $loop->first ? 'high' : 'low' }}" decoding="async">
-                                            </a>
-                                        @else
-                                            <img src="{{ asset('storage/' . $banner->image) }}" class="w-100 banner-img"
-                                                alt="GREECO Banner" width="2160" height="1215"
-                                                loading="{{ $loop->first ? 'eager' : 'lazy' }}"
-                                                fetchpriority="{{ $loop->first ? 'high' : 'low' }}" decoding="async">
-                                        @endif
-                                    </div>
-                                </div>
-                            @endforeach
-                        @else
-                            <div class="swiper-slide fallback-slide-1">
-                                <div class="swiper-inner">
-                                    <img src="{{ asset('assets/images/5.webp') }}" class="w-100 banner-img" alt="GREECO Banner"
-                                        width="2160" height="1215" loading="eager" fetchpriority="high" decoding="async">
-                                </div>
-                            </div>
-                            <div class="swiper-slide fallback-slide-2">
-                                <div class="swiper-inner">
-                                    <img src="{{ asset('assets/images/6.webp') }}" class="w-100 banner-img" alt="GREECO Banner"
-                                        width="2160" height="1215" loading="lazy" fetchpriority="low" decoding="async">
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-
-                    <div class="swiper-button-prev"></div>
-                    <div class="swiper-button-next"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. WinWin-Style Full-Bleed Expanding Services Accordion -->
+        <!-- 1. WinWin-Style Full-Bleed Expanding Services Accordion Hero -->
         <section class="ww-services-accordion-section no-top no-bottom">
             <div class="ww-acc-track">
                 @foreach($serviceCategories as $category)

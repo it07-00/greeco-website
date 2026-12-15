@@ -1,4 +1,4 @@
-@extends('eduquiz.layout', ['title' => 'Tham gia trắc nghiệm'])
+@extends('eduquiz.layout', ['title' => 'Bài kiểm tra'])
 
 @section('content')
 <section class="card join-card">
@@ -18,7 +18,7 @@
             </div>
         @endif
         <p class="eyebrow">{{ $room?->mode === 'self' ? 'BÀI KIỂM TRA TỰ LÀM' : 'GREECO EDUQUIZ' }}</p>
-        <h1>Tham gia trắc nghiệm</h1>
+        <h1>Bài kiểm tra</h1>
         @if ($room)
             <p class="muted">{{ $room->title }} @if($room->course_title) · {{ $room->course_title }} @endif</p>
         @else
@@ -48,13 +48,9 @@
                     <label>Số điện thoại<input type="tel" name="phone" value="{{ old('phone') }}" placeholder="09xx xxx xxx" autocomplete="tel" maxlength="40"></label>
                 </div>
             </fieldset>
-            <fieldset class="stack">
-                <legend>Thông tin công tác</legend>
-                <div class="field-grid">
-                    <label>Chức vụ<input type="text" name="job_title" value="{{ old('job_title') }}" placeholder="VD: Chuyên viên ESG, Quản lý..." autocomplete="organization-title" maxlength="150"></label>
-                    <label>Công ty / Đơn vị<input type="text" name="company" value="{{ old('company', $room?->company_name) }}" placeholder="Tên công ty hoặc đơn vị" autocomplete="organization" maxlength="150"></label>
-                </div>
-            </fieldset>
+            <label>Chức vụ
+                <input type="text" name="job_title" value="{{ old('job_title') }}" placeholder="VD: Chuyên viên ESG, Quản lý..." autocomplete="organization-title" maxlength="150">
+            </label>
             @if ($room?->requires_invite)
                 <label>Mã mời cá nhân
                     <input name="invite" placeholder="Nhập mã mời từ giảng viên" autocomplete="off" maxlength="64" required aria-describedby="invite-hint">

@@ -1288,14 +1288,38 @@ tbody tr.is-selected:hover {
 }
 
 [data-timer] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-variant-numeric: tabular-nums;
     font-weight: 700;
-    color: var(--navy);
-    background: white;
-    padding: 4px 12px;
+    color: #000000;
+    background: #ffffff;
+    padding: 5px 12px;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
     box-shadow: var(--shadow-xs);
+    white-space: nowrap;
+}
+
+.stage-timer {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+}
+
+.stage-timer::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a7b5c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 14px 14px;
+}
+
+.stage-timer[data-urgent="true"]::before {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23be123c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
 }
 
 [data-timer]:empty {

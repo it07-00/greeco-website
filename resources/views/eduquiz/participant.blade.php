@@ -21,6 +21,7 @@
             </div>
         </div>
         <div class="stage-topbar-right">
+            <span class="stage-timer" data-timer></span>
             <span class="pin-badge">PIN {{ $room->pin }}</span>
             <p class="status-badge" data-phase>Đang kết nối</p>
         </div>

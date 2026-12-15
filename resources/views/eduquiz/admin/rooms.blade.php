@@ -5,7 +5,7 @@
     <div>
         <p class="eyebrow">TỔ CHỨC ĐÀO TẠO</p>
         <h1>Phòng thi</h1>
-        <p class="muted">Tạo phiên trực tiếp hoặc cấp liên kết tự làm, có thể gắn logo công ty đối tác.</p>
+        <p class="muted">Tạo phiên trực tiếp hoặc cấp liên kết tự làm, điều chỉnh thông tin phòng thi và gắn logo công ty đối tác.</p>
     </div>
     @if ($rooms->total())
         <form method="post" action="{{ route('eduquiz.staff.rooms.delete-all') }}"
@@ -25,7 +25,7 @@
             <select name="quiz_id" required>
                 <option value="">Chọn bộ đề</option>
                 @foreach ($quizzes as $quiz)
-                    <option value="{{ $quiz->id }}" @selected(old('quiz_id') == $quiz->id)>{{ $quiz->title }}</option>
+                    <option value="{{ $quiz->id }}" @selected(old('quiz_id', $selectedQuizId) == $quiz->id)>{{ $quiz->title }}</option>
                 @endforeach
             </select>
         </label>
@@ -34,6 +34,19 @@
                 <option value="live" @selected(old('mode') === 'live')>Trực tiếp</option>
                 <option value="self" @selected(old('mode') === 'self')>Tự làm bài</option>
             </select>
+        </label>
+    </div>
+    <div class="field-grid">
+        <label>Tên phòng thi (để trống để lấy theo tên bộ đề)
+            <input type="text" name="title" value="{{ old('title') }}" placeholder="VD: Đánh giá cuối khóa ESG - Đợt 1" maxlength="255">
+        </label>
+        <label>Khóa đào tạo (tùy chọn · tìm chọn hoặc nhập mới)
+            <input type="text" name="course_name" list="eduquiz-room-course-list" value="{{ old('course_name') }}" placeholder="Để trống để lấy theo khóa của bộ đề..." maxlength="255" autocomplete="off">
+            <datalist id="eduquiz-room-course-list">
+                @foreach ($courses as $course)
+                    <option value="{{ $course->title }}"></option>
+                @endforeach
+            </datalist>
         </label>
     </div>
     <div class="field-grid" data-self-settings>
@@ -65,6 +78,32 @@
 <section class="card" data-bulk-scope="phòng thi">
     <div class="card-header">
         <h2>Các phiên đã tạo ({{ $rooms->total() }})</h2>
+    </div>
+
+    <div class="toolbar-row">
+        <form class="toolbar-search" method="get">
+            <label>Tìm phòng thi
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Tên phòng, mã PIN, công ty hoặc khóa..." maxlength="150">
+            </label>
+            <label style="flex: 0 1 160px;">Hình thức
+                <select name="mode">
+                    <option value="">Tất cả</option>
+                    <option value="live" @selected(request('mode') === 'live')>Trực tiếp</option>
+                    <option value="self" @selected(request('mode') === 'self')>Tự làm</option>
+                </select>
+            </label>
+            <label style="flex: 0 1 160px;">Trạng thái
+                <select name="status">
+                    <option value="">Tất cả</option>
+                    <option value="open" @selected(request('status') === 'open')>Đang mở</option>
+                    <option value="finished" @selected(request('status') === 'finished')>Đã kết thúc</option>
+                </select>
+            </label>
+            <button class="button quiet" type="submit">Lọc</button>
+            @if (request()->hasAny(['q', 'mode', 'status']) && (request('q') || request('mode') || request('status')))
+                <a class="button quiet" href="{{ route('eduquiz.staff.rooms') }}">Xóa lọc</a>
+            @endif
+        </form>
     </div>
 
     @if ($rooms->isNotEmpty())
@@ -103,12 +142,24 @@
                             @if ($room->company_name)
                                 <span class="company-pill">{{ $room->company_name }}</span>
                             @endif
-                            <br><span class="muted small">PIN {{ $room->pin }} · {{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm' }}</span>
+                            <br>
+                            <span class="muted small">
+                                PIN {{ $room->pin }}
+                                · {{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm ('.max(1, (int) round($room->duration_seconds / 60)).'p · '.$room->attempt_limit.' lượt)' }}
+                                · {{ count($room->questions) }} câu
+                                · {{ $room->participants_count ?? 0 }} học viên
+                                @if ($room->course_title) · {{ $room->course_title }}@endif
+                            </span>
                         </div>
                     </div>
                 </div>
                 <div class="actions">
                     <span class="status-badge">{{ $room->finished_at ? 'Đã kết thúc' : 'Đang mở' }}</span>
+                    <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Chỉnh sửa</a>
+                    <form method="post" action="{{ route('eduquiz.staff.rooms.copy', $room) }}">
+                        @csrf
+                        <button class="button quiet sm" type="submit">Nhân bản</button>
+                    </form>
                     <form method="post" action="{{ route('eduquiz.staff.rooms.delete', $room) }}"
                         data-confirm="Xóa phòng thi này? PIN và liên kết sẽ hết hiệu lực. Bài làm được chốt từ các đáp án đã lưu và vẫn xem được trong báo cáo.">
                         @csrf
@@ -118,7 +169,7 @@
                 </div>
             </li>
         @empty
-            <li class="empty-state">Chưa có phiên thi nào được tạo.</li>
+            <li class="empty-state">Chưa có phiên thi nào phù hợp.</li>
         @endforelse
     </ul>
     @include('eduquiz.admin.pagination', ['page' => $rooms])

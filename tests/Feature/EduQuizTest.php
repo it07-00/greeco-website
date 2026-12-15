@@ -672,6 +672,233 @@ class EduQuizTest extends TestCase
         $this->assertSame(3, $existingQuiz->questions()->count());
     }
 
+    public function test_staff_can_create_edit_duplicate_filter_rooms_and_manage_invitations(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create();
+        $instructor = User::factory()->create();
+        DB::table('eduquiz_instructors')->insert(['user_id' => $instructor->id]);
+        $this->actingAs($admin);
+
+        $q1 = $this->question('Câu hỏi ban đầu');
+        $q2 = $this->question('Câu hỏi bộ đề mới');
+
+        $this->post(route('eduquiz.staff.quizzes.save'), [
+            'title' => 'Bộ đề gốc',
+            'questions' => [$q1->id],
+        ])->assertRedirect();
+        $quiz1 = Quiz::where('title', 'Bộ đề gốc')->sole();
+
+        $this->post(route('eduquiz.staff.quizzes.save'), [
+            'title' => 'Bộ đề thay thế',
+            'questions' => [$q2->id],
+        ])->assertRedirect();
+        $quiz2 = Quiz::where('title', 'Bộ đề thay thế')->sole();
+
+        // Create room with custom title & custom course name
+        $this->post(route('eduquiz.staff.rooms.create'), [
+            'quiz_id' => $quiz1->id,
+            'title' => 'Phòng thi tùy chỉnh đợt 1',
+            'course_name' => 'Khóa đào tạo ESG nội bộ',
+            'mode' => 'live',
+            'company_name' => 'Công ty Alpha',
+            'company_logo' => UploadedFile::fake()->image('alpha.png', 200, 80),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $room = Room::sole();
+        $originalPin = $room->pin;
+        $originalLogo = $room->company_logo;
+        $this->assertSame('Phòng thi tùy chỉnh đợt 1', $room->title);
+        $this->assertSame('Khóa đào tạo ESG nội bộ', $room->course_title);
+        $this->assertSame('Công ty Alpha', $room->company_name);
+        Storage::disk('local')->assertExists($originalLogo);
+
+        // Search & filter rooms
+        $this->get(route('eduquiz.staff.rooms', ['q' => 'Alpha', 'mode' => 'live', 'status' => 'open']))
+            ->assertOk()
+            ->assertSee('Phòng thi tùy chỉnh đợt 1');
+        $this->get(route('eduquiz.staff.rooms', ['mode' => 'self']))
+            ->assertOk()
+            ->assertDontSee('Phòng thi tùy chỉnh đợt 1');
+
+        // Ownership isolation: instructor cannot edit, update, duplicate, or revoke invites on admin's room
+        $this->actingAs($instructor)->get(route('eduquiz.staff.rooms.edit', $room))->assertForbidden();
+        $this->post(route('eduquiz.staff.rooms.update', $room), ['title' => 'Hack'])->assertForbidden();
+        $this->post(route('eduquiz.staff.rooms.copy', $room))->assertForbidden();
+
+        // Update question in bank, then edit room in lobby with 0 participants:
+        // switch to self mode, switch quiz, refresh questions, replace logo, enable invite, regenerate PIN
+        $this->actingAs($admin);
+        $this->get(route('eduquiz.staff.rooms.edit', $room))->assertOk()->assertSee('Điều chỉnh thông tin phòng thi');
+        $this->post(route('eduquiz.staff.rooms.update', $room), [
+            'title' => 'Phòng thi đã điều chỉnh',
+            'course_name' => 'Khóa đào tạo CBAM mới',
+            'company_name' => 'Công ty Beta',
+            'company_logo' => UploadedFile::fake()->image('beta.png', 200, 80),
+            'quiz_id' => $quiz2->id,
+            'mode' => 'self',
+            'duration_minutes' => 25,
+            'attempt_limit' => 3,
+            'requires_invite_present' => '1',
+            'requires_invite' => '1',
+            'regenerate_pin' => '1',
+        ])->assertRedirect(route('eduquiz.staff.rooms.show', $room))->assertSessionHasNoErrors();
+
+        $room->refresh();
+        $this->assertSame('Phòng thi đã điều chỉnh', $room->title);
+        $this->assertSame('Khóa đào tạo CBAM mới', $room->course_title);
+        $this->assertSame('Công ty Beta', $room->company_name);
+        $this->assertSame('self', $room->mode);
+        $this->assertSame(1500, $room->duration_seconds);
+        $this->assertSame(3, $room->attempt_limit);
+        $this->assertTrue($room->requires_invite);
+        $this->assertSame($quiz2->id, $room->quiz_id);
+        $this->assertSame(['Câu hỏi bộ đề mới'], array_column($room->questions, 'prompt'));
+        $this->assertNotSame($originalPin, $room->pin);
+        $this->assertNotSame($originalLogo, $room->company_logo);
+        Storage::disk('local')->assertMissing($originalLogo);
+        Storage::disk('local')->assertExists($room->company_logo);
+
+        // Duplicate room copies logo separately and creates fresh PIN
+        $this->post(route('eduquiz.staff.rooms.copy', $room))->assertRedirect();
+        $copy = Room::where('id', '!=', $room->id)->sole();
+        $this->assertSame('Bản sao · Phòng thi đã điều chỉnh', $copy->title);
+        $this->assertNotSame($room->pin, $copy->pin);
+        $this->assertNotSame($room->company_logo, $copy->company_logo);
+        Storage::disk('local')->assertExists($copy->company_logo);
+
+        // Manage invitations: create 2 invites, revoke unused one, use the other, ensure used cannot be revoked
+        $this->post(route('eduquiz.staff.rooms.invite', $room), ['contact' => 'revoke@example.test'])->assertRedirect();
+        $revokeId = DB::table('eduquiz_invitations')->where('contact', 'revoke@example.test')->value('id');
+        $this->get(route('eduquiz.staff.rooms.show', $room))->assertOk()->assertSee('revoke@example.test');
+        $this->delete(route('eduquiz.staff.rooms.invite.delete', [$room, $revokeId]))
+            ->assertRedirect()
+            ->assertSessionHas('notice', 'Đã thu hồi mã mời.');
+        $this->assertDatabaseMissing('eduquiz_invitations', ['id' => $revokeId]);
+
+        $this->post(route('eduquiz.staff.rooms.invite', $room), ['contact' => 'used@example.test'])->assertRedirect();
+        $usedCode = session('invite_code');
+        $usedId = DB::table('eduquiz_invitations')->where('contact', 'used@example.test')->value('id');
+
+        Auth::forgetGuards();
+        $this->join($room, ['name' => 'Học viên Mời', 'email' => 'used@example.test', 'invite' => $usedCode]);
+
+        $this->actingAs($admin)->delete(route('eduquiz.staff.rooms.invite.delete', [$room, $usedId]))
+            ->assertSessionHasErrors('invite');
+        $this->assertDatabaseHas('eduquiz_invitations', ['id' => $usedId]);
+
+        // Verify live participants roster in host state
+        $this->getJson(route('eduquiz.staff.rooms.state', $room))
+            ->assertOk()
+            ->assertJsonPath('participants.0.name', 'Học viên Mời')
+            ->assertJsonPath('participants.0.finished', false);
+
+        // After participant joined, structural fields (mode, pin, quiz) stay locked while display & logo removal work
+        $pinBefore = $room->pin;
+        $this->post(route('eduquiz.staff.rooms.update', $room), [
+            'title' => 'Tên sau khi có học viên',
+            'course_name' => '',
+            'company_name' => 'Công ty Gamma',
+            'remove_company_logo' => '1',
+            'mode' => 'live',
+            'quiz_id' => $quiz1->id,
+            'duration_minutes' => 30,
+            'attempt_limit' => 2,
+            'requires_invite_present' => '1',
+            'regenerate_pin' => '1',
+        ])->assertRedirect(route('eduquiz.staff.rooms.show', $room))->assertSessionHasNoErrors();
+
+        $room->refresh();
+        $this->assertSame('Tên sau khi có học viên', $room->title);
+        $this->assertNull($room->course_id);
+        $this->assertNull($room->course_title);
+        $this->assertSame('Công ty Gamma', $room->company_name);
+        $this->assertNull($room->company_logo);
+        $this->assertFalse($room->requires_invite);
+        $this->assertSame('self', $room->mode);
+        $this->assertSame($pinBefore, $room->pin);
+        $this->assertSame($quiz2->id, $room->quiz_id);
+        $this->assertSame(1800, $room->duration_seconds);
+        $this->assertSame(2, $room->attempt_limit);
+    }
+
+    public function test_staff_can_duplicate_and_search_quizzes_manage_internal_courses_and_instructors(): void
+    {
+        $admin = User::factory()->create();
+        $this->actingAs($admin);
+
+        // Create internal course, update it, then delete it
+        $this->post(route('eduquiz.staff.courses.store'), [
+            'title' => 'Khóa nội bộ A',
+            'description' => 'Mô tả ban đầu',
+        ])->assertRedirect(route('eduquiz.staff.courses'));
+
+        $internalCourse = \App\Models\Course::where('title', 'Khóa nội bộ A')->sole();
+        $this->post(route('eduquiz.staff.courses.update', $internalCourse), [
+            'title' => 'Khóa nội bộ A (đã sửa)',
+            'description' => 'Mô tả mới',
+        ])->assertRedirect(route('eduquiz.staff.courses'))->assertSessionHasNoErrors();
+        $this->assertSame('Khóa nội bộ A (đã sửa)', $internalCourse->fresh()->title);
+
+        // Active public website course cannot be edited or deleted from EduQuiz
+        $publicCourse = \App\Models\Course::create([
+            'title' => 'Khóa công khai Website',
+            'slug' => 'khoa-cong-khai-website',
+            'price' => 'Liên hệ',
+            'is_active' => true,
+            'is_indexable' => true,
+        ]);
+        $this->post(route('eduquiz.staff.courses.update', $publicCourse), ['title' => 'Đổi tên'])->assertForbidden();
+        $this->delete(route('eduquiz.staff.courses.delete', $publicCourse))->assertForbidden();
+
+        // Duplicate & search quizzes
+        $q1 = $this->question('Câu 1 nhân bản');
+        $q2 = $this->question('Câu 2 nhân bản');
+        $this->post(route('eduquiz.staff.quizzes.save'), [
+            'title' => 'Bộ đề gốc ESG',
+            'course_id' => $internalCourse->id,
+            'questions' => [$q2->id, $q1->id],
+        ])->assertRedirect();
+        $quiz = Quiz::where('title', 'Bộ đề gốc ESG')->sole();
+
+        $this->post(route('eduquiz.staff.quizzes.copy', $quiz))->assertRedirect();
+        $copy = Quiz::where('title', 'Bản sao · Bộ đề gốc ESG')->sole();
+        $this->assertSame([$q2->id, $q1->id], $copy->questions()->pluck('eduquiz_questions.id')->all());
+        $this->assertSame($internalCourse->id, $copy->course_id);
+
+        $this->get(route('eduquiz.staff.quizzes', ['q' => 'Bản sao']))
+            ->assertOk()
+            ->assertSee('Bản sao · Bộ đề gốc ESG');
+
+        // Delete internal course succeeds and keeps quizzes intact
+        $this->delete(route('eduquiz.staff.courses.delete', $internalCourse))->assertRedirect(route('eduquiz.staff.courses'));
+        $this->assertDatabaseMissing('courses', ['id' => $internalCourse->id]);
+        $this->assertNull($quiz->fresh()->course_id);
+
+        // Admin can create and delete an instructor account from settings
+        $this->post(route('eduquiz.staff.instructors.store'), [
+            'name' => 'Giảng viên Mới',
+            'email' => 'GV.Moi@greeco.test',
+            'password' => 'MatKhauAnToan123!',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $instructor = User::where('email', 'gv.moi@greeco.test')->sole();
+        $this->assertTrue(\App\Services\EduQuiz\Access::instructor($instructor));
+
+        // Instructor cannot create/delete instructors
+        $this->actingAs($instructor)->post(route('eduquiz.staff.instructors.store'), [
+            'name' => 'Hack',
+            'email' => 'hack@greeco.test',
+            'password' => 'MatKhauAnToan123!',
+        ])->assertForbidden();
+
+        // Admin deletes instructor with no owned data
+        $this->actingAs($admin)->delete(route('eduquiz.staff.instructors.delete', $instructor))
+            ->assertRedirect()
+            ->assertSessionHas('notice', 'Đã xóa tài khoản giảng viên.');
+        $this->assertDatabaseMissing('users', ['id' => $instructor->id]);
+    }
+
     private function question(string $prompt): Question
     {
         $this->post(route('eduquiz.staff.questions.save'), $this->questionData($prompt))->assertRedirect()->assertSessionHasNoErrors();

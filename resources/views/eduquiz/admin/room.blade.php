@@ -17,8 +17,24 @@
                 </p>
             </div>
         </div>
-        <p class="status-badge" data-phase>Đang kết nối</p>
+        <div class="actions">
+            <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Chỉnh sửa thông tin</a>
+            <form method="post" action="{{ route('eduquiz.staff.rooms.copy', $room) }}">
+                @csrf
+                <button class="button quiet sm" type="submit">Nhân bản phòng</button>
+            </form>
+            <p class="status-badge" data-phase>Đang kết nối</p>
+        </div>
     </header>
+    <div class="room-config-bar">
+        <span><strong>{{ count($room->questions) }}</strong> câu hỏi</span>
+        <span>Hình thức: <strong>{{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm bài' }}</strong></span>
+        @if ($room->mode === 'self')
+            <span>Thời lượng: <strong>{{ max(1, (int) round($room->duration_seconds / 60)) }} phút</strong></span>
+            <span>Giới hạn: <strong>{{ $room->attempt_limit }} lượt</strong></span>
+        @endif
+        <span>Truy cập: <strong>{{ $room->requires_invite ? 'Yêu cầu mã mời' : 'Mở tự do theo PIN' }}</strong></span>
+    </div>
     <nav class="view-switch" aria-label="Màn hình phòng thi">
         <span aria-current="page">Màn hình giảng viên</span>
         <a href="{{ $joinUrl }}" target="_blank" rel="noopener">Điện thoại học viên ↗</a>
@@ -30,6 +46,7 @@
     <p class="quiz-feedback" data-feedback role="status"></p>
     <div data-board><div class="arena placeholder"><h2>Đang kết nối</h2><p>Đang tải nội dung phòng thi…</p></div></div>
     <div class="actions control-bar" data-actions></div>
+    <section class="chart-panel" data-participants hidden aria-label="Danh sách học viên đã tham gia"></section>
     <section class="chart-panel" data-chart hidden aria-label="Tỷ lệ lựa chọn đáp án"></section>
     <section class="chart-panel" data-leaders hidden aria-label="Bảng xếp hạng"></section>
     <section class="chart-panel" data-analytics hidden aria-label="Phổ điểm và tỉ lệ đúng từng câu"></section>
@@ -67,13 +84,44 @@
                 <p class="notice break-link" style="margin-top: 12px; margin-bottom: 0;">Gửi riêng cho học viên mã <strong>{{ $code }}</strong>. Mã hiển thị một lần.</p>
             @endif
         @endif
+        @if ($invitations->isNotEmpty())
+            <div class="invite">
+                <h3>Danh sách mã mời đã cấp ({{ $invitations->count() }})</h3>
+                <ul class="record-list invite-list">
+                    @foreach ($invitations as $inv)
+                        <li>
+                            <div>
+                                <strong>{{ $inv->contact }}</strong>
+                                <br>
+                                <span class="muted small">
+                                    {{ $inv->used_at ? 'Đã sử dụng · '.\Carbon\Carbon::parse($inv->used_at)->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') : 'Chưa sử dụng' }}
+                                </span>
+                            </div>
+                            <div class="actions">
+                                @if ($inv->used_at)
+                                    <span class="status-badge">Đã dùng</span>
+                                @else
+                                    <form method="post" action="{{ route('eduquiz.staff.rooms.invite.delete', [$room, $inv->id]) }}"
+                                        data-confirm="Thu hồi mã mời của {{ $inv->contact }}?">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="button danger sm" type="submit">Thu hồi</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </section>
     <section class="card stack">
         <div class="card-header" style="margin-bottom: 0;">
-            <h2>Báo cáo phiên thi</h2>
+            <h2>Quản lý & Báo cáo phiên thi</h2>
         </div>
-        <p class="muted">Xem chi tiết lượt tham gia, đáp án từng câu, phổ điểm và tỉ lệ đúng từng câu.</p>
+        <p class="muted">Điều chỉnh thông tin hiển thị, theo dõi lượt tham gia, đáp án từng câu, phổ điểm và tỉ lệ đúng từng câu.</p>
         <div class="actions">
+            <a class="button quiet" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Điều chỉnh thông tin phòng</a>
             <a class="button quiet" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">Xem kết quả & thống kê</a>
         </div>
         @if (!\App\Services\EduQuiz\Access::instructor(auth()->user()) && $room->finished_at && !$room->anonymized_at)
@@ -87,4 +135,31 @@
         @endif
     </section>
 </div>
+
+<details class="card">
+    <summary>Xem trước bộ câu hỏi trong phòng ({{ count($room->questions) }} câu)</summary>
+    <ol class="room-question-preview">
+        @foreach ($room->questions as $idx => $q)
+            <li>
+                <div class="room-preview-head">
+                    <strong>Câu {{ $idx + 1 }}: {{ $q['prompt'] }}</strong>
+                    <span class="muted small">{{ $q['seconds'] ?? 30 }} giây</span>
+                </div>
+                <ul class="room-preview-options">
+                    @foreach ($q['options'] as $optIdx => $opt)
+                        <li class="{{ !empty($opt['correct']) ? 'is-correct' : '' }}">
+                            <span>{{ 'ABCDEF'[$optIdx] ?? ($optIdx + 1) }}. {{ $opt['text'] }}</span>
+                            @if (!empty($opt['correct']))
+                                <span class="review-tag right">Đúng</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+                @if (!empty($q['explanation']))
+                    <p class="muted small">Giải thích: {{ $q['explanation'] }}</p>
+                @endif
+            </li>
+        @endforeach
+    </ol>
+</details>
 @endsection

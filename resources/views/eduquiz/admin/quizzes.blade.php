@@ -22,11 +22,20 @@
 </header>
 
 <section class="card" data-bulk-scope="bộ đề">
-    @if (request('course'))
-        <div class="toolbar-row">
-            <a class="button quiet sm" href="{{ route('eduquiz.staff.quizzes') }}">← Hiện tất cả bộ đề</a>
-        </div>
-    @endif
+    <div class="toolbar-row">
+        <form class="toolbar-search" method="get">
+            @if (request('course'))
+                <input type="hidden" name="course" value="{{ request('course') }}">
+            @endif
+            <label>Tìm kiếm bộ đề
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="Nhập tên bộ đề cần tìm..." maxlength="150">
+            </label>
+            <button class="button quiet" type="submit">Tìm kiếm</button>
+            @if (request('q') || request('course'))
+                <a class="button quiet" href="{{ route('eduquiz.staff.quizzes') }}">Hiện tất cả</a>
+            @endif
+        </form>
+    </div>
 
     @if ($quizzes->isNotEmpty())
         <div class="bulk-bar" data-bulk-bar>
@@ -61,7 +70,14 @@
                     </div>
                 </div>
                 <div class="actions">
+                    @if ($quiz->questions_count > 0)
+                        <a class="button primary sm" href="{{ route('eduquiz.staff.rooms', ['quiz' => $quiz->id]) }}">Mở phòng thi</a>
+                    @endif
                     <a class="button quiet sm" href="{{ route('eduquiz.staff.quizzes.edit', $quiz) }}">Chỉnh sửa</a>
+                    <form method="post" action="{{ route('eduquiz.staff.quizzes.copy', $quiz) }}">
+                        @csrf
+                        <button class="button quiet sm" type="submit">Nhân bản</button>
+                    </form>
                     <form method="post" action="{{ route('eduquiz.staff.quizzes.delete', $quiz) }}"
                         data-confirm="Xóa bộ đề này? Ngân hàng câu hỏi, các phiên thi đã tạo và kết quả vẫn được giữ.">
                         @csrf

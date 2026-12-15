@@ -2508,3 +2508,177 @@ input[type="file"]::file-selector-button:hover {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ==========================================
+   ROOM CONFIG, EDIT, INVITES, ROSTER & PROGRESS
+   ========================================== */
+.room-config-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+}
+
+.room-config-bar strong {
+    color: var(--navy);
+}
+
+.room-logo-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+}
+
+.room-question-preview {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.room-question-preview > li {
+    padding: 14px 16px;
+    background: #fafcfe;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    display: grid;
+    gap: 8px;
+}
+
+.room-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.room-preview-options {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.room-preview-options li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: white;
+    border: 1px solid var(--line);
+    font-size: 0.88rem;
+}
+
+.room-preview-options li.is-correct {
+    border-color: rgba(10, 123, 92, 0.35);
+    background: #f0fdf8;
+}
+
+.invite-list {
+    margin-top: 10px;
+}
+
+.course-item {
+    display: grid !important;
+    gap: 10px;
+}
+
+.course-item-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+
+.course-edit-details {
+    width: 100%;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+}
+
+.course-edit-details summary {
+    min-height: 28px;
+    padding-block: 2px;
+    font-size: 0.84rem;
+}
+
+.self-progress {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.self-progress-label {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+}
+
+.self-progress-track {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.self-progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--green) 0%, #10b981 100%);
+    transition: width 0.25s ease;
+}
+
+.participant-roster-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.participant-roster-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+}
+
+.answer-review li.is-correct {
+    border-left: 4px solid var(--green);
+}
+
+.answer-review li.is-wrong {
+    border-left: 4px solid var(--danger);
+}
+
+.answer-review li.is-unanswered {
+    border-left: 4px solid #cbd5e1;
+}

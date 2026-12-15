@@ -84,6 +84,7 @@ function startArena(root) {
     const chart = root.querySelector('[data-chart]');
     const leaders = root.querySelector('[data-leaders]');
     const analyticsPanel = root.querySelector('[data-analytics]');
+    const participantsPanel = root.querySelector('[data-participants]');
     const phases = {
         lobby: 'Phòng chờ', open: 'Đang mở', paused: 'Tạm dừng',
         closed: 'Đã khóa câu hỏi', revealed: 'Đã hiện đáp án', finished: 'Đã kết thúc',
@@ -102,6 +103,7 @@ function startArena(root) {
     let chartOpen = false;
     let leadersOpen = false;
     let analyticsOpen = false;
+    let participantsOpen = false;
     let autoOpenedAnalytics = false;
 
     function message(text, error = false) {
@@ -126,6 +128,23 @@ function startArena(root) {
         const submitBtn = actions.querySelector('[data-action="submit"]');
         if (nextBtn) nextBtn.disabled = busy || !answered;
         if (submitBtn) submitBtn.disabled = busy || !answered;
+        syncSelfProgress();
+    }
+
+    function syncSelfProgress() {
+        if (host || state?.mode !== 'self' || state?.phase !== 'open') return;
+        const wrap = board.querySelector('[data-self-progress]');
+        if (!wrap || !state.questions?.length) return;
+        const total = state.questions.length;
+        const answeredCount = state.questions.filter((q) => {
+            const picked = selfChoices.get(q.position) ?? q.choices ?? [];
+            return picked.length > 0;
+        }).length;
+        const pct = Math.round((100 * answeredCount) / total);
+        const label = wrap.querySelector('[data-self-progress-label]');
+        const bar = wrap.querySelector('[data-self-progress-bar]');
+        if (label) label.textContent = 'Tiến độ: đã trả lời ' + answeredCount + '/' + total + ' câu (' + pct + '%)';
+        if (bar) bar.style.width = pct + '%';
     }
 
     function clock() {
@@ -282,6 +301,7 @@ function startArena(root) {
                 reviewWrap.append(list);
                 board.append(reviewWrap);
             }
+            if (host && participantsPanel) actions.append(button('Học viên (' + state.members + ')', 'participants'));
             if (host && state.mode === 'live') actions.append(button('Bảng xếp hạng', 'leaders'));
             if (host && state.analytics) actions.append(button('Phổ điểm & Tỉ lệ đúng từng câu', 'analytics'));
             if (state.retry) actions.append(button('Làm lại (' + (state.attemptLimit - state.attempt) + ' lượt còn lại)', 'retry', 'primary'));
@@ -293,13 +313,28 @@ function startArena(root) {
                 self ? 'Học viên có thể mở liên kết để làm bài ngay.'
                     : host ? 'Chia sẻ mã QR hoặc mã PIN để học viên tham gia.' : 'Bài thi sẽ xuất hiện khi giảng viên bắt đầu.'));
             if (host && !self) actions.append(button('Bắt đầu', 'start', 'primary'));
+            if (host && participantsPanel) actions.append(button('Học viên (' + state.members + ')', 'participants'));
             if (host && self && state.analytics) actions.append(button('Phổ điểm & Tỉ lệ đúng từng câu', 'analytics'));
         } else {
+            if (selfPaced && state.questions.length > 1) {
+                const progress = element('div', 'self-progress');
+                progress.dataset.selfProgress = '';
+                const label = element('span', 'self-progress-label', '');
+                label.dataset.selfProgressLabel = '';
+                const track = element('div', 'self-progress-track');
+                const bar = element('div', 'self-progress-bar');
+                bar.dataset.selfProgressBar = '';
+                track.append(bar);
+                progress.append(label, track);
+                board.append(progress);
+            }
             const questions = selfPaced ? state.questions.slice(questionIndex, questionIndex + 1) : state.questions;
             for (const question of questions) board.append(questionPanel(question));
+            syncSelfProgress();
         }
 
         if (host) {
+            if (state.phase !== 'lobby' && participantsPanel) actions.append(button('Học viên (' + state.members + ')', 'participants'));
             if (state.phase === 'open') actions.append(button('Tạm dừng', 'pause'), button('Kết thúc câu', 'close'));
             if (state.phase === 'paused') actions.append(button('Tiếp tục', 'resume', 'primary'), button('Kết thúc câu', 'close'));
             if (state.phase === 'closed') actions.append(button('Hiện đáp án', 'reveal', 'primary'));
@@ -330,9 +365,39 @@ function startArena(root) {
         const showChart = chartOpen && question && ['closed', 'revealed'].includes(state.phase);
         const showLeaders = leadersOpen && ['closed', 'revealed', 'finished'].includes(state.phase);
         const showAnalytics = Boolean(analyticsPanel && analyticsOpen && state.analytics);
+        const showParticipants = Boolean(participantsPanel && participantsOpen);
         chart.hidden = !showChart;
         leaders.hidden = !showLeaders;
         if (analyticsPanel) analyticsPanel.hidden = !showAnalytics;
+        if (participantsPanel) participantsPanel.hidden = !showParticipants;
+        if (showParticipants) {
+            participantsPanel.replaceChildren();
+            participantsPanel.append(element('h2', '', 'Học viên trong phòng (' + state.members + ')'));
+            const rows = state.participants || [];
+            if (!rows.length) {
+                participantsPanel.append(element('p', 'muted small', 'Chưa có học viên nào tham gia phòng thi.'));
+            } else {
+                const list = element('ul', 'participant-roster-list');
+                rows.forEach((p) => {
+                    const li = element('li');
+                    const info = element('div');
+                    info.append(element('strong', '', p.name));
+                    if (p.company) {
+                        info.append(element('span', 'muted small', ' · ' + p.company));
+                    }
+                    const statusText = p.finished
+                        ? (p.score !== null ? p.score + '/' + p.total + ' điểm' : 'Hoàn thành')
+                        : 'Đang làm · Lượt ' + p.attempt;
+                    const badge = element('span', 'review-status ' + (p.finished ? 'high' : 'muted'), statusText);
+                    li.append(info, badge);
+                    list.append(li);
+                });
+                participantsPanel.append(list);
+                if (state.members > rows.length) {
+                    participantsPanel.append(element('p', 'muted small', 'Đang hiển thị ' + rows.length + ' học viên mới nhất trên tổng số ' + state.members + '.'));
+                }
+            }
+        }
         if (showChart) {
             const heading = element('h2', '', 'Tỷ lệ lựa chọn đáp án');
             chart.replaceChildren(heading);
@@ -419,6 +484,11 @@ function startArena(root) {
                 analyticsPanel.append(qTitle, qList);
             }
         }
+        const participantsBtn = actions.querySelector('[data-action="participants"]');
+        if (participantsBtn) {
+            participantsBtn.textContent = 'Học viên (' + state.members + ')';
+            participantsBtn.setAttribute('aria-expanded', Boolean(showParticipants));
+        }
         actions.querySelector('[data-action="chart"]')?.setAttribute('aria-expanded', Boolean(showChart));
         actions.querySelector('[data-action="leaders"]')?.setAttribute('aria-expanded', Boolean(showLeaders));
         actions.querySelector('[data-action="analytics"]')?.setAttribute('aria-expanded', Boolean(showAnalytics));
@@ -497,6 +567,7 @@ function startArena(root) {
                 if (host) {
                     chart.hidden = leaders.hidden = true;
                     if (analyticsPanel) analyticsPanel.hidden = true;
+                    if (participantsPanel) participantsPanel.hidden = true;
                 }
                 message('');
                 return;
@@ -600,9 +671,10 @@ function startArena(root) {
             save(form);
             return;
         }
-        if (action === 'chart' || action === 'leaders' || action === 'analytics') {
+        if (action === 'chart' || action === 'leaders' || action === 'analytics' || action === 'participants') {
             if (action === 'chart') chartOpen = !chartOpen;
             else if (action === 'leaders') leadersOpen = !leadersOpen;
+            else if (action === 'participants') participantsOpen = !participantsOpen;
             else analyticsOpen = !analyticsOpen;
             drawStats();
             return;

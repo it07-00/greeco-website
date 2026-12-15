@@ -7,16 +7,19 @@ use App\Models\EduQuiz\Question;
 use App\Models\EduQuiz\Quiz;
 use App\Models\User;
 use App\Services\EduQuiz\Access;
+use App\Services\EduQuiz\CourseResolver;
 use App\Services\EduQuiz\QuestionInput;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LibraryController
 {
-    public function __construct(private QuestionInput $input) {}
+    public function __construct(
+        private QuestionInput $input,
+        private CourseResolver $courses,
+    ) {}
 
     public function questions(Request $request)
     {
@@ -239,6 +242,9 @@ class LibraryController
         if ($request->integer('course')) {
             $quizzes->where('course_id', $request->integer('course'));
         }
+        if ($search = $request->string('q')->trim()->limit(150)->value()) {
+            $quizzes->whereLike('title', '%'.$search.'%');
+        }
 
         return view('eduquiz.admin.quizzes', ['quizzes' => $quizzes->paginate(20)->withQueryString()]);
     }
@@ -269,16 +275,51 @@ class LibraryController
         ]);
 
         $title = trim($data['title']);
-        $existing = $this->findCourseByTitle($title);
+        $existing = $this->courses->findByTitle($title);
         if ($existing) {
             return redirect()->route('eduquiz.staff.courses', ['q' => $existing->title])
                 ->with('notice', 'Khóa đào tạo đã tồn tại trong danh sách.');
         }
 
-        $course = $this->createInternalCourse($title, filled($data['description'] ?? null) ? trim($data['description']) : null);
+        $course = $this->courses->createInternal($title, filled($data['description'] ?? null) ? trim($data['description']) : null);
 
         return redirect()->route('eduquiz.staff.courses')
             ->with('notice', 'Đã thêm khóa đào tạo "'.$course->title.'".');
+    }
+
+    public function updateCourse(Request $request, Course $course)
+    {
+        abort_if($course->is_active, 403, 'Chỉ có thể chỉnh sửa khóa đào tạo nội bộ EduQuiz tại đây.');
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'title.required' => 'Nhập tên khóa đào tạo.',
+        ]);
+
+        $title = trim($data['title']);
+        $existing = $this->courses->findByTitle($title);
+        if ($existing && $existing->id !== $course->id) {
+            throw ValidationException::withMessages(['title' => 'Tên khóa đào tạo đã tồn tại.']);
+        }
+
+        $course->update([
+            'title' => $title,
+            'description' => filled($data['description'] ?? null) ? trim($data['description']) : null,
+        ]);
+
+        return redirect()->route('eduquiz.staff.courses')->with('notice', 'Đã cập nhật khóa đào tạo "'.$course->title.'".');
+    }
+
+    public function deleteCourse(Request $request, Course $course)
+    {
+        abort_if($course->is_active, 403, 'Không thể xóa khóa đào tạo đang hiển thị trên website.');
+
+        $title = $course->title;
+        $course->delete();
+
+        return redirect()->route('eduquiz.staff.courses')->with('notice', 'Đã xóa khóa đào tạo "'.$title.'".');
     }
 
     public function editQuiz(Request $request, ?Quiz $quiz = null)
@@ -318,7 +359,7 @@ class LibraryController
         if (array_key_exists('course_name', $data)) {
             $courseName = trim((string) ($data['course_name'] ?? ''));
             $courseId = $courseName !== ''
-                ? $this->resolveOrCreateCourse($courseName)->id
+                ? $this->courses->resolveOrCreate($courseName)->id
                 : null;
         }
 
@@ -347,6 +388,34 @@ class LibraryController
         }, 3);
 
         return redirect()->route('eduquiz.staff.quizzes.edit', $quiz)->with('notice', 'Đã lưu bộ đề.');
+    }
+
+    public function duplicateQuiz(Request $request, Quiz $quiz)
+    {
+        Access::authorize($quiz, $request->user());
+
+        $copy = DB::transaction(function () use ($request, $quiz) {
+            $questionIds = DB::table('eduquiz_quiz_questions')
+                ->where('quiz_id', $quiz->id)
+                ->orderBy('position')
+                ->pluck('question_id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+
+            $copy = Quiz::create([
+                'owner_id' => $request->user()->id,
+                'course_id' => $quiz->course_id,
+                'title' => mb_substr('Bản sao · '.$quiz->title, 0, 255),
+            ]);
+
+            if ($questionIds) {
+                $this->writeQuizQuestionOrder($copy->id, $questionIds);
+            }
+
+            return $copy;
+        }, 3);
+
+        return redirect()->route('eduquiz.staff.quizzes.edit', $copy)->with('notice', 'Đã nhân bản bộ đề.');
     }
 
     public function deleteQuiz(Request $request, Quiz $quiz)
@@ -378,42 +447,6 @@ class LibraryController
             ->delete();
 
         return redirect()->route('eduquiz.staff.quizzes')->with('notice', "Đã xóa {$count} bộ đề đã chọn.");
-    }
-
-    private function findCourseByTitle(string $title): ?Course
-    {
-        $normalized = mb_strtolower($title);
-        $slug = Str::slug($title);
-
-        return Course::query()
-            ->where('title', $title)
-            ->when($slug !== '', fn ($query) => $query->orWhere('slug', $slug))
-            ->get(['id', 'title', 'slug'])
-            ->first(fn (Course $course) => mb_strtolower($course->title) === $normalized || ($slug !== '' && $course->slug === $slug));
-    }
-
-    private function resolveOrCreateCourse(string $title): Course
-    {
-        return $this->findCourseByTitle($title) ?? $this->createInternalCourse($title);
-    }
-
-    private function createInternalCourse(string $title, ?string $description = null): Course
-    {
-        $base = Str::slug($title) ?: 'khoa-dao-tao';
-        $slug = $base;
-        $suffix = 2;
-        while (Course::where('slug', $slug)->exists()) {
-            $slug = $base.'-'.$suffix++;
-        }
-
-        return Course::create([
-            'title' => $title,
-            'slug' => $slug,
-            'description' => $description,
-            'price' => 'Liên hệ',
-            'is_active' => false,
-            'is_indexable' => false,
-        ]);
     }
 
     private function syncQuestionQuizzes(Question $question, array $targetQuizIds, bool $onlyAttach = false): void

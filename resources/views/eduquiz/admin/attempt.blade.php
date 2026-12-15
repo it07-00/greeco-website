@@ -23,13 +23,40 @@
     <ol class="answer-review">
         @php($answers = $attempt->answers->keyBy('position'))
         @foreach ($room->questions as $position => $question)
-            @php($answer = $answers->get($position))
-            <li><strong>{{ $question['prompt'] }}</strong>
-                @if ($answer && $answer->choices)
-                    <p>{{ implode(' · ', array_map(fn ($choice) => $question['options'][$choice]['text'], $answer->choices)) }}</p>
-                    <p class="muted">{{ $answer->correct ? 'Đúng' : 'Sai' }} · {{ $answer->elapsed_seconds }} giây</p>
-                @else
-                    <p class="muted">Chưa trả lời</p>
+            @php
+                $answer = $answers->get($position);
+                $picked = $answer && ! empty($answer->choices) ? $answer->choices : [];
+                $correctTexts = collect($question['options'])
+                    ->filter(fn ($opt) => ! empty($opt['correct']))
+                    ->map(fn ($opt) => $opt['text'])
+                    ->values()
+                    ->all();
+            @endphp
+            <li class="{{ $answer && ! empty($picked) ? ($answer->correct ? 'is-correct' : 'is-wrong') : 'is-unanswered' }}">
+                <div class="room-preview-head">
+                    <strong>Câu {{ $position + 1 }}: {{ $question['prompt'] }}</strong>
+                    @if ($answer && ! empty($picked))
+                        <span class="review-status {{ $answer->correct ? 'high' : 'low' }}">
+                            {{ $answer->correct ? 'Đúng' : 'Sai' }} · {{ $answer->elapsed_seconds }} giây
+                        </span>
+                    @else
+                        <span class="review-status muted">Chưa trả lời</span>
+                    @endif
+                </div>
+                @if (! empty($picked))
+                    <p>
+                        <span class="muted small">Học viên chọn:</span>
+                        {{ implode(' · ', array_map(fn ($choice) => $question['options'][$choice]['text'] ?? ('#'.$choice), $picked)) }}
+                    </p>
+                @endif
+                @if (! empty($correctTexts))
+                    <p class="small">
+                        <span class="muted">Đáp án đúng:</span>
+                        <strong class="rate-text-high">{{ implode(' · ', $correctTexts) }}</strong>
+                    </p>
+                @endif
+                @if (! empty($question['explanation']))
+                    <p class="muted small">Giải thích: {{ $question['explanation'] }}</p>
                 @endif
             </li>
         @endforeach

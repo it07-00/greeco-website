@@ -3,18 +3,13 @@
 @section('content')
 <section class="card join-card">
     <div class="join-hero">
-        @if ($room && ($room->company_logo || $room->company_name))
+        @if ($room && $room->company_logo)
             <div class="partner-banner">
                 <div class="partner-logos">
                     <img class="partner-logo-greeco" src="{{ asset('assets/images/logo-emblem-cropped.png') }}" width="48" height="48" alt="GREECO">
-                    @if ($room->company_logo)
-                        <span class="partner-sep" aria-hidden="true">×</span>
-                        <img class="partner-logo-company" src="{{ route('eduquiz.logo', $room->pin) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
-                    @endif
+                    <span class="partner-sep" aria-hidden="true">×</span>
+                    <img class="partner-logo-company" src="{{ route('eduquiz.logo', $room->pin) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
                 </div>
-                @if ($room->company_name)
-                    <p class="partner-label">Chương trình đào tạo riêng cho <strong>{{ $room->company_name }}</strong></p>
-                @endif
             </div>
         @endif
         <h1>Bài kiểm tra</h1>

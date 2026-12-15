@@ -25,9 +25,9 @@
 
 :root {
     color-scheme: light;
-    --navy: #0f2544;
-    --navy-mid: #1a3865;
-    --navy-light: #274c82;
+    --navy: #000000;
+    --navy-mid: #111827;
+    --navy-light: #0d9488;
     --ink: #000000;
     --ink-secondary: #111827;
     --muted: #374151;
@@ -443,12 +443,22 @@ body.is-staff .button {
     margin-inline: auto;
 }
 
+body:not(.is-staff):not(.is-full-stage) main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
 .join-card {
+    width: 100%;
     max-width: 600px;
     margin-inline: auto;
     position: relative;
     overflow: hidden;
     padding: clamp(22px, 4vw, 34px);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid #dbe4ee;
     box-shadow: var(--shadow-md);
     color: #000000;
@@ -625,11 +635,22 @@ textarea {
     border: 1.5px solid var(--line-strong);
     border-radius: var(--radius-sm);
     padding: 10px 13px;
-    background: white;
+    background-color: #ffffff;
     color: #000000;
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     font-weight: 400;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 38px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px 16px;
+    cursor: pointer;
 }
 
 input::placeholder,
@@ -793,9 +814,9 @@ legend {
 
 .button.quiet[aria-expanded="true"],
 .button.quiet[aria-expanded="true"]:hover:not(:disabled) {
-    background: var(--navy);
-    border-color: var(--navy);
-    color: white;
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
 }
 
 .button.block {
@@ -891,8 +912,8 @@ legend {
     width: 28px;
     height: 28px;
     border-radius: 8px;
-    background: var(--navy);
-    color: white;
+    background: var(--green);
+    color: #ffffff;
     font-size: 0.82rem;
     font-weight: 700;
     flex-shrink: 0;
@@ -901,6 +922,7 @@ legend {
 .builder-list li span {
     flex: 1 1 220px;
     font-weight: 500;
+    color: #000000;
 }
 
 .pagination {
@@ -917,14 +939,36 @@ details.card {
 }
 
 summary {
+    list-style: none;
     font-weight: 700;
-    color: var(--navy);
+    color: #000000;
     cursor: pointer;
     padding-block: 6px;
     min-height: 36px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+}
+
+summary::-webkit-details-marker {
+    display: none;
+}
+
+summary::after {
+    content: "";
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 16px 16px;
+    transition: transform 0.2s ease;
+}
+
+details[open] > summary::after {
+    transform: rotate(180deg);
 }
 
 details[open] > summary {
@@ -980,15 +1024,26 @@ th, td {
     vertical-align: middle;
     padding: 13px 16px;
     border-bottom: 1px solid var(--line);
+    color: #000000;
 }
 
 th {
     background: #f8fafc;
-    color: var(--ink-secondary);
+    color: #111827;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    border-bottom: 1.5px solid #dbe4ee;
+}
+
+td a:not(.button) {
+    color: #000000;
+    font-weight: 600;
+}
+
+td a:not(.button):hover {
+    color: var(--green);
 }
 
 tbody tr:hover {
@@ -2440,6 +2495,11 @@ label.option:has(input:checked) .option-key {
     max-width: 320px;
 }
 
+.toolbar-search .toolbar-select-compact {
+    flex: 0 1 175px;
+    min-width: 150px;
+}
+
 .toolbar-search .toolbar-select select {
     text-overflow: ellipsis;
     overflow: hidden;
@@ -2814,11 +2874,19 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .review-card {
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #dbe4ee;
+    border-radius: 15px;
     padding: 16px 18px;
     box-shadow: var(--shadow-xs);
+}
+
+.review-card.is-correct {
+    border-color: #bbf7d0;
+}
+
+.review-card.is-wrong {
+    border-color: #fecdd3;
 }
 
 .review-card-head {
@@ -2832,7 +2900,7 @@ input[type="file"]::file-selector-button:hover {
 .review-qnum {
     font-size: 0.8rem;
     font-weight: 700;
-    color: var(--muted);
+    color: #374151;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -2861,7 +2929,9 @@ input[type="file"]::file-selector-button:hover {
 
 .review-prompt {
     font-size: 1rem;
-    color: var(--navy);
+    font-weight: 600;
+    line-height: 1.5;
+    color: #000000;
     margin-bottom: 10px;
     white-space: pre-line;
 }

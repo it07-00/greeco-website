@@ -16,63 +16,64 @@
     @endif
 </header>
 
-<form class="card stack" method="post" action="{{ route('eduquiz.staff.rooms.create') }}" enctype="multipart/form-data" data-room-form>
-    @csrf
-    <h2>Tạo phiên thi mới</h2>
-    <div class="field-grid">
-        <label>Bộ đề
-            <select name="quiz_id" required>
-                <option value="">Chọn bộ đề</option>
-                @foreach ($quizzes as $quiz)
-                    <option value="{{ $quiz->id }}" @selected(old('quiz_id', $selectedQuizId) == $quiz->id)>{{ $quiz->title }}</option>
-                @endforeach
-            </select>
-        </label>
-        <label>Hình thức
-            <select name="mode">
-                <option value="live" @selected(old('mode') === 'live')>Trực tiếp</option>
-                <option value="self" @selected(old('mode') === 'self')>Tự làm bài</option>
-            </select>
-        </label>
-    </div>
-    <div class="field-grid">
-        <label>Tên phòng thi (để trống để lấy theo tên bộ đề)
-            <input type="text" name="title" value="{{ old('title') }}" placeholder="VD: Đánh giá cuối khóa ESG - Đợt 1" maxlength="255">
-        </label>
-        <label>Khóa đào tạo (tùy chọn · tìm chọn hoặc nhập mới)
-            <input type="text" name="course_name" list="eduquiz-room-course-list" value="{{ old('course_name') }}" placeholder="Để trống để lấy theo khóa của bộ đề..." maxlength="255" autocomplete="off">
-            <datalist id="eduquiz-room-course-list">
-                @foreach ($courses as $course)
-                    <option value="{{ $course->title }}"></option>
-                @endforeach
-            </datalist>
-        </label>
-    </div>
-    <div class="field-grid" data-self-settings>
-        <label>Thời lượng tự làm (phút)<input type="number" min="1" max="240" name="duration_minutes" value="{{ old('duration_minutes', 15) }}"></label>
-        <label>Giới hạn số lượt tự làm<input type="number" min="1" max="10" name="attempt_limit" value="{{ old('attempt_limit', 1) }}"></label>
-    </div>
-    <fieldset class="stack">
-        <legend>Tổ chức riêng cho doanh nghiệp (tùy chọn)</legend>
-        <p class="muted small">Nếu bài kiểm tra dành riêng cho một công ty, nhập tên và tải lên logo để hiển thị cùng thương hiệu GREECO.</p>
-        <div class="field-grid">
-            <label>Tên công ty / doanh nghiệp
-                <input type="text" name="company_name" value="{{ old('company_name') }}" placeholder="VD: Công ty TNHH ABC" maxlength="150">
+<details class="card" @if ($rooms->isEmpty() || $selectedQuizId || $errors->any() || old('quiz_id')) open @endif>
+    <summary>+ Tạo phiên thi mới</summary>
+    <form class="stack" style="margin-top: 4px;" method="post" action="{{ route('eduquiz.staff.rooms.create') }}" enctype="multipart/form-data" data-room-form>
+        @csrf
+        <div class="field-grid three">
+            <label>Bộ đề <span class="req-mark" aria-hidden="true">*</span>
+                <select name="quiz_id" required>
+                    <option value="">Chọn bộ đề</option>
+                    @foreach ($quizzes as $quiz)
+                        <option value="{{ $quiz->id }}" @selected(old('quiz_id', $selectedQuizId) == $quiz->id)>{{ $quiz->title }}</option>
+                    @endforeach
+                </select>
             </label>
-            <label>Logo công ty (PNG, JPG, WEBP · tối đa 2MB)
-                <input type="file" name="company_logo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+            <label>Hình thức
+                <select name="mode">
+                    <option value="live" @selected(old('mode') === 'live')>Trực tiếp (Giảng viên điều khiển)</option>
+                    <option value="self" @selected(old('mode') === 'self')>Tự làm bài (Cấp link cho học viên)</option>
+                </select>
+            </label>
+            <label>Tên phòng thi (tùy chọn)
+                <input type="text" name="title" value="{{ old('title') }}" placeholder="Để trống để lấy theo tên bộ đề..." maxlength="255">
             </label>
         </div>
-    </fieldset>
-    <label class="checkbox"><input type="checkbox" name="requires_invite" value="1" @checked(old('requires_invite'))> Yêu cầu mã mời cá nhân cho phiên này</label>
-    <div class="actions">
-        @if ($quizzes->isNotEmpty())
-            <button class="button primary" type="submit">Tạo phiên thi</button>
-        @else
-            <a class="button primary" href="{{ route('eduquiz.staff.quizzes') }}">Chuẩn bị bộ đề có câu hỏi</a>
-        @endif
-    </div>
-</form>
+        <div class="field-grid" data-self-settings>
+            <label>Thời lượng tự làm (phút)<input type="number" min="1" max="240" name="duration_minutes" value="{{ old('duration_minutes', 15) }}"></label>
+            <label>Giới hạn số lượt tự làm<input type="number" min="1" max="10" name="attempt_limit" value="{{ old('attempt_limit', 1) }}"></label>
+        </div>
+        <div class="field-grid">
+            <label>Khóa đào tạo (tùy chọn · tìm chọn hoặc nhập mới)
+                <input type="text" name="course_name" list="eduquiz-room-course-list" value="{{ old('course_name') }}" placeholder="Để trống để lấy theo khóa của bộ đề..." maxlength="255" autocomplete="off">
+                <datalist id="eduquiz-room-course-list">
+                    @foreach ($courses as $course)
+                        <option value="{{ $course->title }}"></option>
+                    @endforeach
+                </datalist>
+            </label>
+            <label>Tên công ty / doanh nghiệp đối tác (tùy chọn)
+                <input type="text" name="company_name" value="{{ old('company_name') }}" placeholder="VD: Công ty Cổ phần Tập đoàn DAT" maxlength="150">
+            </label>
+        </div>
+        <div class="field-grid">
+            <label>Logo công ty đối tác (PNG, JPG, WEBP · tối đa 2MB)
+                <input type="file" name="company_logo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+            </label>
+            <label class="checkbox" style="align-self: end;">
+                <input type="checkbox" name="requires_invite" value="1" @checked(old('requires_invite'))>
+                <span>Yêu cầu mã mời cá nhân cho phiên này</span>
+            </label>
+        </div>
+        <div class="actions">
+            @if ($quizzes->isNotEmpty())
+                <button class="button primary" type="submit">Tạo phiên thi</button>
+            @else
+                <a class="button primary" href="{{ route('eduquiz.staff.quizzes') }}">Chuẩn bị bộ đề có câu hỏi</a>
+            @endif
+        </div>
+    </form>
+</details>
 
 <section class="card" data-bulk-scope="phòng thi">
     <div class="card-header">
@@ -84,14 +85,14 @@
             <label class="toolbar-search-input">Tìm phòng thi
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Tên phòng, mã PIN, công ty hoặc khóa..." maxlength="150">
             </label>
-            <label style="flex: 0 1 170px;">Hình thức
+            <label class="toolbar-select-compact">Hình thức
                 <select name="mode">
                     <option value="">Tất cả</option>
                     <option value="live" @selected(request('mode') === 'live')>Trực tiếp</option>
                     <option value="self" @selected(request('mode') === 'self')>Tự làm</option>
                 </select>
             </label>
-            <label style="flex: 0 1 170px;">Trạng thái
+            <label class="toolbar-select-compact">Trạng thái
                 <select name="status">
                     <option value="">Tất cả</option>
                     <option value="open" @selected(request('status') === 'open')>Đang mở</option>
@@ -141,6 +142,7 @@
                         <div class="record-body">
                             <a class="record-title" href="{{ route('eduquiz.staff.rooms.show', $room) }}">{{ $room->title }}</a>
                             <div class="record-meta-row">
+                                <span class="review-status {{ $room->finished_at ? 'muted' : 'high' }}">{{ $room->finished_at ? 'Đã kết thúc' : 'Đang mở' }}</span>
                                 <span class="meta-chip">PIN {{ $room->pin }}</span>
                                 <span class="meta-chip">{{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm ('.max(1, (int) round($room->duration_seconds / 60)).'p · '.$room->attempt_limit.' lượt)' }}</span>
                                 <span class="meta-chip">{{ count($room->questions) }} câu</span>
@@ -156,7 +158,6 @@
                     </div>
                 </div>
                 <div class="actions record-actions">
-                    <span class="status-badge {{ $room->finished_at ? 'is-ended' : '' }}">{{ $room->finished_at ? 'Đã kết thúc' : 'Đang mở' }}</span>
                     <button type="button" class="button quiet sm" data-copy="{{ route('eduquiz.room', $room->pin) }}">Sao chép link</button>
                     <a class="button quiet sm" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">Kết quả</a>
                     <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Chỉnh sửa</a>

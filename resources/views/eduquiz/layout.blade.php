@@ -51,8 +51,6 @@
                     <button class="button quiet sm" type="submit">Đăng xuất</button>
                 </form>
             </div>
-        @else
-            <a class="header-link" href="{{ route('home') }}">← Về GREECO</a>
         @endif
     </div>
 </header>

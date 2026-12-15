@@ -210,7 +210,9 @@ function startArena(root) {
     function placeholder(title, detail, badgeText) {
         const panel = element('div', 'arena placeholder');
         if (badgeText) {
-            panel.append(element('div', 'score-pill', badgeText));
+            const iconWrap = element('div', 'placeholder-icon');
+            iconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>';
+            panel.append(iconWrap, element('div', 'score-pill', badgeText));
         }
         panel.append(element('h2', '', title), element('p', '', detail));
         return panel;

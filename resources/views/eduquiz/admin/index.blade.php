@@ -3,7 +3,6 @@
 @section('content')
 <header class="section-head">
     <div>
-        <p class="eyebrow">KHU VỰC GIẢNG VIÊN</p>
         <h1>Quản lý trắc nghiệm</h1>
         <p class="muted">Soạn câu hỏi, tổ chức phòng thi và theo dõi phổ điểm, tỉ lệ đúng từng câu.</p>
     </div>

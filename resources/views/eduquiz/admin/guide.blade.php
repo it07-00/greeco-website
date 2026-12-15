@@ -3,7 +3,6 @@
 @section('content')
 <header class="section-head">
     <div>
-        <p class="eyebrow">HƯỚNG DẪN EDUQUIZ</p>
         <h1>Quy trình tạo đề và tổ chức thi</h1>
         <p class="muted">Hướng dẫn từng bước từ chuẩn bị ngân hàng câu hỏi đến xuất báo cáo kết quả.</p>
     </div>

@@ -3,7 +3,6 @@
 @section('content')
 <header class="section-head">
     <div>
-        <p class="eyebrow">NỘI DUNG ĐÀO TẠO</p>
         <h1>Ngân hàng câu hỏi</h1>
         <p class="muted">Hiện có <strong>{{ $questions->total() }}</strong> câu hỏi{{ request('q') || request('quiz') ? ' phù hợp bộ lọc' : '' }}.</p>
     </div>
@@ -51,10 +50,10 @@
 <section class="card" data-bulk-scope="câu hỏi">
     <div class="toolbar-row">
         <form class="toolbar-search" method="get">
-            <label>Tìm câu hỏi
+            <label class="toolbar-search-input">Tìm câu hỏi
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Nhập từ khóa nội dung câu hỏi..." maxlength="150">
             </label>
-            <label style="flex: 0 1 240px;">Lọc theo bộ đề thi
+            <label class="toolbar-select">Lọc theo bộ đề thi
                 <select name="quiz">
                     <option value="">Tất cả bộ đề</option>
                     @foreach ($quizzes as $quizItem)
@@ -62,10 +61,12 @@
                     @endforeach
                 </select>
             </label>
-            <button class="button quiet" type="submit">Áp dụng</button>
-            @if (request('q') || request('quiz'))
-                <a class="button quiet" href="{{ route('eduquiz.staff.questions') }}">Xóa lọc</a>
-            @endif
+            <div class="toolbar-actions">
+                <button class="button primary" type="submit">Áp dụng</button>
+                @if (request('q') || request('quiz'))
+                    <a class="button quiet" href="{{ route('eduquiz.staff.questions') }}">Xóa lọc</a>
+                @endif
+            </div>
         </form>
     </div>
 
@@ -109,19 +110,24 @@
             <li data-bulk-row>
                 <div class="record-main">
                     <input type="checkbox" class="record-check" value="{{ $question->id }}" data-bulk-item aria-label="Chọn câu hỏi {{ Str::limit($question->prompt, 60) }}">
-                    <div>
-                        <a href="{{ route('eduquiz.staff.questions.edit', $question) }}">{{ Str::limit($question->prompt, 160) }}</a>
-                        <br><span class="muted small">{{ $question->options_count }} đáp án · {{ $question->seconds }} giây</span>
-                        <div class="quiz-pill-list">
+                    <div class="record-body">
+                        <a class="record-title" href="{{ route('eduquiz.staff.questions.edit', $question) }}">{{ Str::limit($question->prompt, 180) }}</a>
+                        <div class="record-meta-row">
+                            <span class="meta-chip">{{ $question->options_count }} đáp án</span>
+                            <span class="meta-chip">{{ $question->seconds }} giây</span>
                             @forelse ($question->quizzes as $linkedQuiz)
-                                <a class="quiz-pill" href="{{ route('eduquiz.staff.quizzes.edit', $linkedQuiz) }}">{{ $linkedQuiz->title }}</a>
+                                <a class="quiz-pill" href="{{ route('eduquiz.staff.quizzes.edit', $linkedQuiz) }}" title="{{ $linkedQuiz->title }}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                                    <span>{{ $linkedQuiz->title }}</span>
+                                </a>
                             @empty
-                                <span class="muted small">Chưa gắn bộ đề</span>
+                                <span class="meta-chip is-unlinked">Chưa gắn bộ đề</span>
                             @endforelse
                         </div>
                     </div>
                 </div>
-                <div class="actions">
+                <div class="actions record-actions">
+                    <a class="button quiet sm" href="{{ route('eduquiz.staff.questions.edit', $question) }}">Chỉnh sửa</a>
                     <form method="post" action="{{ route('eduquiz.staff.questions.copy', $question) }}">
                         @csrf
                         <button class="button quiet sm" type="submit">Nhân bản</button>
@@ -130,7 +136,7 @@
                         data-confirm="Xóa câu hỏi này khỏi ngân hàng và các bộ đề? Các phiên thi đã tạo vẫn giữ nguyên.">
                         @csrf
                         @method('DELETE')
-                        <button class="button danger sm" type="submit">Xóa câu hỏi</button>
+                        <button class="button danger-outline sm" type="submit">Xóa câu hỏi</button>
                     </form>
                 </div>
             </li>

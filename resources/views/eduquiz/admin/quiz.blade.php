@@ -47,7 +47,9 @@
                 </div>
                 <div class="picker-list" data-picker-list>
                     @foreach ($questions as $question)
-                        @php($inQuiz = in_array($question->id, $selectedIds, true))
+                        @php
+                            $inQuiz = in_array($question->id, $selectedIds, true);
+                        @endphp
                         <label class="picker-item {{ $inQuiz ? 'is-added' : '' }}" data-picker-item data-prompt="{{ mb_strtolower($question->prompt) }}">
                             <input type="checkbox" value="{{ $question->id }}" data-picker-check @disabled($inQuiz)>
                             <span class="picker-item-text">{{ Str::limit($question->prompt, 180) }}</span>

@@ -7,7 +7,6 @@
             <img class="room-company-logo" src="{{ route('eduquiz.staff.rooms.logo', $selectedRoom) }}" alt="Logo {{ $selectedRoom->company_name ?: 'doanh nghiệp' }}">
         @endif
         <div>
-            <p class="eyebrow">BÁO CÁO ĐÀO TẠO</p>
             <h1>{{ $section === 'participants' ? 'Danh sách học viên' : 'Kết quả và thống kê' }}</h1>
             @if ($selectedRoom?->company_name)
                 <p class="muted">Doanh nghiệp: <strong>{{ $selectedRoom->company_name }}</strong> · {{ $selectedRoom->title }} (PIN {{ $selectedRoom->pin }})</p>

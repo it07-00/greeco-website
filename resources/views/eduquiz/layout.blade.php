@@ -71,7 +71,9 @@
                 'results' => 'Kết quả & thống kê',
                 ...($instructor ? [] : ['settings' => 'Cài đặt']),
             ] as $item => $label)
-                @php($active = request()->routeIs('eduquiz.staff.'.$item, 'eduquiz.staff.'.$item.'.*'))
+                @php
+                    $active = request()->routeIs('eduquiz.staff.'.$item, 'eduquiz.staff.'.$item.'.*');
+                @endphp
                 <a href="{{ route('eduquiz.staff.'.$item) }}" @if($active) aria-current="page" @endif>{!! $navIcons[$item] ?? '' !!}<span>{{ $label }}</span></a>
             @endforeach
         </nav>

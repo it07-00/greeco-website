@@ -59,7 +59,7 @@ class EduQuizTest extends TestCase
         $this->postJson(route('eduquiz.staff.rooms.control', $room), ['action' => 'start', 'version' => 0])->assertUnauthorized();
 
         $this->join($room);
-        $this->get(route('eduquiz.room', $room->pin))->assertOk()->assertSee('EDUQUIZ LIVE');
+        $this->get(route('eduquiz.room', $room->pin))->assertOk()->assertSee('data-quiz="learner"', false);
         $this->getJson(route('eduquiz.state', $room->pin))->assertJsonPath('phase', 'lobby')->assertJsonPath('questions', []);
         $this->control($admin, $room, 'start', 0)->assertNoContent();
         $this->control($admin, $room, 'start', 0)->assertConflict();
@@ -643,6 +643,11 @@ class EduQuizTest extends TestCase
         $newQuiz = Quiz::where('title', 'Đề tạo nhanh từ câu hỏi')->sole();
         $this->assertSame([$question->id], $existingQuiz->questions()->pluck('eduquiz_questions.id')->all());
         $this->assertSame([$question->id], $newQuiz->questions()->pluck('eduquiz_questions.id')->all());
+
+        $this->get(route('eduquiz.staff.questions.edit', $question))
+            ->assertOk()
+            ->assertSee('Phương án A')
+            ->assertSee('Đề ESG có sẵn');
 
         // 2. Filter questions by quiz and verify linked pills are displayed
         $this->get(route('eduquiz.staff.questions', ['quiz' => $existingQuiz->id]))

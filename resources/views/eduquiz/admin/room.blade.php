@@ -9,9 +9,6 @@
                 @if ($room->company_logo)
                     <img class="room-company-logo" src="{{ route('eduquiz.staff.rooms.logo', $room) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
                 @endif
-                @if ($room->mode === 'live')
-                    <span class="eyebrow">EDUQUIZ LIVE</span>
-                @endif
             </div>
             <div class="actions arena-head-right">
                 <span class="pin-badge">PIN {{ $room->pin }}</span>

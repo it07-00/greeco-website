@@ -3,7 +3,6 @@
 @section('content')
 <header class="section-head">
     <div>
-        <p class="eyebrow">NỘI DUNG ĐÀO TẠO</p>
         <h1>Bộ đề thi</h1>
         <p class="muted">Hiện có <strong>{{ $quizzes->total() }}</strong> bộ đề{{ request('course') ? ' trong khóa đang lọc' : '' }}.</p>
     </div>

@@ -3,7 +3,6 @@
 @section('content')
 <header class="section-head">
     <div>
-        <p class="eyebrow">NỘI DUNG ĐÀO TẠO</p>
         <h1>Khóa đào tạo</h1>
         <p class="muted">Hiện có <strong>{{ $courses->total() }}</strong> khóa đào tạo{{ request('q') ? ' phù hợp từ khóa' : '' }}. Có thể tìm kiếm hoặc nhập thêm khóa đào tạo mới cho EduQuiz.</p>
     </div>

@@ -8,7 +8,7 @@
                 <div class="partner-logos">
                     <img class="partner-logo-greeco" src="{{ asset('assets/images/logo-emblem-cropped.png') }}" width="48" height="48" alt="GREECO">
                     @if ($room->company_logo)
-                        <span class="partner-sep" aria-hidden="true"></span>
+                        <span class="partner-sep" aria-hidden="true">×</span>
                         <img class="partner-logo-company" src="{{ route('eduquiz.logo', $room->pin) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
                     @endif
                 </div>

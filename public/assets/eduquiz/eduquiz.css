@@ -387,7 +387,6 @@ main {
     overflow: hidden;
     padding: clamp(22px, 4vw, 34px);
     border: 1px solid #dbe4ee;
-    border-top: 4px solid var(--green);
     box-shadow: var(--shadow-md);
     color: #000000;
 }
@@ -827,7 +826,7 @@ legend {
     padding: 0;
     list-style: none;
     display: grid;
-    gap: 12px;
+    gap: 10px;
 }
 
 .record-list li,
@@ -836,25 +835,27 @@ legend {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px 16px;
-    padding: 16px 20px;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    gap: 12px 18px;
+    padding: 15px 18px;
+    background: #ffffff;
+    border: 1px solid #dbe4ee;
+    border-radius: 14px;
+    box-shadow: var(--shadow-xs);
     overflow-wrap: anywhere;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .record-list li:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    border-color: #b8c7d8;
+    box-shadow: var(--shadow-sm);
+    background: #fcfdfe;
 }
 
 .record-list li a:not(.button) {
-    font-size: 1.02rem;
-    font-weight: 700;
-    color: var(--navy);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #000000;
 }
 
 .record-list li a:not(.button):hover {
@@ -1771,8 +1772,8 @@ label.option:has(input:checked) {
     gap: 10px;
     margin-bottom: 16px;
     padding: 14px 18px;
-    background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
-    border: 1px solid #dbe4ee;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
     border-radius: var(--radius-md);
 }
 
@@ -1780,7 +1781,7 @@ label.option:has(input:checked) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 14px;
     flex-wrap: wrap;
 }
 
@@ -1791,10 +1792,10 @@ label.option:has(input:checked) {
 }
 
 .partner-sep {
-    width: 1px;
-    height: 36px;
-    background: #cbd5e1;
-    display: inline-block;
+    color: #374151;
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1;
 }
 
 .partner-logo-company {
@@ -2274,9 +2275,10 @@ label.option:has(input:checked) {
 }
 
 .button.sm {
-    min-height: 36px;
-    padding: 6px 13px;
-    font-size: 0.82rem;
+    min-height: 35px;
+    padding: 6px 12px;
+    font-size: 0.81rem;
+    border-radius: 9px;
 }
 
 .button.danger-outline {
@@ -2343,12 +2345,40 @@ label.option:has(input:checked) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 10px;
+    gap: 12px;
     flex: 1 1 320px;
 }
 
 .toolbar-search label {
     flex: 1 1 240px;
+}
+
+.toolbar-search .toolbar-search-input {
+    flex: 1 1 280px;
+}
+
+.toolbar-search .toolbar-select {
+    flex: 0 1 280px;
+    min-width: 210px;
+    max-width: 320px;
+}
+
+.toolbar-search .toolbar-select select {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.toolbar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-actions .button {
+    min-height: 46px;
+    padding-inline: 18px;
+    border-radius: var(--radius-sm);
 }
 
 /* Bulk Selection Toolbar */
@@ -2361,8 +2391,8 @@ label.option:has(input:checked) {
     padding: 10px 14px;
     margin-bottom: 12px;
     background: #f8fafc;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
+    border: 1px solid #dbe4ee;
+    border-radius: 12px;
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -2382,8 +2412,8 @@ label.option:has(input:checked) {
 .bulk-select-all {
     min-height: 0;
     font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--navy);
+    font-weight: 600;
+    color: #000000;
 }
 
 .bulk-count-pill {
@@ -2391,11 +2421,11 @@ label.option:has(input:checked) {
     align-items: center;
     padding: 3px 10px;
     border-radius: 999px;
-    background: white;
-    border: 1px solid var(--line);
-    color: var(--ink-secondary);
-    font-size: 0.8rem;
-    font-weight: 700;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #000000;
+    font-size: 0.79rem;
+    font-weight: 600;
 }
 
 .bulk-bar.has-selection .bulk-count-pill {
@@ -2407,12 +2437,58 @@ label.option:has(input:checked) {
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    flex: 1 1 280px;
+    flex: 1 1 320px;
     min-width: 0;
 }
 
+.record-body {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.record-title {
+    display: inline-block;
+    color: #000000;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.record-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-width: 0;
+}
+
+.meta-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: #f1f5f9;
+    color: #111827;
+    font-size: 0.77rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.meta-chip.is-unlinked {
+    background: transparent;
+    border: 1px dashed #cbd5e1;
+    color: #475569;
+}
+
+.record-actions {
+    flex-shrink: 0;
+    gap: 6px;
+}
+
 .record-check {
-    margin-top: 3px;
+    margin-top: 2px;
 }
 
 .record-list li.is-selected {
@@ -2512,18 +2588,36 @@ input[type="file"]::file-selector-button:hover {
 .quiz-pill {
     display: inline-flex;
     align-items: center;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    color: #1d4ed8 !important;
+    gap: 5px;
+    max-width: min(100%, 420px);
+    padding: 3px 10px;
+    border-radius: 7px;
+    background: #f0fdf8;
+    border: 1px solid #bbf7d0;
+    color: #065f46 !important;
     font-size: 0.76rem !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
     text-decoration: none !important;
 }
 
+.quiz-pill svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    color: var(--green);
+}
+
+.quiz-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .quiz-pill:hover {
-    background: #dbeafe;
+    background: #dcfce7;
+    border-color: #86efac;
+    color: #064e3b !important;
 }
 
 .bulk-attach-inline {
@@ -2534,11 +2628,13 @@ input[type="file"]::file-selector-button:hover {
 }
 
 .bulk-attach-inline select {
-    min-height: 36px;
+    min-height: 35px;
     padding: 4px 10px;
     font-size: 0.82rem;
+    border-radius: 9px;
     width: auto;
-    max-width: 220px;
+    max-width: 230px;
+    text-overflow: ellipsis;
 }
 
 /* Multi-select Question Picker in Quiz Builder */

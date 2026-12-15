@@ -3,7 +3,6 @@
 @section('content')
 <header class="section-head">
     <div>
-        <p class="eyebrow">TỔ CHỨC ĐÀO TẠO</p>
         <h1>Phòng thi</h1>
         <p class="muted">Tạo phiên trực tiếp hoặc cấp liên kết tự làm, điều chỉnh thông tin phòng thi và gắn logo công ty đối tác.</p>
     </div>

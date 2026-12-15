@@ -10,7 +10,9 @@
     <fieldset class="stack">
         <legend>Phương án trả lời</legend>
         <p class="muted small">Nhập 2–6 phương án. Đánh dấu một hoặc nhiều đáp án đúng.</p>
-        @php($options = old('options', $question?->options->toArray() ?? []))
+        @php
+            $options = old('options', $question?->options->toArray() ?? []);
+        @endphp
         @foreach (str_split('ABCDEF') as $index => $letter)
             <div class="option-field">
                 <label>Phương án {{ $letter }}<input name="options[{{ $index }}][text]" value="{{ $options[$index]['text'] ?? '' }}" maxlength="500"></label>
@@ -56,7 +58,9 @@
     <section class="card">
         <h2>Lịch sử chỉnh sửa</h2>
         @foreach ($revisions as $revision)
-            @php($content = json_decode($revision->content, true))
+            @php
+                $content = json_decode($revision->content, true);
+            @endphp
             <details class="revision">
                 <summary>{{ \Carbon\Carbon::parse($revision->created_at)->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i:s') }} · {{ $revision->name ?? 'Tài khoản đã xóa' }}</summary>
                 <p>{{ $content['prompt'] }} · {{ $content['seconds'] }} giây</p>

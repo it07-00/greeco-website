@@ -1,7 +1,7 @@
 @extends('eduquiz.layout', ['title' => 'Cài đặt', 'staff' => true])
 
 @section('content')
-<header class="section-head"><div><p class="eyebrow">QUẢN TRỊ EDUQUIZ</p><h1>Cài đặt</h1></div></header>
+<header class="section-head"><div><h1>Cài đặt</h1></div></header>
 <form class="card stack" method="post" action="{{ route('eduquiz.staff.settings.save') }}">
     @csrf
     <h2>Lưu giữ & thỏa thuận chia sẻ dữ liệu cá nhân</h2>

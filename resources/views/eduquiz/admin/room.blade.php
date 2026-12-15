@@ -3,27 +3,32 @@
 @section('content')
 <section class="card arena-shell" data-quiz="host" data-state="{{ route('eduquiz.staff.rooms.state', $room) }}"
     data-control="{{ route('eduquiz.staff.rooms.control', $room) }}">
-    <header class="section-head">
-        <div class="room-head-brand">
-            @if ($room->company_logo)
-                <img class="room-company-logo" src="{{ route('eduquiz.staff.rooms.logo', $room) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
-            @endif
-            <div>
-                <p class="eyebrow">{{ $room->mode === 'live' ? 'EDUQUIZ LIVE' : 'BÀI KIỂM TRA TỰ LÀM' }} · PIN {{ $room->pin }}</p>
-                <h1>{{ $room->title }}</h1>
-                <p class="muted">
-                    @if ($room->company_name)<strong>{{ $room->company_name }}</strong> · @endif
-                    {{ $room->course_title ?? 'Màn hình điều khiển của giảng viên' }}
-                </p>
+    <header class="arena-head">
+        <div class="arena-head-top">
+            <div class="arena-head-brand">
+                @if ($room->company_logo)
+                    <img class="room-company-logo" src="{{ route('eduquiz.staff.rooms.logo', $room) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
+                @endif
+                @if ($room->mode === 'live')
+                    <span class="eyebrow">EDUQUIZ LIVE</span>
+                @endif
+            </div>
+            <div class="actions arena-head-right">
+                <span class="pin-badge">PIN {{ $room->pin }}</span>
+                <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Chỉnh sửa thông tin</a>
+                <form method="post" action="{{ route('eduquiz.staff.rooms.copy', $room) }}">
+                    @csrf
+                    <button class="button quiet sm" type="submit">Nhân bản phòng</button>
+                </form>
+                <p class="status-badge" data-phase>Đang kết nối</p>
             </div>
         </div>
-        <div class="actions">
-            <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Chỉnh sửa thông tin</a>
-            <form method="post" action="{{ route('eduquiz.staff.rooms.copy', $room) }}">
-                @csrf
-                <button class="button quiet sm" type="submit">Nhân bản phòng</button>
-            </form>
-            <p class="status-badge" data-phase>Đang kết nối</p>
+        <div class="arena-head-title">
+            <h1>{{ $room->title }}</h1>
+            <p class="arena-subtitle">
+                @if ($room->company_name)<strong>{{ $room->company_name }}</strong> · @endif
+                {{ $room->course_title ?? 'Màn hình điều khiển của giảng viên' }}
+            </p>
         </div>
     </header>
     <div class="room-config-bar">

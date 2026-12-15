@@ -27,7 +27,7 @@
     <div class="page-width header-inner">
         <a class="brand" href="{{ route($staff ? 'eduquiz.staff.index' : 'eduquiz.join') }}">
             <span class="brand-mark">
-                <img src="{{ asset('assets/images/logo-emblem-cropped.png') }}" width="42" height="42" alt="Logo Viện GREECO">
+                <img src="{{ asset('assets/images/logo-greeco-stacked.png') }}" alt="Logo Viện GREECO">
             </span>
             <span class="brand-text">
                 <span class="brand-title">GREECO <strong>EduQuiz</strong></span>

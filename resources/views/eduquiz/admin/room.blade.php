@@ -150,7 +150,7 @@
                 <ul class="room-preview-options">
                     @foreach ($q['options'] as $optIdx => $opt)
                         <li class="{{ !empty($opt['correct']) ? 'is-correct' : '' }}">
-                            <span>{{ 'ABCDEF'[$optIdx] ?? ($optIdx + 1) }}. {{ $opt['text'] }}</span>
+                            <span>{{ 'ABCDEF'[$optIdx] ?? ($optIdx + 1) }}. {{ preg_replace('/^[A-Fa-f]\s*[.):-]\s+/u', '', (string) $opt['text']) }}</span>
                             @if (!empty($opt['correct']))
                                 <span class="review-tag right">Đúng</span>
                             @endif

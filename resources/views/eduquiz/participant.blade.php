@@ -29,7 +29,10 @@
     </header>
     <div class="arena-meta" data-meta hidden>
         <span data-count></span>
-        <span data-timer></span>
+        <div class="arena-meta-right">
+            <span class="quiz-save-pill" data-save-status hidden></span>
+            <span data-timer></span>
+        </div>
     </div>
     <p class="quiz-feedback" data-feedback role="status"></p>
     <div data-board><div class="arena placeholder"><h2>Đang kết nối</h2><p>Đang tải nội dung phòng thi…</p></div></div>

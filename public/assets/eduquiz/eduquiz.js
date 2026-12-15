@@ -1,6 +1,13 @@
 const csrf = document.querySelector('meta[name="csrf-token"]').content;
 const letter = (index) => 'ABCDEF'[index];
 
+function cleanOptionText(text, index) {
+    const raw = String(text ?? '').trim();
+    const key = letter(index);
+    if (!key) return raw;
+    return raw.replace(new RegExp('^' + key + '\\s*[.):-]\\s+', 'i'), '');
+}
+
 function toast(title, icon = 'success') {
     if (!window.Swal || !title) return;
     window.Swal.fire({
@@ -77,6 +84,7 @@ function startArena(root) {
     const board = root.querySelector('[data-board]');
     const actions = root.querySelector('[data-actions]');
     const feedback = root.querySelector('[data-feedback]');
+    const saveStatus = root.querySelector('[data-save-status]');
     const meta = root.querySelector('[data-meta]');
     const timer = root.querySelector('[data-timer]');
     const count = root.querySelector('[data-count]');
@@ -109,6 +117,24 @@ function startArena(root) {
     function message(text, error = false) {
         feedback.textContent = text;
         feedback.toggleAttribute('data-error', error);
+    }
+
+    function setSaveBadge(stateName) {
+        if (!saveStatus) return;
+        if (!stateName) {
+            saveStatus.hidden = true;
+            saveStatus.textContent = '';
+            delete saveStatus.dataset.saving;
+            return;
+        }
+        saveStatus.hidden = false;
+        if (stateName === 'saving') {
+            saveStatus.dataset.saving = 'true';
+            saveStatus.textContent = 'Đang lưu…';
+        } else {
+            delete saveStatus.dataset.saving;
+            saveStatus.textContent = '✓ Đã lưu';
+        }
     }
 
     function secondsLeft() {
@@ -175,9 +201,9 @@ function startArena(root) {
     function questionPanel(question) {
         const panel = element('section', 'arena');
         const top = element('div', 'arena-top');
-        top.append(element('span', 'question-count', 'Câu hỏi ' + (question.position + 1) + '/' + state.total));
-        if (!host) {
-            top.append(element('span', 'question-type-badge', question.multiple ? 'Nhiều đáp án' : 'Một đáp án'));
+        top.append(element('span', 'question-count', 'Câu ' + (question.position + 1) + ' / ' + state.total));
+        if (!host && question.multiple) {
+            top.append(element('span', 'question-type-badge is-multiple', 'Chọn nhiều đáp án'));
         }
         panel.append(top, element('h2', '', question.prompt));
         if (question.image) {
@@ -191,9 +217,6 @@ function startArena(root) {
         const options = element('div', 'options');
         const selected = selfChoices.get(question.position) ?? question.choices ?? [];
         const locked = state.phase !== 'open' || (state.mode === 'live' && question.choices !== null);
-        if (!host) {
-            form.append(element('p', 'question-help', question.multiple ? 'Chọn nhiều đáp án.' : 'Chọn một đáp án.'));
-        }
         question.options.forEach((option, index) => {
             const choice = element(host ? 'div' : 'label', 'option');
             if (!host) {
@@ -209,7 +232,7 @@ function startArena(root) {
             }
             choice.append(
                 element('span', 'option-key', letter(index)),
-                element('span', '', letter(index) + '. ' + option),
+                element('span', 'option-text', cleanOptionText(option, index)),
             );
             if (question.correct?.includes(index)) {
                 choice.dataset.correct = '';
@@ -224,7 +247,10 @@ function startArena(root) {
             send.dataset.send = '';
             form.append(send);
         } else if (!host && !locked && state.mode === 'self') {
-            form.append(button('Xóa lựa chọn', 'clear'));
+            const clearBtn = button('Bỏ chọn đáp án', 'clear', 'quiet sm arena-clear-btn');
+            clearBtn.hidden = selected.length === 0;
+            clearBtn.dataset.clearChoice = '';
+            form.append(clearBtn);
         }
         if (!host && state.mode === 'live' && question.choices !== null) {
             form.append(element('p', 'explanation', 'Đã ghi nhận đáp án của bạn.'));
@@ -244,6 +270,7 @@ function startArena(root) {
         actions.replaceChildren();
 
         if (state.phase === 'finished') {
+            setSaveBadge('');
             const result = state.result;
             const pct = result && result.total > 0 ? Math.round((100 * result.score) / result.total) : null;
             board.append(placeholder(
@@ -282,7 +309,7 @@ function startArena(root) {
                         const li = element('li', 'review-option'
                             + (isRight ? ' is-right' : '')
                             + (picked && !isRight ? ' is-picked-wrong' : ''));
-                        li.append(element('span', 'review-opt-text', letter(index) + '. ' + text));
+                        li.append(element('span', 'review-opt-text', letter(index) + '. ' + cleanOptionText(text, index)));
                         if (picked && isRight) {
                             li.append(element('span', 'review-tag right', 'Bạn chọn · Đúng'));
                         } else if (isRight) {
@@ -420,7 +447,7 @@ function startArena(root) {
                 const bar = element('div', 'chart-bar');
                 bar.style.width = percent + '%';
                 track.append(bar);
-                row.append(element('span', '', letter(index) + '. ' + option + ' · ' + votes + ' lượt (' + percent + '%)'), track);
+                row.append(element('span', '', letter(index) + '. ' + cleanOptionText(option, index) + ' · ' + votes + ' lượt (' + percent + '%)'), track);
                 list.append(row);
             });
             chart.append(list);
@@ -539,8 +566,12 @@ function startArena(root) {
                 await request(root.dataset.answer, {position, choices});
                 if (pending.get(position) === choices) pending.delete(position);
             }
-            if (!pending.size) message('Đã tự lưu lựa chọn.');
+            if (!pending.size) {
+                setSaveBadge('saved');
+                if (!feedback.hasAttribute('data-error')) message('');
+            }
         } catch (error) {
+            setSaveBadge('');
             if (error.status === 409) {
                 pending.clear();
                 await refresh().catch(() => {});
@@ -591,8 +622,11 @@ function startArena(root) {
         // Keep the last local selection even after autosave removes it from the queue.
         selfChoices.set(position, choices);
         pending.set(position, choices);
+        const clearBtn = form.querySelector('[data-clear-choice]');
+        if (clearBtn) clearBtn.hidden = choices.length === 0;
         syncSelfButtons();
-        message('Đang lưu lựa chọn…');
+        if (!feedback.hasAttribute('data-error')) message('');
+        setSaveBadge('saving');
         void flush();
     }
 

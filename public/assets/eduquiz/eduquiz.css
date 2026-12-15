@@ -1356,52 +1356,52 @@ tbody tr.is-selected:hover {
 }
 
 .option {
+    --choice-color: var(--a);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 68px;
+    min-height: 74px;
     position: relative;
     padding: 14px 16px;
-    border: 1.5px solid #dbe4ee;
-    border-radius: 14px;
-    background: #ffffff;
-    color: #000000;
-    font-size: 0.95rem;
-    font-weight: 500;
+    border: 2.5px solid transparent;
+    border-radius: 15px;
+    background: var(--choice-color);
+    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 600;
     overflow-wrap: anywhere;
-    box-shadow: var(--shadow-xs);
-    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
 }
 
 .option-key {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-top: -1px;
-    border-radius: 9px;
-    background: #f1f5f9;
-    border: 1px solid #cbd5e1;
-    color: #000000;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     flex-shrink: 0;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .option-text,
-.option span {
+.option span:not(.option-key):not(.choice-status) {
     min-width: 0;
-    line-height: 1.5;
-    color: #000000;
+    line-height: 1.48;
+    color: #ffffff;
 }
 
-.chart-row:nth-child(2) { --choice-color: var(--b); }
-.chart-row:nth-child(3) { --choice-color: var(--c); }
-.chart-row:nth-child(4) { --choice-color: var(--d); }
-.chart-row:nth-child(5) { --choice-color: var(--e); }
-.chart-row:nth-child(6) { --choice-color: var(--f); }
+.option:nth-child(2), .chart-row:nth-child(2) { --choice-color: var(--b); }
+.option:nth-child(3), .chart-row:nth-child(3) { --choice-color: var(--c); }
+.option:nth-child(4), .chart-row:nth-child(4) { --choice-color: var(--d); }
+.option:nth-child(5), .chart-row:nth-child(5) { --choice-color: var(--e); }
+.option:nth-child(6), .chart-row:nth-child(6) { --choice-color: var(--f); }
 
 label.option {
     cursor: pointer;
@@ -1409,37 +1409,49 @@ label.option {
 }
 
 label.option:hover:not(:has(input:disabled)) {
-    border-color: #94a3b8;
-    background: #fcfdfd;
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    border-color: rgba(255, 255, 255, 0.65);
+}
+
+label.option:active:not(:has(input:disabled)) {
+    transform: translateY(1px);
 }
 
 label.option:has(input:focus-visible) {
-    outline: 2px solid var(--green);
+    outline: 3px solid var(--navy);
     outline-offset: 2px;
 }
 
+.options:has(input:checked) label.option:not(:has(input:checked)) {
+    opacity: 0.72;
+}
+
+.options:has(input:checked) label.option:not(:has(input:checked)):hover:not(:has(input:disabled)) {
+    opacity: 0.95;
+}
+
 label.option:has(input:checked) {
-    background: #ecfdf5;
-    border-color: var(--green);
-    box-shadow: 0 0 0 1px var(--green);
-    font-weight: 600;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 3px var(--choice-color), 0 8px 20px rgba(15, 23, 42, 0.22);
+    transform: translateY(-1px);
 }
 
 label.option:has(input:checked) .option-key {
-    background: var(--green);
-    border-color: var(--green);
-    color: #ffffff;
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--choice-color);
 }
 
 .option[data-correct] {
-    background: #ecfdf5;
-    border-color: var(--green);
+    border-color: #ffffff;
+    box-shadow: 0 0 0 3px var(--green), 0 8px 20px rgba(15, 23, 42, 0.2);
 }
 
 .option[data-correct] .option-key {
-    background: var(--green);
-    border-color: var(--green);
-    color: #ffffff;
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--choice-color);
 }
 
 .option input {
@@ -1456,13 +1468,14 @@ label.option:has(input:checked) .option-key {
 
 .option .choice-status {
     font-size: 0.75rem;
-    padding: 3px 10px;
+    padding: 4px 10px;
     border-radius: 999px;
-    background: var(--green);
-    color: #ffffff;
+    background: #ffffff;
+    color: var(--green-dark);
     font-weight: 700;
     margin-left: auto;
     white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .explanation {

@@ -85,6 +85,10 @@ function startArena(root) {
     const actions = root.querySelector('[data-actions]');
     const feedback = root.querySelector('[data-feedback]');
     const saveStatus = root.querySelector('[data-save-status]');
+    const stageProgress = root.querySelector('[data-stage-progress]');
+    const stageProgressText = root.querySelector('[data-stage-progress-text]');
+    const stageProgressBar = root.querySelector('[data-stage-progress-bar]');
+    const stageDock = root.querySelector('.stage-dock');
     const meta = root.querySelector('[data-meta]');
     const timer = root.querySelector('[data-timer]');
     const count = root.querySelector('[data-count]');
@@ -152,21 +156,33 @@ function startArena(root) {
         const answered = currentSelfChoices().length > 0;
         const nextBtn = actions.querySelector('[data-action="next-question"]');
         const submitBtn = actions.querySelector('[data-action="submit"]');
+        const clearBtn = actions.querySelector('[data-action="clear"]');
         if (nextBtn) nextBtn.disabled = busy || !answered;
         if (submitBtn) submitBtn.disabled = busy || !answered;
+        if (clearBtn) clearBtn.hidden = !answered;
         syncSelfProgress();
     }
 
     function syncSelfProgress() {
-        if (host || state?.mode !== 'self' || state?.phase !== 'open') return;
-        const wrap = board.querySelector('[data-self-progress]');
-        if (!wrap || !state.questions?.length) return;
+        if (host || state?.mode !== 'self' || state?.phase !== 'open' || !state.questions?.length) {
+            if (stageProgress) stageProgress.hidden = true;
+            return;
+        }
         const total = state.questions.length;
         const answeredCount = state.questions.filter((q) => {
             const picked = selfChoices.get(q.position) ?? q.choices ?? [];
             return picked.length > 0;
         }).length;
         const pct = Math.round((100 * answeredCount) / total);
+
+        if (stageProgress) {
+            stageProgress.hidden = false;
+            if (stageProgressText) stageProgressText.textContent = 'Đã trả lời ' + answeredCount + '/' + total + ' câu';
+            if (stageProgressBar) stageProgressBar.style.width = pct + '%';
+        }
+
+        const wrap = board.querySelector('[data-self-progress]');
+        if (!wrap) return;
         const label = wrap.querySelector('[data-self-progress-label]');
         const bar = wrap.querySelector('[data-self-progress-bar]');
         if (label) label.textContent = 'Tiến độ: đã trả lời ' + answeredCount + '/' + total + ' câu (' + pct + '%)';
@@ -201,20 +217,38 @@ function startArena(root) {
     }
 
     function questionPanel(question) {
-        const panel = element('section', 'arena');
+        const panel = element('section', host ? 'arena' : 'arena arena-stage-panel');
         const top = element('div', 'arena-top');
         top.append(element('span', 'question-count', 'Câu ' + (question.position + 1) + ' / ' + state.total));
         if (!host && question.multiple) {
             top.append(element('span', 'question-type-badge is-multiple', 'Chọn nhiều đáp án'));
         }
-        panel.append(top, element('h2', '', question.prompt));
-        if (question.image) {
-            const image = element('img', 'question-image');
-            image.src = question.image;
-            image.alt = 'Ảnh minh họa câu ' + (question.position + 1);
-            panel.append(image);
+
+        if (!host) {
+            const zone = element('div', 'stage-question-zone');
+            if (question.image) {
+                const frame = element('div', 'stage-image-frame');
+                const image = element('img', 'question-image');
+                image.src = question.image;
+                image.alt = 'Ảnh minh họa câu ' + (question.position + 1);
+                frame.append(image);
+                zone.append(frame);
+            }
+            const banner = element('div', 'stage-prompt-banner');
+            banner.append(top, element('h2', '', question.prompt));
+            zone.append(banner);
+            panel.append(zone);
+        } else {
+            panel.append(top, element('h2', '', question.prompt));
+            if (question.image) {
+                const image = element('img', 'question-image');
+                image.src = question.image;
+                image.alt = 'Ảnh minh họa câu ' + (question.position + 1);
+                panel.append(image);
+            }
         }
-        const form = element('form');
+
+        const form = element('form', host ? '' : 'stage-options-form');
         form.dataset.position = question.position;
         const options = element('div', 'options');
         const selected = selfChoices.get(question.position) ?? question.choices ?? [];
@@ -248,7 +282,7 @@ function startArena(root) {
             send.type = 'submit';
             send.dataset.send = '';
             form.append(send);
-        } else if (!host && !locked && state.mode === 'self') {
+        } else if (!host && !locked && state.mode === 'self' && !stageProgress) {
             const clearBtn = button('Bỏ chọn đáp án', 'clear', 'quiet sm arena-clear-btn');
             clearBtn.hidden = selected.length === 0;
             clearBtn.dataset.clearChoice = '';
@@ -270,6 +304,8 @@ function startArena(root) {
         renderKey = signature;
         board.replaceChildren();
         actions.replaceChildren();
+        root.dataset.phaseState = state.phase;
+        if (stageProgress) stageProgress.hidden = true;
 
         if (state.phase === 'finished') {
             setSaveBadge('');
@@ -334,6 +370,7 @@ function startArena(root) {
             if (host && state.mode === 'live') actions.append(button('Bảng xếp hạng', 'leaders'));
             if (host && state.analytics) actions.append(button('Phổ điểm & Tỉ lệ đúng từng câu', 'analytics'));
             if (state.retry) actions.append(button('Làm lại (' + (state.attemptLimit - state.attempt) + ' lượt còn lại)', 'retry', 'primary'));
+            if (stageDock) stageDock.hidden = stageProgress?.hidden && actions.childElementCount === 0;
             return;
         }
         if (state.phase === 'lobby') {
@@ -345,7 +382,7 @@ function startArena(root) {
             if (host && participantsPanel) actions.append(button('Học viên (' + state.members + ')', 'participants'));
             if (host && self && state.analytics) actions.append(button('Phổ điểm & Tỉ lệ đúng từng câu', 'analytics'));
         } else {
-            if (selfPaced && state.questions.length > 1) {
+            if (selfPaced && state.questions.length > 1 && !stageProgress) {
                 const progress = element('div', 'self-progress');
                 progress.dataset.selfProgress = '';
                 const label = element('span', 'self-progress-label', '');
@@ -375,6 +412,11 @@ function startArena(root) {
         } else if (selfPaced && state.phase === 'open') {
             const hasNext = questionIndex + 1 < state.questions.length;
             const answered = currentSelfChoices().length > 0;
+            if (stageProgress) {
+                const clearBtn = button('Bỏ chọn', 'clear', 'quiet sm');
+                clearBtn.hidden = !answered;
+                actions.append(clearBtn);
+            }
             if (questionIndex > 0) actions.append(button('Quay lại', 'previous-question'));
             if (hasNext) {
                 const nextBtn = button('Tiếp theo', 'next-question', 'primary');
@@ -386,6 +428,7 @@ function startArena(root) {
                 actions.append(submitBtn);
             }
         }
+        if (stageDock) stageDock.hidden = Boolean(stageProgress?.hidden) && actions.childElementCount === 0;
     }
 
     function drawStats() {
@@ -704,7 +747,8 @@ function startArena(root) {
         }
         if (action === 'clear') {
             if (secondsLeft() === 0 || busy) return;
-            const form = target.closest('form');
+            const form = target.closest('form') || board.querySelector('form[data-position]');
+            if (!form) return;
             form.querySelectorAll('input:checked').forEach((input) => { input.checked = false; });
             save(form);
             return;

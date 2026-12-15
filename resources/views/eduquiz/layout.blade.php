@@ -11,14 +11,16 @@
     <script defer src="{{ versioned_asset('assets/eduquiz/sweetalert2.all.min.js') }}"></script>
     <script type="module" src="{{ versioned_asset('assets/eduquiz/eduquiz.js') }}"></script>
 </head>
+@php
+    $staff = $staff ?? false;
+    $fullStage = $fullStage ?? false;
+    $instructor = $staff && \App\Services\EduQuiz\Access::instructor(auth()->user());
+@endphp
 <body
+    @if ($fullStage) class="is-full-stage" @endif
     @if (session('notice')) data-flash-notice="{{ session('notice') }}" @endif
     @if ($errors->any()) data-flash-error="{{ implode("\n", $errors->all()) }}" @endif
 >
-@php
-    $staff = $staff ?? false;
-    $instructor = $staff && \App\Services\EduQuiz\Access::instructor(auth()->user());
-@endphp
 <header class="site-header">
     <div class="page-width header-inner">
         <a class="brand" href="{{ route($staff ? 'eduquiz.staff.index' : 'eduquiz.join') }}">
@@ -44,7 +46,7 @@
     </div>
 </header>
 
-<main class="page-width {{ $staff ? 'staff' : '' }}" id="main">
+<main class="{{ $fullStage ? 'stage-main' : 'page-width' }} {{ $staff ? 'staff' : '' }}" id="main">
     @if ($staff)
         @php
             $navIcons = [

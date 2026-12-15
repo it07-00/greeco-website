@@ -4,7 +4,16 @@
 <header class="section-head">
     <div><a class="back" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">← Kết quả phiên thi</a><h1>{{ $attempt->participant->name }}</h1>
         <p class="muted">{{ $room->title }} · PIN {{ $room->pin }} · Lượt {{ $attempt->attempt }}</p></div>
-    <span class="status-badge">{{ $attempt->result ? $attempt->result->score.'/'.$attempt->result->total.' điểm' : 'Đang làm' }}</span>
+    <div class="actions">
+        <span class="status-badge">{{ $attempt->result ? $attempt->result->score.'/'.$attempt->result->total.' điểm' : 'Đang làm' }}</span>
+        <form method="post" action="{{ route('eduquiz.staff.results.delete', $attempt->id) }}"
+            data-confirm="Xóa vĩnh viễn kết quả lượt {{ $attempt->attempt }} của {{ $attempt->participant->name }}? Dữ liệu đã xóa sẽ không thể khôi phục.">
+            @csrf
+            @method('DELETE')
+            <input type="hidden" name="redirect_to" value="session">
+            <button class="button danger-outline sm" type="submit">Xóa kết quả</button>
+        </form>
+    </div>
 </header>
 <section class="card">
     <div class="participant-meta-grid">

@@ -904,6 +904,75 @@ class EduQuizTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $instructor->id]);
     }
 
+    public function test_deleting_results_single_bulk_and_filtered_all_respects_scope_and_cleans_orphan_participants(): void
+    {
+        $admin = User::factory()->create();
+        $instructor = User::factory()->create();
+        DB::table('eduquiz_instructors')->insert(['user_id' => $instructor->id]);
+
+        $adminRoom = $this->room($admin, 'self', ['title' => 'Phòng Admin', 'attempt_limit' => 2]);
+        $instRoom1 = $this->room($instructor, 'self', ['title' => 'Phòng GV 1']);
+        $instRoom2 = $this->room($instructor, 'self', ['title' => 'Phòng GV 2']);
+
+        // Admin room learner completes 2 attempts
+        $this->join($adminRoom, ['name' => 'Học viên 2 lượt', 'email' => 'two@example.test']);
+        $this->postJson(route('eduquiz.answer', $adminRoom->pin), ['position' => 0, 'choices' => [1]])->assertNoContent();
+        $this->postJson(route('eduquiz.submit', $adminRoom->pin))->assertNoContent();
+        $retryCookie = $this->postJson(route('eduquiz.retry', $adminRoom->pin))->assertNoContent()->getCookie('eduquiz_'.$adminRoom->pin);
+        $this->withCredentials()->withCookie('eduquiz_'.$adminRoom->pin, $retryCookie->getValue());
+        $this->postJson(route('eduquiz.submit', $adminRoom->pin))->assertNoContent();
+
+        $adminAttempts = Attempt::whereHas('participant', fn ($q) => $q->where('session_id', $adminRoom->id))
+            ->orderBy('attempt')
+            ->get();
+        $this->assertCount(2, $adminAttempts);
+
+        // Instructor room 1 has 2 learners, room 2 has 1 learner
+        $this->join($instRoom1, ['name' => 'HV GV1 A', 'email' => 'gv1a@example.test']);
+        $this->postJson(route('eduquiz.submit', $instRoom1->pin))->assertNoContent();
+        $this->withCookie('eduquiz_'.$instRoom1->pin, '');
+        $this->join($instRoom1, ['name' => 'HV GV1 B', 'email' => 'gv1b@example.test']);
+        $this->postJson(route('eduquiz.submit', $instRoom1->pin))->assertNoContent();
+        $this->join($instRoom2, ['name' => 'HV GV2', 'email' => 'gv2@example.test']);
+        $this->postJson(route('eduquiz.submit', $instRoom2->pin))->assertNoContent();
+
+        $inst1Attempts = Attempt::whereHas('participant', fn ($q) => $q->where('session_id', $instRoom1->id))->pluck('id')->all();
+        $inst2Attempt = Attempt::whereHas('participant', fn ($q) => $q->where('session_id', $instRoom2->id))->sole();
+
+        // Instructor cannot delete admin's attempt (403 on single, ignored on bulk)
+        $this->actingAs($instructor);
+        $this->delete(route('eduquiz.staff.results.delete', $adminAttempts[1]))->assertForbidden();
+        $this->delete(route('eduquiz.staff.results.bulk-delete'), [
+            'ids' => [$adminAttempts[0]->id, $inst1Attempts[0]],
+        ])->assertRedirect();
+        $this->assertDatabaseHas('eduquiz_session_participants', ['id' => $adminAttempts[0]->id]);
+        $this->assertDatabaseMissing('eduquiz_session_participants', ['id' => $inst1Attempts[0]]);
+        $this->assertDatabaseMissing('eduquiz_participants', ['email' => 'gv1a@example.test']);
+
+        // Filtered delete-all on instRoom1 leaves instRoom2 and adminRoom untouched
+        $this->delete(route('eduquiz.staff.results.delete-all', ['session' => $instRoom1->id]))->assertRedirect();
+        $this->assertDatabaseMissing('eduquiz_participants', ['session_id' => $instRoom1->id]);
+        $this->assertDatabaseHas('eduquiz_session_participants', ['id' => $inst2Attempt->id]);
+
+        // Unfiltered delete-all by instructor deletes remaining instructor results but NOT admin's
+        $this->delete(route('eduquiz.staff.results.delete-all'))->assertRedirect();
+        $this->assertDatabaseMissing('eduquiz_session_participants', ['id' => $inst2Attempt->id]);
+        $this->assertDatabaseHas('eduquiz_session_participants', ['id' => $adminAttempts[0]->id]);
+
+        // Admin deletes attempt 2 -> participant still exists because attempt 1 remains
+        $this->actingAs($admin);
+        $this->get(route('eduquiz.staff.results'))->assertOk()->assertSee('Xóa đã chọn')->assertSee('Xóa tất cả kết quả');
+        $this->delete(route('eduquiz.staff.results.delete', $adminAttempts[1]), ['redirect_to' => 'session'])
+            ->assertRedirect(route('eduquiz.staff.results', ['session' => $adminRoom->id]));
+        $this->assertDatabaseHas('eduquiz_participants', ['email' => 'two@example.test']);
+
+        // Deleting last remaining attempt removes orphan participant so learner email can re-register
+        $this->delete(route('eduquiz.staff.results.delete', $adminAttempts[0]))->assertRedirect();
+        $this->assertDatabaseMissing('eduquiz_participants', ['email' => 'two@example.test']);
+        $this->assertDatabaseCount('eduquiz_results', 0);
+        $this->assertDatabaseCount('eduquiz_answers', 0);
+    }
+
     private function question(string $prompt): Question
     {
         $this->post(route('eduquiz.staff.questions.save'), $this->questionData($prompt))->assertRedirect()->assertSessionHasNoErrors();

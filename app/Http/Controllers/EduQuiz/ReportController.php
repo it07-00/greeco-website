@@ -90,6 +90,140 @@ class ReportController
         return view('eduquiz.admin.attempt', compact('attempt', 'room'));
     }
 
+    public function delete(Request $request, Attempt $attempt)
+    {
+        $attempt->load('participant');
+        $room = Room::withTrashed()->findOrFail($attempt->participant->session_id);
+        Access::authorize($room, $request->user());
+
+        $deleteParticipant = $request->boolean('delete_participant');
+        $attemptIds = $deleteParticipant
+            ? DB::table('eduquiz_session_participants')
+                ->where('participant_id', $attempt->participant_id)
+                ->pluck('id')
+                ->map(fn ($id) => (int) $id)
+                ->all()
+            : [$attempt->id];
+
+        $this->purgeAttempts($attemptIds);
+
+        $message = $deleteParticipant
+            ? 'Đã xóa học viên và kết quả làm bài.'
+            : 'Đã xóa kết quả lượt làm bài.';
+
+        if ($request->input('redirect_to') === 'session') {
+            return redirect()->route('eduquiz.staff.results', ['session' => $room->id])->with('notice', $message);
+        }
+
+        return back()->with('notice', $message);
+    }
+
+    public function bulkDelete(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => 'Chọn ít nhất một kết quả để xóa.',
+        ]);
+
+        $scoped = DB::table('eduquiz_session_participants as a')
+            ->join('eduquiz_participants as p', 'p.id', '=', 'a.participant_id')
+            ->join('eduquiz_sessions as s', 's.id', '=', 'p.session_id')
+            ->whereIn('a.id', $data['ids']);
+
+        if (Access::instructor($request->user())) {
+            $scoped->where('s.owner_id', $request->user()->id);
+        }
+
+        if ($request->boolean('delete_participant')) {
+            $participantIds = $scoped->distinct()->pluck('p.id')->all();
+            $attemptIds = $participantIds
+                ? DB::table('eduquiz_session_participants')
+                    ->whereIn('participant_id', $participantIds)
+                    ->pluck('id')
+                    ->map(fn ($id) => (int) $id)
+                    ->all()
+                : [];
+        } else {
+            $attemptIds = $scoped->pluck('a.id')->map(fn ($id) => (int) $id)->all();
+        }
+
+        $count = $this->purgeAttempts($attemptIds);
+
+        return back()->with('notice', "Đã xóa {$count} kết quả đã chọn.");
+    }
+
+    public function deleteAll(Request $request)
+    {
+        $attemptIds = $this->query($request)
+            ->reorder()
+            ->pluck('a.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $count = $this->purgeAttempts($attemptIds);
+
+        return back()->with('notice', "Đã xóa {$count} kết quả làm bài.");
+    }
+
+    private function purgeAttempts(array $attemptIds): int
+    {
+        $ids = array_values(array_unique(array_map('intval', $attemptIds)));
+        if (! $ids) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($ids) {
+            $deleted = 0;
+
+            foreach (array_chunk($ids, 500) as $chunk) {
+                $participantIds = DB::table('eduquiz_session_participants')
+                    ->whereIn('id', $chunk)
+                    ->distinct()
+                    ->pluck('participant_id')
+                    ->all();
+
+                DB::table('eduquiz_answers')->whereIn('attempt_id', $chunk)->delete();
+                DB::table('eduquiz_results')->whereIn('attempt_id', $chunk)->delete();
+                $deleted += DB::table('eduquiz_session_participants')->whereIn('id', $chunk)->delete();
+
+                if (! $participantIds) {
+                    continue;
+                }
+
+                $orphans = DB::table('eduquiz_participants as p')
+                    ->whereIn('p.id', $participantIds)
+                    ->whereNotExists(function (Builder $sub) {
+                        $sub->selectRaw('1')
+                            ->from('eduquiz_session_participants as sp')
+                            ->whereColumn('sp.participant_id', 'p.id');
+                    })
+                    ->get(['p.id', 'p.session_id', 'p.email', 'p.phone']);
+
+                if ($orphans->isEmpty()) {
+                    continue;
+                }
+
+                foreach ($orphans as $orphan) {
+                    $contacts = array_values(array_filter([$orphan->email, $orphan->phone]));
+                    if ($contacts) {
+                        DB::table('eduquiz_invitations')
+                            ->where('session_id', $orphan->session_id)
+                            ->whereIn('contact', $contacts)
+                            ->update(['used_at' => null]);
+                    }
+                }
+
+                DB::table('eduquiz_participants')
+                    ->whereIn('id', $orphans->pluck('id')->all())
+                    ->delete();
+            }
+
+            return $deleted;
+        }, 3);
+    }
+
     public function export(Request $request, string $format)
     {
         $query = $this->query($request);

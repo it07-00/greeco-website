@@ -1,6 +1,10 @@
 @extends('eduquiz.layout', ['title' => $section === 'participants' ? 'Danh sách học viên' : 'Kết quả và thống kê', 'staff' => true])
 
 @section('content')
+@php
+    $filterParams = request()->only('q', 'session', 'course', 'from', 'to');
+    $hasFilter = collect($filterParams)->contains(fn ($value) => filled($value));
+@endphp
 <header class="section-head">
     <div class="room-head-brand">
         @if ($selectedRoom?->company_logo)
@@ -13,12 +17,20 @@
             @endif
         </div>
     </div>
-    @if ($section === 'results')
-        <div class="actions">
-            <a class="button quiet" href="{{ route('eduquiz.staff.results.export', ['format' => 'xlsx'] + request()->only('q', 'session', 'course', 'from', 'to')) }}">Xuất Excel</a>
-            <a class="button primary" href="{{ route('eduquiz.staff.results.export', ['format' => 'pdf'] + request()->only('q', 'session', 'course', 'from', 'to')) }}">Xuất PDF</a>
-        </div>
-    @endif
+    <div class="actions">
+        @if ($rows->total() > 0)
+            <form method="post" action="{{ route('eduquiz.staff.results.delete-all', $filterParams) }}"
+                data-confirm="{{ $hasFilter ? 'Xóa vĩnh viễn toàn bộ kết quả khớp bộ lọc hiện tại? Điểm số và bài làm đã xóa sẽ không thể khôi phục.' : 'Bạn có chắc muốn xóa vĩnh viễn tất cả kết quả làm bài trong phạm vi quản lý? Dữ liệu đã xóa sẽ không thể khôi phục.' }}">
+                @csrf
+                @method('DELETE')
+                <button class="button danger-outline" type="submit">{{ $hasFilter ? 'Xóa kết quả đang lọc' : 'Xóa tất cả kết quả' }}</button>
+            </form>
+        @endif
+        @if ($section === 'results')
+            <a class="button quiet" href="{{ route('eduquiz.staff.results.export', ['format' => 'xlsx'] + $filterParams) }}">Xuất Excel</a>
+            <a class="button primary" href="{{ route('eduquiz.staff.results.export', ['format' => 'pdf'] + $filterParams) }}">Xuất PDF</a>
+        @endif
+    </div>
 </header>
 <section class="card">
     <form class="stack" method="get">
@@ -213,40 +225,88 @@
     @endif
 @endif
 
-<section class="card table-scroll" tabindex="0" aria-label="Danh sách lượt làm bài">
-    <table>
-        <thead>
-            <tr>
-                <th>Học viên</th>
-                <th>Liên hệ</th>
-                <th>Chức vụ / Công ty</th>
-                <th>Bộ đề / Khóa đào tạo</th>
-                <th>PIN</th>
-                <th>Lượt</th>
-                <th>Điểm</th>
-                <th>Trạng thái</th>
-            </tr>
-        </thead>
-        <tbody>
-        @forelse ($rows as $row)
-            <tr>
-                <td><a href="{{ route('eduquiz.staff.results.detail', $row->id) }}">{{ $row->name }}</a></td>
-                <td>{{ $row->email ?? '' }} @if($row->email && $row->phone)<br>@endif {{ $row->phone ?? '' }}</td>
-                <td>
-                    @if ($row->job_title){{ $row->job_title }}@endif
-                    @if ($row->job_title && $row->company)<br>@endif
-                    @if ($row->company)<span class="muted small">{{ $row->company }}</span>@endif
-                    @if (! $row->job_title && ! $row->company)<span class="muted">—</span>@endif
-                </td>
-                <td>{{ $row->title }} @if($row->course_title)<br><span class="muted small">{{ $row->course_title }}</span>@endif</td>
-                <td>{{ $row->pin }}</td><td>{{ $row->attempt }}</td><td>{{ $row->finished_at ? $row->score.'/'.$row->total : '—' }}</td>
-                <td>{{ $row->finished_at ? 'Hoàn thành' : 'Đang làm' }}</td>
-            </tr>
-        @empty
-            <tr><td colspan="8">Chưa có lượt làm bài phù hợp.</td></tr>
-        @endforelse
-        </tbody>
-    </table>
+<section class="card results-table-card" aria-label="Danh sách lượt làm bài" data-bulk-scope="kết quả">
+    @if ($rows->isNotEmpty())
+        <div class="bulk-bar results-bulk-bar" data-bulk-bar>
+            <div class="bulk-bar-left">
+                <label class="checkbox bulk-select-all">
+                    <input type="checkbox" data-bulk-all>
+                    <span>Chọn tất cả trang này ({{ $rows->count() }})</span>
+                </label>
+                <span class="bulk-count-pill" data-bulk-count>Đã chọn 0</span>
+            </div>
+            <div class="bulk-bar-right">
+                <button type="button" class="button quiet sm" data-bulk-clear hidden>Bỏ chọn</button>
+                <form method="post" action="{{ route('eduquiz.staff.results.bulk-delete') }}" data-bulk-form
+                    data-confirm-template="{{ $section === 'participants' ? 'Xóa vĩnh viễn {count} học viên đã chọn cùng toàn bộ lượt làm bài và điểm số?' : 'Xóa vĩnh viễn {count} kết quả lượt làm bài đã chọn? Dữ liệu đã xóa sẽ không thể khôi phục.' }}">
+                    @csrf
+                    @method('DELETE')
+                    @if ($section === 'participants')
+                        <input type="hidden" name="delete_participant" value="1">
+                    @endif
+                    <div data-bulk-inputs></div>
+                    <button type="submit" class="button danger sm" data-bulk-submit disabled>Xóa đã chọn</button>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    <div class="table-scroll" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th class="table-check-col" aria-label="Chọn"></th>
+                    <th>Học viên</th>
+                    <th>Liên hệ</th>
+                    <th>Chức vụ / Công ty</th>
+                    <th>Bộ đề / Khóa đào tạo</th>
+                    <th>PIN</th>
+                    <th>Lượt</th>
+                    <th>Điểm</th>
+                    <th>Trạng thái</th>
+                    <th class="table-actions-col">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @forelse ($rows as $row)
+                <tr data-bulk-row>
+                    <td class="table-check-col">
+                        <input type="checkbox" class="record-check" value="{{ $row->id }}" data-bulk-item aria-label="Chọn kết quả {{ $row->name }}">
+                    </td>
+                    <td><a href="{{ route('eduquiz.staff.results.detail', $row->id) }}">{{ $row->name }}</a></td>
+                    <td>{{ $row->email ?? '' }} @if($row->email && $row->phone)<br>@endif {{ $row->phone ?? '' }}</td>
+                    <td>
+                        @if ($row->job_title){{ $row->job_title }}@endif
+                        @if ($row->job_title && $row->company)<br>@endif
+                        @if ($row->company)<span class="muted small">{{ $row->company }}</span>@endif
+                        @if (! $row->job_title && ! $row->company)<span class="muted">—</span>@endif
+                    </td>
+                    <td>{{ $row->title }} @if($row->course_title)<br><span class="muted small">{{ $row->course_title }}</span>@endif</td>
+                    <td>{{ $row->pin }}</td>
+                    <td>{{ $row->attempt }}</td>
+                    <td>{{ $row->finished_at ? $row->score.'/'.$row->total : '—' }}</td>
+                    <td>{{ $row->finished_at ? 'Hoàn thành' : 'Đang làm' }}</td>
+                    <td class="table-actions-col">
+                        <div class="table-row-actions">
+                            <a class="button quiet sm" href="{{ route('eduquiz.staff.results.detail', $row->id) }}">Chi tiết</a>
+                            <form method="post" action="{{ route('eduquiz.staff.results.delete', $row->id) }}"
+                                data-confirm="{{ $section === 'participants' ? 'Xóa vĩnh viễn học viên '.$row->name.' cùng toàn bộ kết quả trong phiên này?' : 'Xóa vĩnh viễn kết quả lượt '.$row->attempt.' của '.$row->name.'?' }}">
+                                @csrf
+                                @method('DELETE')
+                                @if ($section === 'participants')
+                                    <input type="hidden" name="delete_participant" value="1">
+                                @endif
+                                <button class="button danger-outline sm" type="submit">Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="10">Chưa có lượt làm bài phù hợp.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
     @include('eduquiz.admin.pagination', ['page' => $rows])
 </section>
 @endsection

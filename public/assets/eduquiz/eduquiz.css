@@ -927,6 +927,20 @@ details[open] > summary {
 }
 
 /* Tables */
+.results-table-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.results-bulk-bar {
+    margin: 14px 16px;
+}
+
+.results-table-card .pagination {
+    padding: 14px 20px;
+    margin-top: 0;
+}
+
 .table-scroll {
     overflow-x: auto;
     overflow-y: visible;
@@ -967,6 +981,27 @@ th {
 
 tbody tr:hover {
     background: #f8fafc;
+}
+
+tbody tr.is-selected,
+tbody tr.is-selected:hover {
+    background: #f0fdf9;
+}
+
+.table-check-col {
+    width: 44px;
+    padding-right: 4px;
+}
+
+.table-actions-col {
+    white-space: nowrap;
+    width: 1%;
+}
+
+.table-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .answer-review {

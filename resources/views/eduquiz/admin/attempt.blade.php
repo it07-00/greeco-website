@@ -21,7 +21,9 @@
         @endif
     </div>
     <ol class="answer-review">
-        @php($answers = $attempt->answers->keyBy('position'))
+        @php
+            $answers = $attempt->answers->keyBy('position');
+        @endphp
         @foreach ($room->questions as $position => $question)
             @php
                 $answer = $answers->get($position);

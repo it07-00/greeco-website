@@ -17,14 +17,47 @@ class StaffController
     {
         $user = $request->user();
         $rooms = Access::scope(Room::query(), $user);
+        $attemptsQuery = DB::table('eduquiz_session_participants as a')
+            ->join('eduquiz_participants as p', 'p.id', '=', 'a.participant_id')
+            ->join('eduquiz_sessions as s', 's.id', '=', 'p.session_id');
+
+        if (Access::instructor($user)) {
+            $attemptsQuery->where('s.owner_id', $user->id);
+        }
+
+        $totalRooms = (clone $rooms)->count();
+        $openRooms = (clone $rooms)->whereNull('finished_at')->count();
+        $totalAttempts = (clone $attemptsQuery)->count();
+        $completedAttempts = (clone $attemptsQuery)->whereNotNull('a.finished_at')->count();
 
         return view('eduquiz.admin.index', [
-            'counts' => [
-                'Câu hỏi' => Access::scope(Question::query(), $user)->count(),
-                'Bộ đề' => Access::scope(Quiz::query(), $user)->count(),
-                'Phiên đang mở' => (clone $rooms)->whereNull('finished_at')->count(),
+            'stats' => [
+                [
+                    'label' => 'Ngân hàng câu hỏi',
+                    'value' => Access::scope(Question::query(), $user)->count(),
+                    'sub' => 'Câu hỏi trắc nghiệm hiện có',
+                    'href' => route('eduquiz.staff.questions'),
+                ],
+                [
+                    'label' => 'Bộ đề thi',
+                    'value' => Access::scope(Quiz::query(), $user)->count(),
+                    'sub' => 'Đề thi đã biên soạn',
+                    'href' => route('eduquiz.staff.quizzes'),
+                ],
+                [
+                    'label' => 'Phiên đang mở',
+                    'value' => $openRooms,
+                    'sub' => 'Tổng cộng '.$totalRooms.' phiên đã tạo',
+                    'href' => route('eduquiz.staff.rooms'),
+                ],
+                [
+                    'label' => 'Lượt làm bài',
+                    'value' => $totalAttempts,
+                    'sub' => $completedAttempts.' lượt đã hoàn thành',
+                    'href' => route('eduquiz.staff.results'),
+                ],
             ],
-            'rooms' => $rooms->latest('id')->limit(5)->get(),
+            'rooms' => $rooms->withCount('participants')->latest('id')->limit(6)->get(),
         ]);
     }
 
@@ -32,14 +65,33 @@ class StaffController
     {
         abort_if(Access::instructor($request->user()), 403);
 
+        $instructors = DB::table('eduquiz_instructors')
+            ->join('users', 'users.id', '=', 'eduquiz_instructors.user_id')
+            ->orderBy('users.name')
+            ->select([
+                'users.id',
+                'users.name',
+                'users.email',
+                'questions_count' => DB::table('eduquiz_questions')
+                    ->selectRaw('count(*)')
+                    ->whereColumn('owner_id', 'users.id')
+                    ->whereNull('deleted_at'),
+                'quizzes_count' => DB::table('eduquiz_quizzes')
+                    ->selectRaw('count(*)')
+                    ->whereColumn('owner_id', 'users.id')
+                    ->whereNull('deleted_at'),
+                'rooms_count' => DB::table('eduquiz_sessions')
+                    ->selectRaw('count(*)')
+                    ->whereColumn('owner_id', 'users.id')
+                    ->whereNull('deleted_at'),
+            ])
+            ->get();
+
         return view('eduquiz.admin.settings', [
             'retentionDays' => $privacy->days(),
             'privacyAgreement' => $privacy->rawAgreement() ?? '',
             'defaultAgreement' => $privacy->defaultAgreement(),
-            'instructors' => DB::table('eduquiz_instructors')
-                ->join('users', 'users.id', '=', 'eduquiz_instructors.user_id')
-                ->orderBy('users.name')
-                ->get(['users.id', 'users.name', 'users.email']),
+            'instructors' => $instructors,
         ]);
     }
 

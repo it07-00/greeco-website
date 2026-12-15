@@ -14,10 +14,12 @@
 @php
     $staff = $staff ?? false;
     $fullStage = $fullStage ?? false;
-    $instructor = $staff && \App\Services\EduQuiz\Access::instructor(auth()->user());
+    $staffUser = $staff ? auth()->user() : null;
+    $instructor = $staff && \App\Services\EduQuiz\Access::instructor($staffUser);
+    $bodyClass = trim(($staff ? 'is-staff ' : '').($fullStage ? 'is-full-stage' : ''));
 @endphp
 <body
-    @if ($fullStage) class="is-full-stage" @endif
+    @if ($bodyClass !== '') class="{{ $bodyClass }}" @endif
     @if (session('notice')) data-flash-notice="{{ session('notice') }}" @endif
     @if ($errors->any()) data-flash-error="{{ implode("\n", $errors->all()) }}" @endif
 >
@@ -33,13 +35,22 @@
             </span>
         </a>
         @if ($staff)
-            <form method="post" action="{{ route($instructor ? 'filament.instructor.auth.logout' : 'filament.admin.auth.logout') }}">
-                @csrf
+            <div class="header-actions">
+                <a class="header-link" href="{{ route('eduquiz.join') }}" target="_blank" rel="noopener">Cổng học viên ↗</a>
                 @unless ($instructor)
                     <a class="header-link" href="{{ route('filament.admin.pages.dashboard') }}">GREECO Admin</a>
                 @endunless
-                <button class="button quiet" type="submit">Đăng xuất</button>
-            </form>
+                @if ($staffUser)
+                    <span class="staff-user-chip">
+                        <strong>{{ $staffUser->name }}</strong>
+                        <span class="staff-user-role">{{ $instructor ? 'Giảng viên' : 'Quản trị' }}</span>
+                    </span>
+                @endif
+                <form method="post" action="{{ route($instructor ? 'filament.instructor.auth.logout' : 'filament.admin.auth.logout') }}">
+                    @csrf
+                    <button class="button quiet sm" type="submit">Đăng xuất</button>
+                </form>
+            </div>
         @else
             <a class="header-link" href="{{ route('home') }}">← Về GREECO</a>
         @endif

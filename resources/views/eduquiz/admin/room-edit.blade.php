@@ -5,14 +5,14 @@
     <div>
         <a class="back" href="{{ route('eduquiz.staff.rooms.show', $room) }}">← Quay lại phòng thi</a>
         <h1>Điều chỉnh thông tin phòng thi</h1>
-        <p class="muted">
-            PIN <strong>{{ $room->pin }}</strong> ·
-            {{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm bài' }} ·
-            {{ count($room->questions) }} câu hỏi ·
-            {{ $participantsCount }} học viên đã tham gia
-        </p>
+        <div class="record-meta-row" style="margin-top: 8px;">
+            <span class="meta-chip">PIN {{ $room->pin }}</span>
+            <span class="meta-chip">{{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm bài' }}</span>
+            <span class="meta-chip">{{ count($room->questions) }} câu hỏi</span>
+            <span class="meta-chip">{{ $participantsCount }} học viên đã tham gia</span>
+        </div>
     </div>
-    <span class="status-badge">{{ $room->finished_at ? 'Đã kết thúc' : ($room->status === 'lobby' ? 'Phòng chờ' : 'Đang diễn ra') }}</span>
+    <span class="status-badge {{ $room->finished_at ? 'is-ended' : '' }}">{{ $room->finished_at ? 'Đã kết thúc' : ($room->status === 'lobby' ? 'Phòng chờ' : 'Đang diễn ra') }}</span>
 </header>
 
 @if ($room->finished_at)

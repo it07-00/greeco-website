@@ -26,10 +26,10 @@
     <section data-quiz-builder class="stack">
         <div class="card-header" style="margin-bottom: 0;">
             <div>
-                <h2>Chọn nhiều câu hỏi vào bộ đề</h2>
-                <p class="muted small">Tick chọn nhiều câu hỏi từ ngân hàng rồi thêm một lần, sau đó sắp xếp thứ tự bên dưới.</p>
+                <h2>Chọn câu hỏi từ ngân hàng</h2>
+                <p class="muted small">Đánh dấu các câu hỏi cần dùng rồi bấm Thêm vào đề, sau đó sắp xếp thứ tự bên dưới.</p>
             </div>
-            <span class="status-badge" data-selected-total>{{ count($selectedIds) }} câu trong đề</span>
+            <span class="pin-badge" data-selected-total>{{ count($selectedIds) }} câu trong đề</span>
         </div>
 
         @if ($questions->isEmpty())
@@ -74,7 +74,7 @@
                         <div class="actions">
                             <button class="button quiet sm" type="button" data-order="up">Lên</button>
                             <button class="button quiet sm" type="button" data-order="down">Xuống</button>
-                            <button class="button danger sm" type="button" data-order="remove">Bỏ</button>
+                            <button class="button danger-outline sm" type="button" data-order="remove">Bỏ</button>
                         </div>
                     </li>
                 @endif
@@ -82,6 +82,9 @@
         </ol>
     </section>
 
-    <div class="actions"><button class="button primary" type="submit">Lưu bộ đề</button></div>
+    <div class="actions">
+        <button class="button primary" type="submit">Lưu bộ đề</button>
+        <a class="button quiet" href="{{ route('eduquiz.staff.quizzes') }}">Hủy</a>
+    </div>
 </form>
 @endsection

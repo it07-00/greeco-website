@@ -12,7 +12,6 @@
 <section class="card" aria-labelledby="guide-steps">
     <div class="card-header">
         <h2>Các bước thực hiện</h2>
-        <span class="status-badge">5 bước chuẩn</span>
     </div>
     <ol class="guide-steps" id="guide-steps">
         <li class="guide-step">

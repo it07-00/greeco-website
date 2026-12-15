@@ -26,13 +26,15 @@
             @if (request('course'))
                 <input type="hidden" name="course" value="{{ request('course') }}">
             @endif
-            <label>Tìm kiếm bộ đề
+            <label class="toolbar-search-input">Tìm kiếm bộ đề
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Nhập tên bộ đề cần tìm..." maxlength="150">
             </label>
-            <button class="button quiet" type="submit">Tìm kiếm</button>
-            @if (request('q') || request('course'))
-                <a class="button quiet" href="{{ route('eduquiz.staff.quizzes') }}">Hiện tất cả</a>
-            @endif
+            <div class="toolbar-actions">
+                <button class="button primary" type="submit">Tìm kiếm</button>
+                @if (request('q') || request('course'))
+                    <a class="button quiet" href="{{ route('eduquiz.staff.quizzes') }}">Hiện tất cả</a>
+                @endif
+            </div>
         </form>
     </div>
 
@@ -63,12 +65,22 @@
             <li data-bulk-row>
                 <div class="record-main">
                     <input type="checkbox" class="record-check" value="{{ $quiz->id }}" data-bulk-item aria-label="Chọn bộ đề {{ $quiz->title }}">
-                    <div>
-                        <a href="{{ route('eduquiz.staff.quizzes.edit', $quiz) }}">{{ $quiz->title }}</a>
-                        <br><span class="muted small">{{ $quiz->questions_count }} câu · {{ $quiz->course?->title ?? 'Chưa gán khóa' }}</span>
+                    <div class="record-body">
+                        <a class="record-title" href="{{ route('eduquiz.staff.quizzes.edit', $quiz) }}">{{ $quiz->title }}</a>
+                        <div class="record-meta-row">
+                            <span class="meta-chip">{{ $quiz->questions_count }} câu hỏi</span>
+                            @if ($quiz->course)
+                                <span class="quiz-pill" title="{{ $quiz->course->title }}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-4 10 4-10 4Z"/><path d="M6 9v6c0 1.7 2.7 3 6 3s6-1.3 6-3V9"/></svg>
+                                    <span>{{ $quiz->course->title }}</span>
+                                </span>
+                            @else
+                                <span class="meta-chip is-unlinked">Chưa gán khóa đào tạo</span>
+                            @endif
+                        </div>
                     </div>
                 </div>
-                <div class="actions">
+                <div class="actions record-actions">
                     @if ($quiz->questions_count > 0)
                         <a class="button primary sm" href="{{ route('eduquiz.staff.rooms', ['quiz' => $quiz->id]) }}">Mở phòng thi</a>
                     @endif
@@ -81,7 +93,7 @@
                         data-confirm="Xóa bộ đề này? Ngân hàng câu hỏi, các phiên thi đã tạo và kết quả vẫn được giữ.">
                         @csrf
                         @method('DELETE')
-                        <button class="button danger sm" type="submit">Xóa bộ đề</button>
+                        <button class="button danger-outline sm" type="submit">Xóa bộ đề</button>
                     </form>
                 </div>
             </li>

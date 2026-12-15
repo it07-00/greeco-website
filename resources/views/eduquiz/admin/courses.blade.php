@@ -27,13 +27,15 @@
 <section class="card">
     <div class="toolbar-row">
         <form class="toolbar-search" method="get">
-            <label>Tìm kiếm khóa đào tạo
+            <label class="toolbar-search-input">Tìm kiếm khóa đào tạo
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Nhập tên khóa đào tạo cần tìm..." maxlength="150">
             </label>
-            <button class="button quiet" type="submit">Tìm kiếm</button>
-            @if (request('q'))
-                <a class="button quiet" href="{{ route('eduquiz.staff.courses') }}">Xóa lọc</a>
-            @endif
+            <div class="toolbar-actions">
+                <button class="button primary" type="submit">Tìm kiếm</button>
+                @if (request('q'))
+                    <a class="button quiet" href="{{ route('eduquiz.staff.courses') }}">Xóa lọc</a>
+                @endif
+            </div>
         </form>
     </div>
 
@@ -41,16 +43,21 @@
         @forelse ($courses as $course)
             <li class="course-item">
                 <div class="course-item-row">
-                    <div>
-                        <strong>{{ $course->title }}</strong>
-                        @unless ($course->is_active)
-                            <span class="company-pill">Nội bộ EduQuiz</span>
-                        @endunless
-                        @if ($course->description)
-                            <br><span class="muted small">{{ Str::limit($course->description, 140) }}</span>
-                        @endif
+                    <div class="record-body">
+                        <span class="record-title"><strong>{{ $course->title }}</strong></span>
+                        <div class="record-meta-row">
+                            <span class="meta-chip">{{ $course->quiz_count }} bộ đề</span>
+                            @if ($course->is_active)
+                                <span class="quiz-pill"><span>Khóa học công khai GREECO</span></span>
+                            @else
+                                <span class="meta-chip">Nội bộ EduQuiz</span>
+                            @endif
+                            @if ($course->description)
+                                <span class="muted small">{{ Str::limit($course->description, 120) }}</span>
+                            @endif
+                        </div>
                     </div>
-                    <div class="actions">
+                    <div class="actions record-actions">
                         <a class="button quiet sm" href="{{ route('eduquiz.staff.quizzes', ['course' => $course->id]) }}">{{ $course->quiz_count }} bộ đề</a>
                         <a class="button primary sm" href="{{ route('eduquiz.staff.quizzes.edit', ['course' => $course->id]) }}">+ Tạo bộ đề</a>
                         @unless ($course->is_active)
@@ -58,7 +65,7 @@
                                 data-confirm="Xóa khóa đào tạo nội bộ &quot;{{ $course->title }}&quot;? Các bộ đề và phòng thi đã tạo vẫn được giữ.">
                                 @csrf
                                 @method('DELETE')
-                                <button class="button danger sm" type="submit">Xóa</button>
+                                <button class="button danger-outline sm" type="submit">Xóa</button>
                             </form>
                         @endunless
                     </div>

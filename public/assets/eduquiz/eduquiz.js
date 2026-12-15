@@ -1063,16 +1063,41 @@ document.querySelectorAll('form[data-confirm]').forEach((form) => {
     });
 });
 document.querySelectorAll('[data-copy]').forEach((target) => {
+    const originalText = target.textContent;
     target.addEventListener('click', async () => {
         try {
-            await navigator.clipboard.writeText(target.dataset.copy);
-            target.textContent = 'Đã sao chép';
-            toast('Đã sao chép liên kết phòng thi.', 'success');
+            const value = target.dataset.copy;
+            await navigator.clipboard.writeText(value);
+            target.textContent = '✓ Đã sao chép';
+            toast(/^\d{8}$/.test(value) ? 'Đã sao chép mã PIN.' : 'Đã sao chép liên kết phòng thi.', 'success');
+            window.setTimeout(() => { target.textContent = originalText; }, 2200);
         } catch {
-            target.textContent = 'Hãy chọn và sao chép liên kết bên trên';
-            toast('Không thể tự động sao chép. Hãy chọn và sao chép liên kết.', 'warning');
+            toast('Không thể tự động sao chép. Hãy chọn và sao chép thủ công.', 'warning');
         }
     });
+});
+document.querySelectorAll('[data-fullscreen-toggle]').forEach((btn) => {
+    const shell = btn.closest('.arena-shell');
+    if (!shell) return;
+    const syncLabel = () => {
+        const active = document.fullscreenElement === shell || shell.classList.contains('is-projector');
+        btn.textContent = active ? 'Thoát trình chiếu' : 'Trình chiếu';
+    };
+    btn.addEventListener('click', async () => {
+        try {
+            if (document.fullscreenElement === shell) {
+                await document.exitFullscreen();
+            } else if (shell.requestFullscreen && !shell.classList.contains('is-projector')) {
+                await shell.requestFullscreen();
+            } else {
+                shell.classList.toggle('is-projector');
+            }
+        } catch {
+            shell.classList.toggle('is-projector');
+        }
+        syncLabel();
+    });
+    document.addEventListener('fullscreenchange', syncLabel);
 });
 
 if (document.body.dataset.flashNotice) {

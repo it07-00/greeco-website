@@ -32,6 +32,17 @@
         @endif
     </div>
 </header>
+
+<nav class="view-switch" aria-label="Chế độ xem báo cáo">
+    @if ($section === 'results')
+        <span aria-current="page">Kết quả & Thống kê</span>
+        <a href="{{ route('eduquiz.staff.participants', $filterParams) }}">Danh sách học viên</a>
+    @else
+        <a href="{{ route('eduquiz.staff.results', $filterParams) }}">Kết quả & Thống kê</a>
+        <span aria-current="page">Danh sách học viên</span>
+    @endif
+</nav>
+
 <section class="card">
     <form class="stack" method="get">
         <div class="field-grid three">
@@ -49,7 +60,13 @@
             <label>Ngày tạo phiên từ<input type="date" name="from" value="{{ request('from') }}"></label>
             <label>Đến ngày<input type="date" name="to" value="{{ request('to') }}"></label>
         </div>
-        <div class="actions"><button class="button primary">Áp dụng bộ lọc</button><span class="muted">{{ $rows->total() }} {{ $section === 'participants' ? 'học viên theo phiên' : 'lượt làm bài' }}</span></div>
+        <div class="actions">
+            <button class="button primary" type="submit">Áp dụng bộ lọc</button>
+            @if ($hasFilter)
+                <a class="button quiet" href="{{ route($section === 'participants' ? 'eduquiz.staff.participants' : 'eduquiz.staff.results') }}">Xóa bộ lọc</a>
+            @endif
+            <span class="muted">{{ $rows->total() }} {{ $section === 'participants' ? 'học viên theo phiên' : 'lượt làm bài' }}</span>
+        </div>
     </form>
 </section>
 
@@ -282,10 +299,20 @@
                         @if (! $row->job_title && ! $row->company)<span class="muted">—</span>@endif
                     </td>
                     <td>{{ $row->title }} @if($row->course_title)<br><span class="muted small">{{ $row->course_title }}</span>@endif</td>
-                    <td>{{ $row->pin }}</td>
+                    <td><span class="meta-chip">{{ $row->pin }}</span></td>
                     <td>{{ $row->attempt }}</td>
-                    <td>{{ $row->finished_at ? $row->score.'/'.$row->total : '—' }}</td>
-                    <td>{{ $row->finished_at ? 'Hoàn thành' : 'Đang làm' }}</td>
+                    <td>
+                        @if ($row->finished_at)
+                            <strong>{{ $row->score.'/'.$row->total }}</strong>
+                        @else
+                            <span class="muted">—</span>
+                        @endif
+                    </td>
+                    <td>
+                        <span class="review-status {{ $row->finished_at ? 'high' : 'muted' }}">
+                            {{ $row->finished_at ? 'Hoàn thành' : 'Đang làm' }}
+                        </span>
+                    </td>
                     <td class="table-actions-col">
                         <div class="table-row-actions">
                             <a class="button quiet sm" href="{{ route('eduquiz.staff.results.detail', $row->id) }}">Chi tiết</a>

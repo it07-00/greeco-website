@@ -81,27 +81,29 @@
 
     <div class="toolbar-row">
         <form class="toolbar-search" method="get">
-            <label>Tìm phòng thi
+            <label class="toolbar-search-input">Tìm phòng thi
                 <input type="search" name="q" value="{{ request('q') }}" placeholder="Tên phòng, mã PIN, công ty hoặc khóa..." maxlength="150">
             </label>
-            <label style="flex: 0 1 160px;">Hình thức
+            <label style="flex: 0 1 170px;">Hình thức
                 <select name="mode">
                     <option value="">Tất cả</option>
                     <option value="live" @selected(request('mode') === 'live')>Trực tiếp</option>
                     <option value="self" @selected(request('mode') === 'self')>Tự làm</option>
                 </select>
             </label>
-            <label style="flex: 0 1 160px;">Trạng thái
+            <label style="flex: 0 1 170px;">Trạng thái
                 <select name="status">
                     <option value="">Tất cả</option>
                     <option value="open" @selected(request('status') === 'open')>Đang mở</option>
                     <option value="finished" @selected(request('status') === 'finished')>Đã kết thúc</option>
                 </select>
             </label>
-            <button class="button quiet" type="submit">Lọc</button>
-            @if (request()->hasAny(['q', 'mode', 'status']) && (request('q') || request('mode') || request('status')))
-                <a class="button quiet" href="{{ route('eduquiz.staff.rooms') }}">Xóa lọc</a>
-            @endif
+            <div class="toolbar-actions">
+                <button class="button primary" type="submit">Lọc</button>
+                @if (request()->hasAny(['q', 'mode', 'status']) && (request('q') || request('mode') || request('status')))
+                    <a class="button quiet" href="{{ route('eduquiz.staff.rooms') }}">Xóa lọc</a>
+                @endif
+            </div>
         </form>
     </div>
 
@@ -136,24 +138,27 @@
                         @if ($room->company_logo)
                             <img class="room-list-logo" src="{{ route('eduquiz.staff.rooms.logo', $room) }}" alt="Logo {{ $room->company_name ?: 'doanh nghiệp' }}">
                         @endif
-                        <div>
-                            <a href="{{ route('eduquiz.staff.rooms.show', $room) }}">{{ $room->title }}</a>
-                            @if ($room->company_name)
-                                <span class="company-pill">{{ $room->company_name }}</span>
-                            @endif
-                            <br>
-                            <span class="muted small">
-                                PIN {{ $room->pin }}
-                                · {{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm ('.max(1, (int) round($room->duration_seconds / 60)).'p · '.$room->attempt_limit.' lượt)' }}
-                                · {{ count($room->questions) }} câu
-                                · {{ $room->participants_count ?? 0 }} học viên
-                                @if ($room->course_title) · {{ $room->course_title }}@endif
-                            </span>
+                        <div class="record-body">
+                            <a class="record-title" href="{{ route('eduquiz.staff.rooms.show', $room) }}">{{ $room->title }}</a>
+                            <div class="record-meta-row">
+                                <span class="meta-chip">PIN {{ $room->pin }}</span>
+                                <span class="meta-chip">{{ $room->mode === 'live' ? 'Trực tiếp' : 'Tự làm ('.max(1, (int) round($room->duration_seconds / 60)).'p · '.$room->attempt_limit.' lượt)' }}</span>
+                                <span class="meta-chip">{{ count($room->questions) }} câu</span>
+                                <span class="meta-chip">{{ $room->participants_count ?? 0 }} học viên</span>
+                                @if ($room->company_name)
+                                    <span class="quiz-pill" title="{{ $room->company_name }}"><span>{{ $room->company_name }}</span></span>
+                                @endif
+                                @if ($room->course_title)
+                                    <span class="meta-chip">{{ Str::limit($room->course_title, 45) }}</span>
+                                @endif
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="actions">
-                    <span class="status-badge">{{ $room->finished_at ? 'Đã kết thúc' : 'Đang mở' }}</span>
+                <div class="actions record-actions">
+                    <span class="status-badge {{ $room->finished_at ? 'is-ended' : '' }}">{{ $room->finished_at ? 'Đã kết thúc' : 'Đang mở' }}</span>
+                    <button type="button" class="button quiet sm" data-copy="{{ route('eduquiz.room', $room->pin) }}">Sao chép link</button>
+                    <a class="button quiet sm" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">Kết quả</a>
                     <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Chỉnh sửa</a>
                     <form method="post" action="{{ route('eduquiz.staff.rooms.copy', $room) }}">
                         @csrf
@@ -163,7 +168,7 @@
                         data-confirm="Xóa phòng thi này? PIN và liên kết sẽ hết hiệu lực. Bài làm được chốt từ các đáp án đã lưu và vẫn xem được trong báo cáo.">
                         @csrf
                         @method('DELETE')
-                        <button class="button danger sm" type="submit">Xóa phòng thi</button>
+                        <button class="button danger-outline sm" type="submit">Xóa phòng thi</button>
                     </form>
                 </div>
             </li>

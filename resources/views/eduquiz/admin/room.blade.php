@@ -12,6 +12,7 @@
             </div>
             <div class="actions arena-head-right">
                 <span class="pin-badge">PIN {{ $room->pin }}</span>
+                <button class="button quiet sm" type="button" data-fullscreen-toggle>Trình chiếu</button>
                 <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Chỉnh sửa thông tin</a>
                 <form method="post" action="{{ route('eduquiz.staff.rooms.copy', $room) }}">
                     @csrf
@@ -65,10 +66,11 @@
             <img class="qr" src="{{ route('eduquiz.staff.rooms.qr', $room) }}" width="148" height="148" alt="Mã QR tham gia phòng {{ $room->pin }}">
             <div class="stack" style="gap: 8px;">
                 <p class="pin">{{ $room->pin }}</p>
-                <p class="muted small">Quét mã QR hoặc nhập PIN tại trang EduQuiz.</p>
+                <p class="muted small">Học viên quét mã QR hoặc mở liên kết bên dưới để vào làm bài.</p>
                 <a href="{{ $joinUrl }}" class="break-link small">{{ $joinUrl }}</a>
                 <div class="actions">
-                    <button type="button" class="button quiet" data-copy="{{ $joinUrl }}">Sao chép liên kết</button>
+                    <button type="button" class="button primary sm" data-copy="{{ $joinUrl }}">Sao chép liên kết</button>
+                    <button type="button" class="button quiet sm" data-copy="{{ $room->pin }}">Sao chép PIN</button>
                 </div>
             </div>
         </div>
@@ -107,7 +109,7 @@
                                         data-confirm="Thu hồi mã mời của {{ $inv->contact }}?">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="button danger sm" type="submit">Thu hồi</button>
+                                        <button class="button danger-outline sm" type="submit">Thu hồi</button>
                                     </form>
                                 @endif
                             </div>
@@ -120,17 +122,20 @@
     <section class="card stack">
         <div class="card-header" style="margin-bottom: 0;">
             <h2>Quản lý & Báo cáo phiên thi</h2>
+            <span class="pin-badge">{{ $participantsCount }} học viên</span>
         </div>
-        <p class="muted">Điều chỉnh thông tin hiển thị, theo dõi lượt tham gia, đáp án từng câu, phổ điểm và tỉ lệ đúng từng câu.</p>
+        <p class="muted">Điều chỉnh thông tin hiển thị, theo dõi lượt tham gia, đáp án từng câu, phổ điểm và xuất báo cáo Excel / PDF riêng cho phiên này.</p>
         <div class="actions">
-            <a class="button quiet" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Điều chỉnh thông tin phòng</a>
-            <a class="button quiet" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">Xem kết quả & thống kê</a>
+            <a class="button primary sm" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">Xem kết quả & thống kê</a>
+            <a class="button quiet sm" href="{{ route('eduquiz.staff.results.export', ['format' => 'xlsx', 'session' => $room->id]) }}">Xuất Excel</a>
+            <a class="button quiet sm" href="{{ route('eduquiz.staff.results.export', ['format' => 'pdf', 'session' => $room->id]) }}">Xuất PDF</a>
+            <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Điều chỉnh phòng</a>
         </div>
         @if (!\App\Services\EduQuiz\Access::instructor(auth()->user()) && $room->finished_at && !$room->anonymized_at)
             <form method="post" class="invite" action="{{ route('eduquiz.staff.rooms.anonymize', $room) }}"
                 data-confirm="Xóa họ tên, thông tin liên hệ, chức vụ, công ty, mã mời và quyền truy cập của học viên trong phiên này? Điểm và đáp án sẽ được giữ ở dạng ẩn danh.">
                 @csrf
-                <button class="button danger">Ẩn danh học viên</button>
+                <button class="button danger-outline sm" type="submit">Ẩn danh học viên</button>
             </form>
         @elseif ($room->anonymized_at)
             <p class="muted small">Thông tin định danh học viên đã được ẩn danh.</p>

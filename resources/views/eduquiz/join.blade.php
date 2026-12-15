@@ -17,7 +17,6 @@
                 @endif
             </div>
         @endif
-        <p class="eyebrow">{{ $room?->mode === 'self' ? 'BÀI KIỂM TRA TỰ LÀM' : 'GREECO EDUQUIZ' }}</p>
         <h1>Bài kiểm tra</h1>
         @if ($room)
             <p class="muted">{{ $room->title }} @if($room->course_title) · {{ $room->course_title }} @endif</p>

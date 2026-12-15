@@ -35,7 +35,7 @@ class StaffController
         return view('eduquiz.admin.settings', [
             'retentionDays' => $privacy->days(),
             'privacyAgreement' => $privacy->rawAgreement() ?? '',
-            'defaultAgreement' => $privacy->agreement(),
+            'defaultAgreement' => $privacy->defaultAgreement(),
             'instructors' => DB::table('eduquiz_instructors')
                 ->join('users', 'users.id', '=', 'eduquiz_instructors.user_id')
                 ->orderBy('users.name')

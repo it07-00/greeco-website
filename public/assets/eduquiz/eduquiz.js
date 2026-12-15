@@ -180,8 +180,10 @@ function startArena(root) {
         if (seconds !== null && seconds !== undefined && ['open', 'paused'].includes(state.phase)) {
             time = 'Còn ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
         }
-        if (timer.textContent !== time) timer.textContent = time;
-        timer.toggleAttribute('data-urgent', Boolean(seconds !== null && seconds <= 10 && state.phase === 'open'));
+        if (timer) {
+            if (timer.textContent !== time) timer.textContent = time;
+            timer.toggleAttribute('data-urgent', Boolean(seconds !== null && seconds <= 10 && state.phase === 'open'));
+        }
         if (state.phase === 'open' && !host) {
             board.querySelectorAll('[data-choice], [data-send]').forEach((node) => {
                 node.disabled = seconds === 0 || busy || node.dataset.locked === 'true';
@@ -545,10 +547,12 @@ function startArena(root) {
         }
         deadline = state.deadline ? (started + performance.now()) / 2 + Date.parse(state.deadline) - Date.parse(state.now) : null;
         phase.textContent = phases[state.phase] ?? state.phase;
-        meta.hidden = false;
-        count.textContent = state.members + ' học viên' + (host && state.questions.length
-            ? ' · ' + state.answered + ' đã trả lời'
-            : host && state.completed !== null ? ' · ' + state.completed + ' lượt đã nộp' : '');
+        if (meta) meta.hidden = false;
+        if (count) {
+            count.textContent = state.members + ' học viên' + (host && state.questions.length
+                ? ' · ' + state.answered + ' đã trả lời'
+                : host && state.completed !== null ? ' · ' + state.completed + ' lượt đã nộp' : '');
+        }
         if (disconnected) message('Đã kết nối lại.');
         disconnected = false;
 
@@ -591,7 +595,7 @@ function startArena(root) {
                 serial++;
                 state = undefined;
                 pending.clear();
-                meta.hidden = true;
+                if (meta) meta.hidden = true;
                 phase.textContent = 'Đã đóng';
                 board.replaceChildren(placeholder('Phòng thi không còn khả dụng', 'Mã PIN và liên kết của phòng này không còn sử dụng được.'));
                 actions.replaceChildren();

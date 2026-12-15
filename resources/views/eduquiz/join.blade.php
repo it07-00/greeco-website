@@ -45,20 +45,22 @@
                 <div class="contact-fieldset-head">
                     <span class="contact-fieldset-title">Thông tin liên hệ <span class="req-mark" aria-hidden="true">*</span></span>
                 </div>
-                <p class="field-hint">Nhập email hoặc số điện thoại (hoặc cả hai) để hệ thống ghi nhận kết quả làm bài.</p>
+                <p class="field-hint">Vui lòng nhập đầy đủ email và số điện thoại để hệ thống ghi nhận kết quả làm bài.</p>
                 <div class="field-grid">
-                    <label>Email
-                        <input type="email" name="email" value="{{ old('email') }}" placeholder="hocvien@example.com" autocomplete="email" maxlength="254">
+                    <label>
+                        <span>Email <span class="req-mark" aria-hidden="true">*</span></span>
+                        <input type="email" name="email" value="{{ old('email') }}" placeholder="hocvien@example.com" autocomplete="email" maxlength="254" required>
                     </label>
-                    <label>Số điện thoại
-                        <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="09xx xxx xxx" autocomplete="tel" maxlength="40">
+                    <label>
+                        <span>Số điện thoại <span class="req-mark" aria-hidden="true">*</span></span>
+                        <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="09xx xxx xxx" autocomplete="tel" maxlength="40" required>
                     </label>
                 </div>
             </fieldset>
 
             <label>
-                <span>Chức vụ</span>
-                <input type="text" name="job_title" value="{{ old('job_title') }}" placeholder="VD: Chuyên viên ESG, Quản lý..." autocomplete="organization-title" maxlength="150">
+                <span>Chức vụ <span class="req-mark" aria-hidden="true">*</span></span>
+                <input type="text" name="job_title" value="{{ old('job_title') }}" placeholder="VD: Chuyên viên ESG, Quản lý..." autocomplete="organization-title" maxlength="150" required>
             </label>
 
             @if ($room?->requires_invite)

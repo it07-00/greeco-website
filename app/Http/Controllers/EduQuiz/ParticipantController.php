@@ -35,17 +35,19 @@ class ParticipantController
         $data = $request->validate([
             'pin' => ['required', 'digits:8'],
             'name' => ['required', 'string', 'max:150'],
-            'email' => ['required_without:phone', 'nullable', 'email', 'max:254'],
-            'phone' => ['required_without:email', 'nullable', 'string', 'max:40'],
-            'job_title' => ['nullable', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:254'],
+            'phone' => ['required', 'string', 'max:40'],
+            'job_title' => ['required', 'string', 'max:150'],
             'company' => ['nullable', 'string', 'max:150'],
             'invite' => ['nullable', 'string', 'max:64'],
             'consent' => ['accepted'],
         ], [
             'pin.digits' => 'Mã phòng gồm 8 chữ số.',
             'name.required' => 'Nhập họ và tên.',
-            'email.required_without' => 'Nhập email hoặc số điện thoại.',
-            'phone.required_without' => 'Nhập email hoặc số điện thoại.',
+            'email.required' => 'Nhập email.',
+            'email.email' => 'Nhập địa chỉ email hợp lệ.',
+            'phone.required' => 'Nhập số điện thoại.',
+            'job_title.required' => 'Nhập chức vụ.',
             'consent.accepted' => 'Vui lòng đồng ý với thỏa thuận chia sẻ dữ liệu cá nhân.',
         ]);
 

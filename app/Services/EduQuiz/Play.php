@@ -47,13 +47,14 @@ class Play
             }
 
             if ($room->requires_invite) {
+                $contacts = array_values(array_filter([$email, $phone]));
                 $invitation = DB::table('eduquiz_invitations')->where('session_id', $room->id)
                     ->where('token_hash', hash('sha256', $data['invite'] ?? ''))
-                    ->where('contact', $email ?? $phone)
+                    ->whereIn('contact', $contacts)
                     ->whereNull('used_at')->first();
 
-                if (! $invitation || ($email && $phone)) {
-                    throw ValidationException::withMessages(['invite' => 'Mã mời cần khớp với đúng một email hoặc số điện thoại được mời.']);
+                if (! $invitation) {
+                    throw ValidationException::withMessages(['invite' => 'Mã mời không khớp với email hoặc số điện thoại được mời.']);
                 }
 
                 DB::table('eduquiz_invitations')->where('id', $invitation->id)->update(['used_at' => now()]);

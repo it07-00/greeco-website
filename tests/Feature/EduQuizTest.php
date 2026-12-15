@@ -22,6 +22,8 @@ class EduQuizTest extends TestCase
 {
     use RefreshDatabase;
 
+    private int $joinSequence = 0;
+
     public function test_admin_can_build_a_quiz_and_publish_a_room_with_a_frozen_question_snapshot(): void
     {
         $admin = User::factory()->create();
@@ -223,12 +225,19 @@ class EduQuizTest extends TestCase
     public function test_contact_normalization_prevents_duplicate_participation_without_restoring_unverified_access(): void
     {
         $room = $this->room(User::factory()->create());
-        $this->post(route('eduquiz.join.store'), $this->joinData($room, ['email' => null, 'phone' => '0917 297 338']))->assertRedirect();
+        $this->post(route('eduquiz.join.store'), $this->joinData($room, ['email' => '', 'phone' => '', 'job_title' => '']))
+            ->assertSessionHasErrors(['email', 'phone', 'job_title']);
+        $this->post(route('eduquiz.join.store'), $this->joinData($room, ['email' => 'one@example.test', 'phone' => '0917 297 338']))->assertRedirect();
         $this->assertDatabaseHas('eduquiz_participants', ['phone' => '+84917297338']);
-        $this->post(route('eduquiz.join.store'), $this->joinData($room, ['phone' => '+84 917 297 338']))
+        $this->post(route('eduquiz.join.store'), $this->joinData($room, ['email' => 'two@example.test', 'phone' => '+84 917 297 338']))
             ->assertSessionHasErrors('email')->assertCookieMissing('eduquiz_'.$room->pin);
         $this->getJson(route('eduquiz.state', $room->pin))->assertForbidden();
         $this->assertDatabaseCount('eduquiz_participants', 1);
+
+        $agreement = app(Privacy::class)->defaultAgreement();
+        $this->assertStringContainsString('Họ và tên, email, số điện thoại, chức vụ', $agreement);
+        $this->assertStringNotContainsString('Thời hạn lưu giữ và bảo mật', $agreement);
+        $this->assertStringNotContainsString('Quyền của học viên', $agreement);
     }
 
     public function test_self_paced_attempts_autosave_and_finalize_after_timeout_with_a_limited_retry(): void
@@ -1004,7 +1013,17 @@ class EduQuizTest extends TestCase
 
     private function joinData(Room $room, array $extra): array
     {
-        return [...['name' => 'Học viên', 'email' => 'vien@example.test', 'pin' => $room->pin, 'consent' => '1'], ...$extra];
+        $seq = ++$this->joinSequence;
+        $phone = '091'.str_pad((string) (1000000 + $seq), 7, '0', STR_PAD_LEFT);
+
+        return [...[
+            'name' => 'Học viên',
+            'email' => 'vien@example.test',
+            'phone' => $phone,
+            'job_title' => 'Chuyên viên',
+            'pin' => $room->pin,
+            'consent' => '1',
+        ], ...$extra];
     }
 
     private function join(Room $room, array $extra = []): string

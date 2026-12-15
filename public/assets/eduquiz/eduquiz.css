@@ -1918,8 +1918,9 @@ label.option:has(input:checked) .option-key {
 }
 
 .partner-logo-greeco {
-    width: 52px;
-    height: 52px;
+    height: 76px;
+    width: auto;
+    max-width: 150px;
     object-fit: contain;
 }
 
@@ -1932,13 +1933,25 @@ label.option:has(input:checked) .option-key {
 
 .partner-logo-company {
     height: 64px;
-    max-width: 220px;
+    max-width: 200px;
     width: auto;
     object-fit: contain;
     border: none;
     border-radius: 0;
     box-shadow: none;
     background: transparent;
+}
+
+@media (max-width: 480px) {
+    .partner-logo-greeco {
+        height: 62px;
+        max-width: 120px;
+    }
+
+    .partner-logo-company {
+        height: 52px;
+        max-width: 150px;
+    }
 }
 
 .partner-label {

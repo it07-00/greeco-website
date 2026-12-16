@@ -37,6 +37,7 @@ class PostPublicationTest extends TestCase
             'slug' => 'huong-dan-esg',
             'content' => '<h2>Giới thiệu</h2><p>Môi trường &amp; xã hội.</p>',
             'is_published' => true,
+            'auto_translate_en' => false,
         ])->call('create')->assertHasNoFormErrors();
 
         $post = Post::sole();
@@ -111,18 +112,20 @@ class PostPublicationTest extends TestCase
         $this->assertSame('Bài tiếng Việt', Post::published()->sole()->title);
     }
 
-    public function test_switch_is_off_by_default(): void
+    public function test_publish_and_auto_translate_switches_are_on_by_default(): void
     {
         $this->actingAs(User::factory()->create());
-        $this->mock(GeminiTranslator::class)->shouldNotReceive('translateFields');
+        $this->mock(GeminiTranslator::class)->shouldReceive('translateFields')->once()
+            ->andReturnUsing(fn (array $fields) => array_fill_keys(array_keys($fields), 'Translated'));
 
         Livewire::test(CreatePost::class)->fillForm([
-            'title' => 'Không dịch',
-            'slug' => 'khong-dich',
-            'is_published' => true,
+            'title' => 'Bài viết mặc định',
+            'slug' => 'bai-viet-mac-dinh',
         ])->call('create')->assertHasNoFormErrors();
 
-        $this->assertFalse(Post::sole()->auto_translate_en);
+        $post = Post::sole();
+        $this->assertTrue($post->is_published);
+        $this->assertTrue($post->auto_translate_en);
     }
 
     public function test_publication_fills_only_missing_english_fields_and_keeps_the_switch(): void

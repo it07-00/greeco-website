@@ -239,14 +239,14 @@ class PostForm
                     ->default(true),
                 Toggle::make('is_published')
                     ->label('Đã xuất bản')
-                    ->default(false),
+                    ->default(true),
                 DateTimePicker::make('published_at')
                     ->label('Ngày xuất bản')
                     ->default(now()),
                 Toggle::make('auto_translate_en')
                     ->label('Tự dịch sang tiếng Anh khi đăng bài')
                     ->helperText('Khi lưu bài đã xuất bản hoặc hẹn giờ, Gemini chỉ dịch các trường còn trống trong bản tiếng Anh. Tệp PDF không được dịch.')
-                    ->default(false),
+                    ->default(true),
             ]);
     }
 

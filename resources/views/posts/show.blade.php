@@ -1,12 +1,12 @@
 @php
     $seoTitle = $post->meta_title ?: $post->title . ' | ' . config('app.name');
-    $seoDescription = $post->meta_description ?: ($post->excerpt ?: Str::limit(strip_tags($post->content), 160));
+    $seoDescription = $post->meta_description ?: ($post->excerpt ?: Str::limit(trim(strip_tags(preg_replace('/<[^>]*>/', ' ', $post->content ?? ''))), 160) ?: $post->title);
     $canonical = $post->canonical_url ?: website_route('slug.show', $post->slug);
     $ogImage = $post->og_image
         ? asset('storage/' . $post->og_image)
-        : ($post->thumbnail ? asset('storage/' . $post->thumbnail) : asset('assets/images/og-default.jpg'));
+        : ($post->thumbnail ? asset('storage/' . $post->thumbnail) : (setting('og_image') ? asset('storage/' . setting('og_image')) : asset('assets/images/og-default.jpg')));
     $seoType = 'article';
-    $seoPublishedTime = $post->published_at?->toIso8601String();
+    $seoPublishedTime = ($post->published_at ?? $post->created_at)?->toIso8601String();
     $seoModifiedTime = $post->updated_at?->toIso8601String();
     $seoSection = $post->category?->name;
     $seoTags = $post->tags ?? [];
@@ -44,7 +44,7 @@
         :description="$seoDescription"
         :url="$canonical"
         :image="$ogImage"
-        :publishDate="$post->published_at?->toIso8601String()"
+        :publishDate="$seoPublishedTime"
         :modifiedDate="$post->updated_at?->toIso8601String()"
         :section="$post->category?->name"
         :tags="$post->tags ?? []"
@@ -153,7 +153,7 @@
                                     </div>
                                 </div>
                             @else
-                                {!! $post->content !!}
+                                {!! preg_replace('~<(/?)h1(?=[\s>])~i', '<$1h2', $post->content ?? '') !!}
                             @endif
                         </div>
 

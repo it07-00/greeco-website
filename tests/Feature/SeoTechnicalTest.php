@@ -6,6 +6,7 @@ use App\Models\Course;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -310,7 +311,9 @@ class SeoTechnicalTest extends TestCase
             ->getContent();
 
         $this->assertSame(1, preg_match_all('/<h1\b/i', $content));
-        $this->assertStringContainsString('<span class="greeco-news-cat-pill mb-3">'.e($category->name).'</span>', $content);
+        $this->assertStringContainsString('<h1 class="greeco-bc-title">'.e($post->title).'</h1>', $content);
+        $this->assertStringContainsString('href="'.e(website_route('posts.index', ['category' => $category->slug])).'" class="greeco-bc-cat-pill"', $content);
+        $this->assertMatchesRegularExpression('~class="greeco-bc-cat-pill">\s*'.preg_quote(e($category->name), '~').'\s*</a>~u', $content);
     }
 
     public function test_post_detail_meta_uses_compact_items_without_pipe_separator(): void
@@ -336,8 +339,8 @@ class SeoTechnicalTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('class="post-detail-meta greeco-article-meta"', $content);
-        $this->assertStringContainsString('class="post-detail-meta__item"', $content);
+        $this->assertStringContainsString('class="greeco-bc-meta-bar"', $content);
+        $this->assertSame(2, substr_count($content, 'class="greeco-bc-meta-item"'));
         $this->assertStringContainsString('datetime="2026-06-15"', $content);
         $this->assertStringNotContainsString('<span class="mx-2">|</span>', $content);
     }
@@ -349,7 +352,7 @@ class SeoTechnicalTest extends TestCase
             ->getContent();
 
         $expectedOgImage = setting('og_image')
-            ? asset('storage/' . setting('og_image'))
+            ? asset('storage/'.setting('og_image'))
             : asset('assets/images/og-default.jpg');
 
         $this->assertStringContainsString('<meta property="og:image" content="'.$expectedOgImage.'">', $content);
@@ -358,11 +361,11 @@ class SeoTechnicalTest extends TestCase
 
     public function test_custom_site_og_image_setting_is_rendered(): void
     {
-        \App\Models\Setting::query()->updateOrCreate(
+        Setting::query()->updateOrCreate(
             ['key' => 'og_image'],
             ['value' => 'settings/custom-og.jpg', 'type' => 'image', 'group' => 'seo']
         );
-        \App\Models\Setting::clearCache();
+        Setting::clearCache();
 
         $content = $this->get(route('home'))
             ->assertOk()

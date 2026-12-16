@@ -32,7 +32,17 @@ class SitemapController extends Controller
             ->published()
             ->where('is_indexable', true)
             ->latest('published_at')
-            ->get();
+            ->get(['slug', 'canonical_url', 'updated_at'])
+            ->filter(function (Post $post): bool {
+                if (blank($post->canonical_url)) {
+                    return true;
+                }
+
+                $local = route('slug.show', $post->slug);
+
+                return preg_replace('~^http://~', 'https://', $post->canonical_url)
+                    === preg_replace('~^http://~', 'https://', $local);
+            });
 
         $projects = Project::query()
             ->where('is_active', true)

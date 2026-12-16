@@ -50,7 +50,7 @@ class PostsTable
                     ->alignEnd()
                     ->visibleFrom('lg')
                     ->sortable(),
-                ContentTranslations::statusColumn('Post')->label('Bản dịch EN')->visibleFrom('xl')->toggleable(),
+                ContentTranslations::statusColumn('Post')->visibleFrom('xl')->toggleable(),
                 TextColumn::make('category.name')
                     ->label('Danh mục')
                     ->searchable()

@@ -6,7 +6,6 @@ use App\Filament\Resources\Contacts\ContactResource;
 use App\Filament\Resources\CourseRegistrations\CourseRegistrationResource;
 use App\Filament\Resources\Courses\CourseResource;
 use App\Filament\Resources\Posts\PostResource;
-use App\Filament\Resources\Projects\ProjectResource;
 use App\Filament\Resources\Services\ServiceResource;
 use App\Models\Contact;
 use App\Models\Course;
@@ -33,7 +32,7 @@ class StatsOverview extends StatsOverviewWidget
 
     protected static bool $isLazy = false;
 
-    protected ?string $heading = 'Tổng quan hệ thống & Lưu lượng website';
+    protected ?string $heading = 'Hoạt động website';
 
     protected function getColumns(): int|array
     {

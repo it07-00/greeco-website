@@ -13,6 +13,17 @@ class EditPost extends EditRecord
 {
     protected static string $resource = PostResource::class;
 
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        foreach (Post::automaticSeo($data) as $field => $suggestion) {
+            if (Post::usesGeneratedSeo($data, $field, $suggestion)) {
+                $data[$field] = null;
+            }
+        }
+
+        return $data;
+    }
+
     protected function afterSave(): void
     {
         if (PostResource::translateMissingFields($this->getRecord())) {

@@ -82,6 +82,41 @@ class Post extends Model
         );
     }
 
+    public static function automaticSeo(array $data): array
+    {
+        $title = $data['title'] ?? null;
+        $content = ($data['content_type'] ?? 'text') === 'pdf' ? null : ($data['content'] ?? null);
+
+        return [
+            'meta_title' => PostForm::suggestMetaTitle($title),
+            'meta_description' => PostForm::suggestMetaDescription($data['excerpt'] ?? null, $content) ?: $title,
+            'meta_keywords' => PostForm::suggestMetaKeywords($data['tags'] ?? [], $title),
+            'og_image' => $data['thumbnail'] ?? null,
+        ];
+    }
+
+    public static function usesGeneratedSeo(array $data, string $field, ?string $suggestion): bool
+    {
+        $value = $data[$field] ?? null;
+        if (blank($value) || $value === $suggestion) {
+            return true;
+        }
+
+        // Older posts joined adjacent HTML blocks before shortening the text.
+        if ($field === 'meta_description' && blank($data['excerpt'] ?? null)) {
+            $legacy = strip_tags((string) ($data['content'] ?? ''));
+            $legacy = trim(preg_replace('/\s+/u', ' ', html_entity_decode($legacy, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+            return $value === rtrim(mb_substr($legacy, 0, 155));
+        }
+
+        if ($field === 'meta_title') {
+            return $value === rtrim(mb_substr((string) ($data['title'] ?? ''), 0, 51)).' | GREECO';
+        }
+
+        return false;
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Post $post) {
@@ -89,20 +124,18 @@ class Post extends Model
                 $post->slug = Str::slug($post->title);
             }
 
-            if (blank($post->meta_title) && filled($post->title)) {
-                $post->meta_title = PostForm::suggestMetaTitle($post->title);
+            $original = $post->getOriginal();
+            $previous = self::automaticSeo($original);
+            foreach (self::automaticSeo($post->attributesToArray()) as $field => $value) {
+                // A value matching the previous suggestion still follows its source.
+                if (blank($post->$field) || (! $post->isDirty($field) && self::usesGeneratedSeo($original, $field, $previous[$field]))) {
+                    $post->$field = $value;
+                }
             }
 
-            if (blank($post->meta_description)) {
-                $post->meta_description = PostForm::suggestMetaDescription($post->excerpt, $post->content);
-            }
-
-            if (blank($post->meta_keywords)) {
-                $post->meta_keywords = PostForm::suggestMetaKeywords($post->tags, $post->title);
-            }
-
-            if (blank($post->og_image) && filled($post->thumbnail)) {
-                $post->og_image = $post->thumbnail;
+            if ($post->exists && $post->isDirty('slug') && ! $post->isDirty('canonical_url')
+                && $post->canonical_url === PostForm::suggestCanonicalUrl($original['slug'] ?? null)) {
+                $post->canonical_url = null;
             }
         });
     }

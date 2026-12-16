@@ -54,16 +54,12 @@ class PostForm
                     ->required()
                     ->maxLength(191)
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state): void {
+                    ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state, ?Post $record): void {
                         $oldSlug = Str::slug($old ?? '');
                         $currentSlug = $get('slug');
 
-                        if (blank($currentSlug) || $currentSlug === $oldSlug) {
+                        if (blank($currentSlug) || (! $record?->is_published && $currentSlug === $oldSlug)) {
                             $set('slug', Str::slug($state ?? ''));
-                        }
-
-                        if (blank($get('meta_title'))) {
-                            $set('meta_title', self::suggestMetaTitle($state));
                         }
                     }),
                 PublicSlug::configure(TextInput::make('slug'), Post::class)
@@ -81,21 +77,11 @@ class PostForm
                     ->label('Mô tả ngắn/Trích dẫn')
                     ->maxLength(191)
                     ->rows(3)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
-                        if (blank($get('meta_description'))) {
-                            $set('meta_description', self::suggestMetaDescription($state, $get('content')));
-                        }
-                    }),
+                    ->live(onBlur: true),
                 TagsInput::make('tags')
                     ->label('Thẻ (Tags)')
                     ->placeholder('Nhập tag và ấn Enter')
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, $state): void {
-                        if (blank($get('meta_keywords'))) {
-                            $set('meta_keywords', self::suggestMetaKeywords($state, $get('title')));
-                        }
-                    })
                     ->columnSpanFull(),
             ]);
     }
@@ -135,11 +121,6 @@ class PostForm
                     ->helperText('Dùng H2 cho các ý chính, H3-H4 cho ý con. Không dùng H1 trong nội dung vì tiêu đề bài viết đã là H1.')
                     ->visible(fn (Get $get) => $get('content_type') === 'text')
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
-                        if (blank($get('meta_description'))) {
-                            $set('meta_description', self::suggestMetaDescription($get('excerpt'), $state));
-                        }
-                    })
                     ->columnSpan(['xl' => 3]),
                 View::make('filament.posts.outline')
                     ->visible(fn (Get $get) => $get('content_type') === 'text'),
@@ -156,19 +137,14 @@ class PostForm
                     1440,
                 )
                     ->disk('public')
-                    ->directory('posts')
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
-                        if (blank($get('og_image'))) {
-                            $set('og_image', $state);
-                        }
-                    }),
+                    ->directory('posts'),
                 OptimizedImageUpload::configure(
                     FileUpload::make('og_image')->label('Ảnh chia sẻ Facebook/Zalo'),
                     1600,
                     900,
                 )
                     ->disk('public')
+                    ->helperText('Để trống để dùng ảnh đại diện. Nếu bài chưa có ảnh, hệ thống dùng ảnh mặc định của website.')
                     ->directory('seo/og-images'),
             ]);
     }
@@ -177,21 +153,28 @@ class PostForm
     {
         return Tab::make('SEO')
             ->schema([
+                View::make('filament.posts.seo-preview')
+                    ->viewData(fn (Get $get): array => [
+                        'title' => $get('meta_title') ?: self::suggestMetaTitle($get('title')),
+                        'description' => $get('meta_description') ?: self::formDescription($get),
+                        'url' => $get('canonical_url') ?: self::suggestCanonicalUrl($get('slug')),
+                        'indexable' => $get('is_indexable'),
+                        'hasImage' => filled($get('thumbnail')) || filled($get('og_image')),
+                    ])->columnSpanFull(),
                 Actions::make([
                     Action::make('generatePostSeo')
-                        ->label('Tạo gợi ý SEO')
+                        ->label('Tạo lại từ nội dung')->requiresConfirmation()
+                        ->modalDescription('Thay thế tiêu đề SEO, mô tả và từ khóa hiện tại bằng gợi ý từ bài viết?')
                         ->icon(Heroicon::OutlinedSparkles)
                         ->color('success')
                         ->button()
                         ->outlined()
                         ->action(function (Get $schemaGet, Set $schemaSet): void {
                             $title = $schemaGet('title');
-                            $slug = $schemaGet('slug') ?: Str::slug($title ?? '');
 
                             $schemaSet('meta_title', self::suggestMetaTitle($title));
-                            $schemaSet('meta_description', self::suggestMetaDescription($schemaGet('excerpt'), $schemaGet('content')));
+                            $schemaSet('meta_description', self::formDescription($schemaGet));
                             $schemaSet('meta_keywords', self::suggestMetaKeywords($schemaGet('tags'), $title));
-                            $schemaSet('canonical_url', self::suggestCanonicalUrl($slug));
                         }),
                     Action::make('fillCanonicalUrl')
                         ->label('Điền canonical')
@@ -207,27 +190,28 @@ class PostForm
                 ])
                     ->columnSpanFull(),
                 TextInput::make('meta_title')
-                    ->label('Meta Title')
+                    ->label('Tiêu đề SEO')
                     ->placeholder(fn (Get $get): ?string => self::suggestMetaTitle($get('title')))
-                    ->helperText(fn (?string $state): string => self::seoLengthHint($state, 45, 60))
+                    ->helperText(fn (Get $get, ?string $state): string => self::seoLengthHint($state ?: self::suggestMetaTitle($get('title')), 45, 60))
                     ->live(onBlur: true)
                     ->maxLength(191),
                 Textarea::make('meta_description')
-                    ->label('Meta Description')
-                    ->placeholder(fn (Get $get): ?string => self::suggestMetaDescription($get('excerpt'), $get('content')))
-                    ->helperText(fn (?string $state): string => self::seoLengthHint($state, 120, 155))
+                    ->label('Mô tả tìm kiếm')
+                    ->placeholder(fn (Get $get): ?string => self::formDescription($get))
+                    ->helperText(fn (Get $get, ?string $state): string => self::seoLengthHint($state ?: self::formDescription($get), 120, 155))
                     ->live(onBlur: true)
                     ->rows(3),
                 TextInput::make('meta_keywords')
-                    ->label('Meta Keywords')
+                    ->label('Từ khóa quản trị')
                     ->placeholder(fn (Get $get): ?string => self::suggestMetaKeywords($get('tags'), $get('title')))
-                    ->helperText('Meta keywords không còn là yếu tố xếp hạng chính; nên đồng bộ với Tags để quản trị nội dung.')
+                    ->helperText('Dùng để quản lý nội dung. Mặc định lấy từ thẻ bài viết.')
                     ->maxLength(191),
                 TextInput::make('canonical_url')
                     ->label('Canonical URL')
                     ->placeholder(fn (Get $get): ?string => self::suggestCanonicalUrl($get('slug') ?: Str::slug($get('title') ?? '')))
                     ->helperText('Chỉ nhập khi muốn canonical sang URL khác. Để trống sẽ dùng URL bài viết hiện tại.')
-                    ->rules(['nullable', 'url'])
+                    ->live(onBlur: true)
+                    ->rules(['nullable', 'url:http,https'])
                     ->maxLength(191),
             ]);
     }
@@ -240,7 +224,7 @@ class PostForm
                     ->label('Nổi bật')
                     ->default(false),
                 Toggle::make('is_indexable')
-                    ->label('Cho Google index')
+                    ->label('Cho phép lập chỉ mục tìm kiếm')->live()
                     ->default(true),
                 Toggle::make('is_published')
                     ->label('Đã xuất bản')
@@ -293,7 +277,7 @@ class PostForm
 
     public static function suggestMetaTitle(?string $title): ?string
     {
-        $title = self::cleanSeoText($title);
+        $title = preg_replace('/\s*[|–-]\s*GREECO$/iu', '', self::cleanSeoText($title));
 
         if (blank($title)) {
             return null;
@@ -302,12 +286,28 @@ class PostForm
         $suffix = ' | GREECO';
         $maxBaseLength = 60 - mb_strlen($suffix);
 
-        return self::limitSeoText($title, $maxBaseLength).$suffix;
+        // Preserve the topic even if the search result may truncate the title.
+        return mb_strlen($title) > $maxBaseLength ? self::limitSeoText($title, 191) : $title.$suffix;
     }
 
-    public static function suggestMetaDescription(?string $excerpt, ?string $content = null): ?string
+    private static function formDescription(Get $get): ?string
     {
-        $source = self::cleanSeoText($excerpt) ?: self::cleanSeoText(strip_tags((string) $content));
+        return self::suggestMetaDescription($get('excerpt'), $get('content_type') === 'pdf' ? null : $get('content'))
+            ?: $get('title');
+    }
+
+    public static function suggestMetaDescription(?string $excerpt, mixed $content = null): ?string
+    {
+        $source = self::cleanSeoText(strip_tags((string) $excerpt));
+        if (blank($source)) {
+            $html = ContentTranslations::richContentToHtml($content);
+            $html = preg_replace('~<(script|style)\b[^>]*>.*?</\1>~is', '', $html);
+            $body = preg_replace('~<h[1-6]\b[^>]*>.*?</h[1-6]>~is', ' ', $html);
+            if (blank(self::cleanSeoText(strip_tags($body)))) {
+                $body = $html;
+            }
+            $source = self::cleanSeoText(strip_tags(preg_replace('~</?(?:p|div|br|li|h[1-6]|td|tr)\b[^>]*>~i', ' ', $body)));
+        }
 
         if (blank($source)) {
             return null;
@@ -332,7 +332,7 @@ class PostForm
             ->unique(fn ($keyword) => Str::lower($keyword))
             ->take(8);
 
-        return $keywords->isEmpty() ? null : $keywords->implode(', ');
+        return $keywords->isEmpty() ? null : self::limitSeoText($keywords->implode(', '), 191);
     }
 
     public static function suggestCanonicalUrl(?string $slug): ?string
@@ -355,7 +355,7 @@ class PostForm
             default => 'tốt',
         };
 
-        return "{$length} ký tự. Khuyến nghị {$min}-{$max} ký tự; trạng thái: {$status}.";
+        return "{$length} ký tự. Khuyến nghị {$min}-{$max} ký tự. Đánh giá {$status}.";
     }
 
     private static function cleanSeoText(?string $value): string
@@ -370,6 +370,11 @@ class PostForm
             return $value;
         }
 
-        return rtrim(Str::limit($value, $limit, ''));
+        $prefix = mb_substr($value, 0, $limit);
+        if (mb_substr($value, $limit, 1) !== ' ' && mb_strrpos($prefix, ' ') > $limit * 0.7) {
+            $prefix = mb_substr($prefix, 0, mb_strrpos($prefix, ' '));
+        }
+
+        return rtrim($prefix, ' ,:-');
     }
 }

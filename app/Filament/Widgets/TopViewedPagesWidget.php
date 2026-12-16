@@ -3,26 +3,45 @@
 namespace App\Filament\Widgets;
 
 use App\Models\WebsitePageView;
-use Filament\Widgets\Widget;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Computed;
 
-class TopViewedPagesWidget extends Widget
+class TopViewedPagesWidget extends TableWidget
 {
+    use HasAnalyticsPeriod;
+
     protected static ?int $sort = 3;
 
     protected static bool $isLazy = false;
 
     protected int|string|array $columnSpan = 'full';
 
-    protected string $view = 'filament.widgets.top-viewed-pages-widget';
-
-    public string $period = 'today';
-
-    public function setPeriod(string $period): void
+    public function table(Table $table): Table
     {
-        if (in_array($period, ['today', 'week', 'month', 'all'], true)) {
-            $this->period = $period;
-        }
+        return $table
+            ->heading('Top trang nhiều lượt xem nhất')
+            ->description(function (): string {
+                $stats = $this->analytics;
+
+                return number_format($stats['total_views']).' lượt xem · '.number_format($stats['unique_visitors'])." khách duy nhất · Máy tính {$stats['desktop_percent']}% · Di động {$stats['mobile_percent']}% · Tiếng Anh {$stats['en_views']} lượt";
+            })
+            ->headerActions($this->periodActions())
+            ->records(fn () => $this->analytics['pages'])
+            ->paginated(false)->stackedOnMobile()
+            ->emptyStateHeading('Chưa có lượt xem trong khoảng thời gian này')
+            ->columns([
+                TextColumn::make('rank')->label('#')->rowIndex(),
+                TextColumn::make('title')->label('Trang')->wrap()
+                    ->description(fn (array $record) => $record['path'])
+                    ->url(fn (array $record) => $record['url'])->openUrlInNewTab(),
+                TextColumn::make('views')->label('Lượt xem')->numeric(),
+                TextColumn::make('visitors')->label('Khách duy nhất')->numeric(),
+                TextColumn::make('en_views')->label('Bản EN')->numeric(),
+                TextColumn::make('percent')->label('Tỷ trọng')->suffix('%')->badge(),
+            ]);
     }
 
     /**
@@ -35,7 +54,8 @@ class TopViewedPagesWidget extends Widget
      *     pages: list<array{path: string, title: string, views: int, visitors: int, percent: int, en_views: int, url: string}>
      * }
      */
-    public function getAnalytics(): array
+    #[Computed]
+    public function analytics(): array
     {
         $baseQuery = $this->applyPeriodFilter(WebsitePageView::query());
 

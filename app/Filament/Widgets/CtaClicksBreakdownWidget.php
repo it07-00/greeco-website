@@ -3,26 +3,43 @@
 namespace App\Filament\Widgets;
 
 use App\Models\WebsiteCtaClick;
-use Filament\Widgets\Widget;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Computed;
 
-class CtaClicksBreakdownWidget extends Widget
+class CtaClicksBreakdownWidget extends TableWidget
 {
+    use HasAnalyticsPeriod;
+
     protected static ?int $sort = 4;
 
     protected static bool $isLazy = false;
 
     protected int|string|array $columnSpan = 'full';
 
-    protected string $view = 'filament.widgets.cta-clicks-breakdown-widget';
-
-    public string $period = 'today';
-
-    public function setPeriod(string $period): void
+    public function table(Table $table): Table
     {
-        if (in_array($period, ['today', 'week', 'month', 'all'], true)) {
-            $this->period = $period;
-        }
+        return $table
+            ->heading('Thống kê lượt nhấn nút Call-to-Action (CTA)')
+            ->description(function (): string {
+                $stats = $this->analytics;
+                $summary = collect($stats['by_type'])->map(fn ($item) => "{$item['label']} {$item['count']} ({$item['percent']}%)");
+
+                return number_format($stats['total_clicks']).' lượt nhấn · '.$summary->implode(' · ');
+            })
+            ->headerActions($this->periodActions())
+            ->records(fn () => $this->analytics['recent'])
+            ->paginated(false)->stackedOnMobile()
+            ->emptyStateHeading('Chưa có lượt nhấn trong khoảng thời gian này')
+            ->columns([
+                TextColumn::make('type_label')->label('Nút vừa nhấn')->wrap()
+                    ->description(fn (array $record) => $record['label']),
+                TextColumn::make('source_path')->label('Trang nguồn')->wrap(),
+                TextColumn::make('device')->label('Thiết bị'),
+                TextColumn::make('time')->label('Thời gian'),
+            ]);
     }
 
     /**
@@ -33,7 +50,8 @@ class CtaClicksBreakdownWidget extends Widget
      *     recent: list<array{label: string, type_label: string, source_path: string, device: string, time: string}>
      * }
      */
-    public function getCtaStats(): array
+    #[Computed]
+    public function analytics(): array
     {
         $baseQuery = $this->applyPeriodFilter(WebsiteCtaClick::query());
         $totalClicks = (clone $baseQuery)->count();

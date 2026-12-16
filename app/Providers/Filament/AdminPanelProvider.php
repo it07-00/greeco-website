@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Widgets\ActivityChartWidget;
 use App\Filament\Widgets\ContentPerformanceWidget;
+use App\Filament\Widgets\CoursePerformanceWidget;
 use App\Filament\Widgets\CtaClicksBreakdownWidget;
 use App\Filament\Widgets\DetailedActivityBreakdownWidget;
 use App\Filament\Widgets\LatestContactsWidget;
@@ -73,6 +74,7 @@ class AdminPanelProvider extends PanelProvider
                 LatestCourseRegistrationsWidget::class,
                 LatestContactsWidget::class,
                 ContentPerformanceWidget::class,
+                CoursePerformanceWidget::class,
                 TranslationCoverageWidget::class,
             ])
             ->middleware([

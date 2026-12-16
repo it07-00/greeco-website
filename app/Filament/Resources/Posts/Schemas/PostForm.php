@@ -23,7 +23,6 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
@@ -90,7 +89,7 @@ class PostForm
 
     private static function contentTab(): Tab
     {
-        return Tab::make('Nội dung')->columns(['xl' => 4])
+        return Tab::make('Nội dung')
             ->schema([
                 Select::make('content_type')
                     ->label('Hình thức thể hiện nội dung')
@@ -123,9 +122,7 @@ class PostForm
                     ->helperText('Dùng H2 cho các ý chính, H3-H4 cho ý con. Không dùng H1 trong nội dung vì tiêu đề bài viết đã là H1.')
                     ->visible(fn (Get $get) => $get('content_type') === 'text')
                     ->live(onBlur: true)
-                    ->columnSpan(['xl' => 3]),
-                View::make('filament.posts.outline')
-                    ->visible(fn (Get $get) => $get('content_type') === 'text'),
+                    ->columnSpanFull(),
             ]);
     }
 

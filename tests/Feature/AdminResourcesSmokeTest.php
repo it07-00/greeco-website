@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Widgets\ContentPerformanceWidget;
+use App\Filament\Widgets\CoursePerformanceWidget;
 use App\Filament\Widgets\LatestContactsWidget;
 use App\Filament\Widgets\LatestCourseRegistrationsWidget;
 use App\Filament\Widgets\TranslationCoverageWidget;
@@ -115,7 +116,10 @@ class AdminResourcesSmokeTest extends TestCase
         Livewire::test(ContentPerformanceWidget::class)
             ->assertSuccessful()
             ->assertSee('Xu hướng Tín chỉ Carbon 2026')
-            ->assertSee('420 xem')
+            ->assertSee('420 xem');
+
+        Livewire::test(CoursePerformanceWidget::class)
+            ->assertSuccessful()
             ->assertSee('Đào tạo Kiểm kê Khí nhà kính ISO 14064');
 
         Livewire::test(TranslationCoverageWidget::class)

@@ -28,17 +28,40 @@ use App\Models\Setting;
 use App\Models\TeamMember;
 use App\Services\GeminiTranslator;
 use App\Support\ContentTranslations;
-use Filament\Widgets\Widget;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Filament\Widgets\TableWidget;
+use Livewire\Attributes\Computed;
 
-class TranslationCoverageWidget extends Widget
+class TranslationCoverageWidget extends TableWidget
 {
-    protected static ?int $sort = 10;
+    protected static ?int $sort = 11;
 
     protected static bool $isLazy = false;
 
     protected int|string|array $columnSpan = 'full';
 
-    protected string $view = 'filament.widgets.translation-coverage-widget';
+    public function table(Table $table): Table
+    {
+        return $table
+            ->heading('Tiến độ Song ngữ Việt / Anh (AI Gemini)')
+            ->description(function (): string {
+                $stats = $this->coverage;
+
+                return "Hoàn thiện {$stats['translated_records']}/{$stats['total_records']} bản ghi ({$stats['overall_percent']}%) · Gemini AI · {$stats['api_keys_count']} khóa API · {$stats['active_model']}";
+            })
+            ->records(fn () => $this->coverage['modules'])
+            ->paginated(false)->stackedOnMobile()
+            ->recordUrl(fn (array $record) => $record['url'])
+            ->columns([
+                TextColumn::make('label')->label('Nội dung')->wrap(),
+                TextColumn::make('total')->label('Tổng số')->numeric(),
+                TextColumn::make('translated')->label('Đủ tiếng Anh')->numeric(),
+                TextColumn::make('partial')->label('Dịch một phần')->numeric(),
+                TextColumn::make('percent')->label('Hoàn thiện')->suffix('%')->badge()
+                    ->color(fn ($state) => $state == 100 ? 'success' : 'warning'),
+            ]);
+    }
 
     /**
      * @return array{
@@ -50,7 +73,8 @@ class TranslationCoverageWidget extends Widget
      *     modules: list<array{label: string, translated: int, partial: int, total: int, percent: int, url: string}>
      * }
      */
-    public function getCoverage(): array
+    #[Computed]
+    public function coverage(): array
     {
         $definitions = [
             ['label' => 'Khóa học', 'model' => 'Course', 'class' => Course::class, 'url' => CourseResource::getUrl('index')],

@@ -11,6 +11,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
@@ -75,8 +76,11 @@ class SettingsTable
                     ->label('Giá trị')
                     ->limit(50)
                     ->searchable()
-                    ->html()
-                    ->state(fn ($record) => $record->type === 'image' && $record->value ? '<img src="'.asset('storage/'.$record->value).'" style="max-height: 35px; max-width: 100px; border-radius: 4px; object-fit: cover;"/>' : e($record->value)),
+                    ->state(fn (Setting $record) => $record->type === 'image' ? null : $record->value),
+                ImageColumn::make('preview')
+                    ->label('Ảnh')
+                    ->disk('public')
+                    ->state(fn (Setting $record) => $record->type === 'image' ? $record->value : null),
                 TextColumn::make('type')
                     ->label('Kiểu')
                     ->searchable(),

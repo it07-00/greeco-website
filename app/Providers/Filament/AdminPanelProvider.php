@@ -2,7 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\InitialsAvatar;
 use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Widgets\ActivityChartWidget;
 use App\Filament\Widgets\ContentPerformanceWidget;
@@ -16,7 +15,6 @@ use App\Filament\Widgets\TranslationCoverageWidget;
 use App\Filament\Widgets\WebsiteTrafficChartWidget;
 use App\Models\EduQuiz\Room;
 use Filament\Facades\Filament;
-use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -25,8 +23,6 @@ use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Support\Colors\Color;
-use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
@@ -48,14 +44,11 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->profile()
             ->brandName('GREECO Admin')
-            ->defaultAvatarProvider(InitialsAvatar::class)
             ->favicon(asset('assets/images/logo-emblem-cropped.png'))
-            ->font('Be Vietnam Pro', provider: LocalFontProvider::class)
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.admin-head'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => '<meta name="robots" content="noindex, nofollow">')
             ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
             ->globalSearchFieldKeyBindingSuffix()
             ->unsavedChangesAlerts()
-            ->sidebarWidth('17.5rem')
             ->sidebarCollapsibleOnDesktop()
             ->navigationItems([
                 NavigationItem::make('Quản lý trắc nghiệm')
@@ -66,9 +59,6 @@ class AdminPanelProvider extends PanelProvider
 
                         return $open > 0 ? (string) $open : null;
                     }, color: 'success'),
-            ])
-            ->colors([
-                'primary' => Color::Emerald,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -126,9 +116,5 @@ class AdminPanelProvider extends PanelProvider
             }
         });
 
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::HEAD_END,
-            fn (): string => '<link rel="stylesheet" href="'.asset('assets/fonts/fontawesome6/css/all.min.css').'">',
-        );
     }
 }

@@ -16,7 +16,9 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
@@ -88,7 +90,7 @@ class PostForm
 
     private static function contentTab(): Tab
     {
-        return Tab::make('Nội dung')->columns(['xl' => 4])->extraAttributes(['class' => 'post-workspace'])
+        return Tab::make('Nội dung')->columns(['xl' => 4])
             ->schema([
                 Select::make('content_type')
                     ->label('Hình thức thể hiện nội dung')
@@ -153,14 +155,27 @@ class PostForm
     {
         return Tab::make('SEO')
             ->schema([
-                View::make('filament.posts.seo-preview')
-                    ->viewData(fn (Get $get): array => [
-                        'title' => $get('meta_title') ?: self::suggestMetaTitle($get('title')),
-                        'description' => $get('meta_description') ?: self::formDescription($get),
-                        'url' => $get('canonical_url') ?: self::suggestCanonicalUrl($get('slug')),
-                        'indexable' => $get('is_indexable'),
-                        'hasImage' => filled($get('thumbnail')) || filled($get('og_image')),
-                    ])->columnSpanFull(),
+                Section::make('Xem trước kết quả tìm kiếm')
+                    ->description('Để trống các trường SEO để tự cập nhật khi lưu. Nội dung nhập riêng được giữ lại.')
+                    ->schema([
+                        TextEntry::make('seo_preview')
+                            ->hiddenLabel()
+                            ->state(fn (Get $get) => $get('meta_title') ?: self::suggestMetaTitle($get('title')))
+                            ->placeholder('Nhập tiêu đề bài viết')
+                            ->color('primary')
+                            ->weight('bold')
+                            ->description(fn (Get $get) => $get('canonical_url') ?: self::suggestCanonicalUrl($get('slug')), position: 'above')
+                            ->helperText(fn (Get $get) => $get('meta_description') ?: self::formDescription($get) ?: 'Thêm trích dẫn hoặc nội dung để tạo mô tả.')
+                            ->columnSpanFull(),
+                        TextEntry::make('indexing_status')
+                            ->label('Lập chỉ mục')
+                            ->badge()
+                            ->state(fn (Get $get) => $get('is_indexable') ? 'Cho phép' : 'Đang chặn')
+                            ->color(fn (Get $get) => $get('is_indexable') ? 'success' : 'warning'),
+                        TextEntry::make('sharing_image')
+                            ->label('Ảnh chia sẻ')
+                            ->state(fn (Get $get) => filled($get('thumbnail')) || filled($get('og_image')) ? 'Ảnh bài viết' : 'Ảnh mặc định của website'),
+                    ])->columns(2)->columnSpanFull(),
                 Actions::make([
                     Action::make('generatePostSeo')
                         ->label('Tạo lại từ nội dung')->requiresConfirmation()

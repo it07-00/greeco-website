@@ -159,12 +159,11 @@ class PostForm
                     ->description('Để trống các trường SEO để tự cập nhật khi lưu. Nội dung nhập riêng được giữ lại.')
                     ->schema([
                         TextEntry::make('seo_preview')
-                            ->hiddenLabel()
+                            ->label(fn (Get $get) => $get('canonical_url') ?: self::suggestCanonicalUrl($get('slug')) ?: 'Đường dẫn sẽ được tạo từ tiêu đề')
                             ->state(fn (Get $get) => $get('meta_title') ?: self::suggestMetaTitle($get('title')))
                             ->placeholder('Nhập tiêu đề bài viết')
                             ->color('primary')
                             ->weight('bold')
-                            ->description(fn (Get $get) => $get('canonical_url') ?: self::suggestCanonicalUrl($get('slug')), position: 'above')
                             ->helperText(fn (Get $get) => $get('meta_description') ?: self::formDescription($get) ?: 'Thêm trích dẫn hoặc nội dung để tạo mô tả.')
                             ->columnSpanFull(),
                         TextEntry::make('indexing_status')

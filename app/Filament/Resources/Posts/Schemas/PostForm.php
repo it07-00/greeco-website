@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
@@ -31,7 +32,6 @@ class PostForm
     {
         return $schema
             ->components([
-                ContentTranslations::section('Post'),
                 Tabs::make('PostTabs')
                     ->tabs([
                         self::mainInformationTab(),
@@ -41,14 +41,15 @@ class PostForm
                         self::statusTab(),
                     ])
                     ->columnSpanFull(),
+                ContentTranslations::section('Post'),
             ]);
     }
 
     private static function mainInformationTab(): Tab
     {
-        return Tab::make('Thông tin chính')
+        return Tab::make('Thông tin chính')->columns(2)
             ->schema([
-                TextInput::make('title')
+                TextInput::make('title')->columnSpanFull()
                     ->label('Tiêu đề bài viết')
                     ->required()
                     ->maxLength(191)
@@ -76,7 +77,7 @@ class PostForm
                     ->relationship('category', 'name')
                     ->searchable()
                     ->preload(),
-                Textarea::make('excerpt')
+                Textarea::make('excerpt')->columnSpanFull()
                     ->label('Mô tả ngắn/Trích dẫn')
                     ->maxLength(191)
                     ->rows(3)
@@ -101,7 +102,7 @@ class PostForm
 
     private static function contentTab(): Tab
     {
-        return Tab::make('Nội dung')
+        return Tab::make('Nội dung')->columns(['xl' => 4])->extraAttributes(['class' => 'post-workspace'])
             ->schema([
                 Select::make('content_type')
                     ->label('Hình thức thể hiện nội dung')
@@ -139,7 +140,9 @@ class PostForm
                             $set('meta_description', self::suggestMetaDescription($get('excerpt'), $state));
                         }
                     })
-                    ->columnSpanFull(),
+                    ->columnSpan(['xl' => 3]),
+                View::make('filament.posts.outline')
+                    ->visible(fn (Get $get) => $get('content_type') === 'text'),
             ]);
     }
 

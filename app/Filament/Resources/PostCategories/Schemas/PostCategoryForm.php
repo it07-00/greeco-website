@@ -16,8 +16,9 @@ class PostCategoryForm
     {
         return $schema
             ->components([
-                ContentTranslations::section('PostCategory'),
                 Section::make('Thông tin danh mục bài viết')
+                    ->columnSpanFull()
+                    ->columns(2)
                     ->schema([
                         TextInput::make('name')
                             ->label('Tên danh mục')
@@ -32,7 +33,7 @@ class PostCategoryForm
                             ->unique(ignoreRecord: true),
                         Textarea::make('description')
                             ->label('Mô tả')
-                            ->rows(3),
+                            ->rows(3)->columnSpanFull(),
                         Toggle::make('is_active')
                             ->label('Hiển thị')
                             ->default(true),
@@ -41,6 +42,7 @@ class PostCategoryForm
                             ->numeric()
                             ->default(0),
                     ]),
+                ContentTranslations::section('PostCategory'),
             ]);
     }
 }

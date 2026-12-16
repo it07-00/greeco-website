@@ -6,8 +6,8 @@ use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class PostCategoriesTable
@@ -15,36 +15,43 @@ class PostCategoriesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->defaultSort('created_at', 'desc')
+            ->defaultSort('sort_order', 'asc')
             ->columns([
-                TextColumn::make('id')
-                    ->label('ID')
-                    ->sortable(),
                 TextColumn::make('name')
-                    ->label('Tên danh mục')
-                    ->searchable()
+                    ->label('Danh mục')
+                    ->weight('medium')
+                    ->wrap()
+                    ->description(fn ($record) => $record->slug)
+                    ->searchable(['name', 'slug'])
                     ->sortable(),
-                TextColumn::make('slug')
-                    ->label('Slug')
-                    ->searchable(),
-                IconColumn::make('is_active')
-                    ->label('Hiển thị')
-                    ->boolean(),
-                ContentTranslations::statusColumn('PostCategory'),
+                TextColumn::make('is_active')
+                    ->label('Trạng thái')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state) => $state ? 'Hiển thị' : 'Đã ẩn')
+                    ->color(fn (bool $state) => $state ? 'success' : 'gray'),
+                TextColumn::make('posts_count')
+                    ->label('Số bài')
+                    ->counts('posts')
+                    ->alignEnd()
+                    ->sortable(),
                 TextColumn::make('sort_order')
                     ->label('Thứ tự')
                     ->numeric()
+                    ->visibleFrom('md')
                     ->sortable(),
+                ContentTranslations::statusColumn('PostCategory')->label('Bản dịch EN')->visibleFrom('lg')->toggleable(),
+                TextColumn::make('id')->label('ID')->sortable()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Ngày tạo')
                     ->dateTime('d/m/Y H:i')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                TernaryFilter::make('is_active')->label('Hiển thị'),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->iconButton()->tooltip('Chỉnh sửa'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

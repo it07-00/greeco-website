@@ -35,6 +35,7 @@ class Post extends Model
         'is_featured',
         'is_indexable',
         'is_published',
+        'auto_translate_en',
         'views_count',
         'published_at',
     ];
@@ -43,6 +44,7 @@ class Post extends Model
         'is_featured' => 'boolean',
         'is_indexable' => 'boolean',
         'is_published' => 'boolean',
+        'auto_translate_en' => 'boolean',
         'views_count' => 'integer',
         'published_at' => 'datetime',
         'tags' => 'array',
@@ -57,6 +59,15 @@ class Post extends Model
     {
         return $query->where('is_published', true)
             ->where(fn (Builder $query) => $query->whereNull('published_at')->orWhere('published_at', '<=', now()));
+    }
+
+    public function publishedUrl(): ?string
+    {
+        if (! $this->is_published || $this->published_at?->isFuture()) {
+            return null;
+        }
+
+        return route('slug.show', ['slug' => $this->slug]);
     }
 
     public function getRouteKeyName(): string

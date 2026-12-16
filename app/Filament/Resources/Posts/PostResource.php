@@ -8,11 +8,17 @@ use App\Filament\Resources\Posts\Pages\ListPosts;
 use App\Filament\Resources\Posts\Schemas\PostForm;
 use App\Filament\Resources\Posts\Tables\PostsTable;
 use App\Models\Post;
+use App\Services\GeminiTranslator;
+use App\Support\ContentTranslations;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
+use Throwable;
 
 class PostResource extends Resource
 {
@@ -31,6 +37,66 @@ class PostResource extends Resource
     protected static ?int $navigationSort = 6;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function translateMissingFields(Post $post): bool
+    {
+        if (! $post->auto_translate_en || ! $post->is_published) {
+            return false;
+        }
+
+        $translations = $post->translations ?? [];
+        $source = [];
+        foreach (ContentTranslations::FIELDS['Post'] as $field) {
+            $original = $post->getOriginal($field);
+            $existing = $translations['en'][$field] ?? null;
+            if ($field === 'content') {
+                if ($post->content_type !== 'pdf' && ! ContentTranslations::isRichContentEmpty($original) && ContentTranslations::isRichContentEmpty($existing)) {
+                    $source[$field] = ContentTranslations::richContentToHtml($original);
+                }
+            } elseif (filled($original) && blank($existing)) {
+                $source[$field] = $original;
+            }
+        }
+
+        if (empty($source)) {
+            return false;
+        }
+
+        try {
+            $result = app(GeminiTranslator::class)->translateFields($source, 'vi', 'en', 'Post');
+            $translated = array_filter(array_intersect_key($result, $source), fn ($value) => filled($value));
+            if (isset($translated['content'])) {
+                $translated['content'] = Str::sanitizeHtml($translated['content']);
+            }
+            if ($translated) {
+                $translations['en'] = array_merge($translations['en'] ?? [], $translated);
+                $post->update(['translations' => $translations]);
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+            $translated = [];
+        }
+
+        if (count($translated) < count($source)) {
+            Notification::make()->warning()->title('Bài đã lưu, bản tiếng Anh chưa đầy đủ')
+                ->body('Mở phần English / Tiếng Anh và bấm Dịch tự động AI để thử lại.')->send();
+        }
+
+        return ! empty($translated);
+    }
+
+    public static function publicationNotification(Post $post, ?Notification $notification): ?Notification
+    {
+        if (! ($url = $post->publishedUrl())) {
+            return $notification;
+        }
+
+        return $notification?->body($url)
+            ->duration(15000)
+            ->actions([
+                Action::make('openPost')->label('Xem bài viết')->url($url)->openUrlInNewTab(),
+            ]);
+    }
 
     public static function form(Schema $schema): Schema
     {

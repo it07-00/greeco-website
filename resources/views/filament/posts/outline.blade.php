@@ -35,6 +35,19 @@
 </aside>
 
 <style>
+    .post-workspace .fi-fo-rich-editor-toolbar {
+        position: sticky;
+        top: 4rem;
+        z-index: 15;
+        background: white;
+        border-radius: .5rem .5rem 0 0;
+    }
+    .dark .post-workspace .fi-fo-rich-editor-toolbar { background: var(--gray-900); }
+    .post-workspace .fi-fo-rich-editor-floating-toolbar {
+        max-width: min(100%, calc(100vw - 2rem));
+        column-gap: .25rem;
+    }
+    .post-workspace .ProseMirror > * { scroll-margin-top: 11rem; }
     .post-workspace .ProseMirror { min-height: 24rem; line-height: 1.75; }
     .post-outline {
         position: sticky;

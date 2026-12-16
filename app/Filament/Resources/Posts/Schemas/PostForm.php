@@ -248,6 +248,10 @@ class PostForm
                 DateTimePicker::make('published_at')
                     ->label('Ngày xuất bản')
                     ->default(now()),
+                Toggle::make('auto_translate_en')
+                    ->label('Tự dịch sang tiếng Anh khi đăng bài')
+                    ->helperText('Khi lưu bài đã xuất bản hoặc hẹn giờ, Gemini chỉ dịch các trường còn trống trong bản tiếng Anh. Tệp PDF không được dịch.')
+                    ->default(false),
             ]);
     }
 
@@ -269,7 +273,7 @@ class PostForm
     public static function postContentFloatingToolbars(): array
     {
         return [
-            'paragraph' => ['bold', 'italic', 'underline', 'strike', 'link', 'code', 'highlight'],
+            'paragraph' => ['h2', 'h3', 'h4', 'bold', 'italic', 'underline', 'strike', 'link', 'code', 'highlight'],
             'heading' => ['paragraph', 'h2', 'h3', 'h4', 'h5', 'h6'],
             'table' => [
                 'tableAddColumnBefore',

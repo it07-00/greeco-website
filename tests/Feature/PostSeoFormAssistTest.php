@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Posts\PostResource;
 use App\Filament\Resources\Posts\Schemas\PostForm;
+use App\Models\Post;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\RichEditor\ToolbarButtonGroup;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\FormsComponent;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Schema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,6 +18,23 @@ use Tests\TestCase;
 class PostSeoFormAssistTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_only_public_posts_offer_a_link_after_saving(): void
+    {
+        $post = new Post(['slug' => 'bai-moi', 'is_published' => false]);
+        $notification = Notification::make()->success();
+        $this->assertNull(PostResource::publicationNotification($post, $notification)->getBody());
+
+        $post->is_published = true;
+        $post->published_at = now()->addHour();
+        $this->assertNull(PostResource::publicationNotification($post, $notification)->getBody());
+
+        $post->published_at = now()->subMinute();
+        $url = route('slug.show', ['slug' => 'bai-moi']);
+        $published = PostResource::publicationNotification($post, $notification);
+        $this->assertSame($url, $published->getBody());
+        $this->assertSame($url, collect($published->getActions())->first()->getUrl());
+    }
 
     public function test_post_form_has_seo_assist_actions_and_guidance(): void
     {
@@ -75,14 +95,17 @@ class PostSeoFormAssistTest extends TestCase
 
         $floatingToolbars = $editor->getFloatingToolbars();
 
-        $this->assertContains('h4', $floatingToolbars['heading']);
+        foreach (['h2', 'h3', 'h4'] as $button) {
+            $this->assertContains($button, $floatingToolbars['paragraph']);
+            $this->assertContains($button, $floatingToolbars['heading']);
+        }
         $this->assertContains('tableMergeCells', $floatingToolbars['table']);
         $this->assertContains('tableDelete', $floatingToolbars['table']);
     }
 
     public function test_post_automatically_generates_seo_metadata_on_model_saving(): void
     {
-        $post = \App\Models\Post::create([
+        $post = Post::create([
             'title' => 'Giải pháp Kiểm kê Khí nhà kính chuẩn ISO 14064',
             'excerpt' => 'Tổng quan giải pháp kiểm kê khí nhà kính cho doanh nghiệp.',
             'content' => '<p>Chi tiết quy trình đo đạc và báo cáo giảm phát thải.</p>',

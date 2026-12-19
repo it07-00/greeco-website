@@ -56,7 +56,7 @@
             <label>Phiên thi<select name="session"><option value="">Tất cả</option>
                 @foreach ($rooms as $room)
                     <option value="{{ $room->id }}" @selected(request('session') == $room->id)>
-                        {{ $room->title }} · {{ $room->pin }}@if($room->company_name) · {{ $room->company_name }}@endif{{ $room->trashed() ? ' (đã xóa)' : '' }}
+                        {{ \Illuminate\Support\Str::limit($room->title, 52) }} · {{ $room->pin }}@if($room->company_name) · {{ \Illuminate\Support\Str::limit($room->company_name, 30) }}@endif{{ $room->trashed() ? ' (đã xóa)' : '' }}
                     </option>
                 @endforeach
             </select></label>
@@ -279,7 +279,8 @@
                     <th>Học viên</th>
                     <th>Liên hệ</th>
                     <th>Chức vụ / Công ty</th>
-                    <th>Bộ đề / Khóa đào tạo</th>
+                    <th>Bộ đề</th>
+                    <th>Khóa đào tạo</th>
                     <th>PIN</th>
                     <th>Lượt</th>
                     <th>Điểm</th>
@@ -302,7 +303,14 @@
                         @if ($row->company)<span class="muted small">{{ $row->company }}</span>@endif
                         @if (! $row->job_title && ! $row->company)<span class="muted">—</span>@endif
                     </td>
-                    <td>{{ $row->title }} @if($row->course_title)<br><span class="muted small">{{ $row->course_title }}</span>@endif</td>
+                    <td>{{ $row->title }}</td>
+                    <td>
+                        @if ($row->course_title)
+                            {{ $row->course_title }}
+                        @else
+                            <span class="muted">—</span>
+                        @endif
+                    </td>
                     <td><span class="meta-chip">{{ $row->pin }}</span></td>
                     <td>{{ $row->attempt }}</td>
                     <td>
@@ -344,7 +352,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="11">Chưa có lượt làm bài phù hợp.</td></tr>
+                <tr><td colspan="12">Chưa có lượt làm bài phù hợp.</td></tr>
             @endforelse
             </tbody>
         </table>

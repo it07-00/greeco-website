@@ -69,10 +69,12 @@ class ReportController
 
         $feedbackSummary = $this->feedbackSummary($query);
 
+        $filterRooms = $this->filterRooms($rooms, $selectedRoom);
+
         return view('eduquiz.admin.results', [
             'section' => $section,
             'rows' => $query->paginate(25)->withQueryString(),
-            'rooms' => $rooms->latest('id')->get(['id', 'title', 'pin', 'company_name', 'deleted_at']),
+            'rooms' => $filterRooms,
             'courses' => $courses,
             'selectedRoom' => $selectedRoom,
             'analytics' => $analytics,
@@ -177,7 +179,7 @@ class ReportController
 
         return view('eduquiz.admin.feedbacks', [
             'rows' => $listQuery->paginate(20)->withQueryString(),
-            'rooms' => $rooms->latest('id')->get(['id', 'title', 'pin', 'company_name', 'deleted_at']),
+            'rooms' => $this->filterRooms($rooms, $selectedRoom),
             'courses' => $courses,
             'selectedRoom' => $selectedRoom,
             'feedbackAnalytics' => [
@@ -564,6 +566,20 @@ class ReportController
             'count' => $count,
             'average' => $count > 0 ? round($ratings->avg(), 1) : null,
         ];
+    }
+
+    private function filterRooms($roomsQuery, ?Room $selectedRoom)
+    {
+        return (clone $roomsQuery)
+            ->where(function ($query) use ($selectedRoom) {
+                $query->whereNull('deleted_at')
+                    ->orWhereHas('participants');
+                if ($selectedRoom) {
+                    $query->orWhere('id', $selectedRoom->id);
+                }
+            })
+            ->latest('id')
+            ->get(['id', 'title', 'pin', 'company_name', 'deleted_at']);
     }
 
     private function participantFeedbackQuery(Request $request): Builder

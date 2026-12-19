@@ -62,7 +62,7 @@
                     <option value="">Tất cả</option>
                     @foreach ($rooms as $room)
                         <option value="{{ $room->id }}" @selected(request('session') == $room->id)>
-                            {{ $room->title }} · {{ $room->pin }}@if($room->company_name) · {{ $room->company_name }}@endif{{ $room->trashed() ? ' (đã xóa)' : '' }}
+                            {{ \Illuminate\Support\Str::limit($room->title, 52) }} · {{ $room->pin }}@if($room->company_name) · {{ \Illuminate\Support\Str::limit($room->company_name, 30) }}@endif{{ $room->trashed() ? ' (đã xóa)' : '' }}
                         </option>
                     @endforeach
                 </select>

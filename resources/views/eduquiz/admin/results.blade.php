@@ -279,9 +279,6 @@
                     <th>Học viên</th>
                     <th>Liên hệ</th>
                     <th>Chức vụ / Công ty</th>
-                    <th>Bộ đề</th>
-                    <th>Khóa đào tạo</th>
-                    <th>PIN</th>
                     <th>Lượt</th>
                     <th>Điểm</th>
                     <th>Đánh giá</th>
@@ -290,7 +287,25 @@
                 </tr>
             </thead>
             <tbody>
+            @php $lastGroupKey = null; @endphp
             @forelse ($rows as $row)
+                @php
+                    $groupKey = $row->pin.'|'.$row->title.'|'.($row->course_title ?? '');
+                @endphp
+                @if ($groupKey !== $lastGroupKey)
+                    @php $lastGroupKey = $groupKey; @endphp
+                    <tr class="results-group-row">
+                        <td colspan="9">
+                            <div class="results-group-bar">
+                                <span class="results-group-title">{{ $row->title }}</span>
+                                <span class="meta-chip">PIN {{ $row->pin }}</span>
+                                @if ($row->course_title)
+                                    <span class="results-group-course">Khóa đào tạo: {{ $row->course_title }}</span>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @endif
                 <tr data-bulk-row>
                     <td class="table-check-col">
                         <input type="checkbox" class="record-check" value="{{ $row->id }}" data-bulk-item aria-label="Chọn kết quả {{ $row->name }}">
@@ -303,15 +318,6 @@
                         @if ($row->company)<span class="muted small">{{ $row->company }}</span>@endif
                         @if (! $row->job_title && ! $row->company)<span class="muted">—</span>@endif
                     </td>
-                    <td>{{ $row->title }}</td>
-                    <td>
-                        @if ($row->course_title)
-                            {{ $row->course_title }}
-                        @else
-                            <span class="muted">—</span>
-                        @endif
-                    </td>
-                    <td><span class="meta-chip">{{ $row->pin }}</span></td>
                     <td>{{ $row->attempt }}</td>
                     <td>
                         @if ($row->finished_at)
@@ -352,7 +358,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="12">Chưa có lượt làm bài phù hợp.</td></tr>
+                <tr><td colspan="9">Chưa có lượt làm bài phù hợp.</td></tr>
             @endforelse
             </tbody>
         </table>

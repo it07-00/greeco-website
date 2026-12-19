@@ -4240,6 +4240,36 @@ body.has-modal {
     flex-wrap: wrap;
 }
 
+.results-group-row td {
+    background: #f8fafc;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px !important;
+}
+
+.results-group-row:hover td {
+    background: #f8fafc !important;
+}
+
+.results-group-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.results-group-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--navy);
+}
+
+.results-group-course {
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-weight: 500;
+}
+
 @media (max-width: 639px) {
     .view-switch {
         grid-auto-flow: row;

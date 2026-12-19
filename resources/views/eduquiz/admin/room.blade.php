@@ -127,6 +127,7 @@
         <p class="muted">Điều chỉnh thông tin hiển thị, theo dõi lượt tham gia, đáp án từng câu, phổ điểm và xuất báo cáo Excel / PDF riêng cho phiên này.</p>
         <div class="actions">
             <a class="button primary sm" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">Xem kết quả & thống kê</a>
+            <a class="button quiet sm" href="{{ route('eduquiz.staff.feedbacks', ['session' => $room->id]) }}">Xem đánh giá bài giảng</a>
             <a class="button quiet sm" href="{{ route('eduquiz.staff.results.export', ['format' => 'xlsx', 'session' => $room->id]) }}">Xuất Excel</a>
             <a class="button quiet sm" href="{{ route('eduquiz.staff.results.export', ['format' => 'pdf', 'session' => $room->id]) }}">Xuất PDF</a>
             <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Điều chỉnh phòng</a>

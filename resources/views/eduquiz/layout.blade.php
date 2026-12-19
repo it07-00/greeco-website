@@ -83,7 +83,8 @@
                 ...($instructor ? [] : ['settings' => 'Cài đặt']),
             ] as $item => $label)
                 @php
-                    $active = request()->routeIs('eduquiz.staff.'.$item, 'eduquiz.staff.'.$item.'.*');
+                    $active = request()->routeIs('eduquiz.staff.'.$item, 'eduquiz.staff.'.$item.'.*')
+                        || ($item === 'results' && request()->routeIs('eduquiz.staff.feedbacks'));
                 @endphp
                 <a href="{{ route('eduquiz.staff.'.$item) }}" @if($active) aria-current="page" @endif>{!! $navIcons[$item] ?? '' !!}<span>{{ $label }}</span></a>
             @endforeach

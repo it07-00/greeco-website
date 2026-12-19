@@ -41,6 +41,9 @@
         <a href="{{ route('eduquiz.staff.results', $filterParams) }}">Kết quả & Thống kê</a>
         <span aria-current="page">Danh sách học viên</span>
     @endif
+    <a href="{{ route('eduquiz.staff.feedbacks', $filterParams) }}">
+        Đánh giá bài giảng @if(! empty($feedbackSummary['count']))({{ $feedbackSummary['count'] }})@endif
+    </a>
 </nav>
 
 <section class="card">
@@ -79,9 +82,6 @@
         <div class="card metric">
             <span class="muted">Lượt hoàn thành</span>
             <strong>{{ $analytics['completed'] }}</strong>
-            @if (! empty($feedbackSummary['count']))
-                <span class="muted small">Đánh giá TB: ★ {{ number_format($feedbackSummary['average'], 1, ',', '.') }}/5 ({{ $feedbackSummary['count'] }})</span>
-            @endif
         </div>
         <div class="card metric">
             <span class="muted">Điểm trung bình</span>
@@ -314,10 +314,11 @@
                     </td>
                     <td>
                         @if ($row->feedback_rating)
-                            <span class="feedback-star-pill">★ {{ $row->feedback_rating }}/5</span>
-                            @if ($row->feedback_comment)
-                                <span class="feedback-comment-preview" title="{{ $row->feedback_comment }}">{{ \Illuminate\Support\Str::limit($row->feedback_comment, 60) }}</span>
-                            @endif
+                            <a class="feedback-star-pill {{ $row->feedback_rating <= 3 ? 'is-low' : '' }}"
+                               href="{{ route('eduquiz.staff.results.detail', $row->id) }}"
+                               title="{{ $row->feedback_comment ?: 'Xem chi tiết đánh giá' }}">
+                                ★ {{ $row->feedback_rating }}/5{{ $row->feedback_comment ? ' · 💬' : '' }}
+                            </a>
                         @else
                             <span class="muted">—</span>
                         @endif

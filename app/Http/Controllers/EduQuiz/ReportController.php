@@ -86,6 +86,113 @@ class ReportController
         return $this->index($request, 'participants');
     }
 
+    public function feedbacks(Request $request)
+    {
+        $request->validate([
+            'q' => ['nullable', 'string', 'max:150'],
+            'session' => ['nullable', 'integer'],
+            'course' => ['nullable', 'integer'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'rating' => ['nullable', 'in:5,4,low'],
+            'with_comment' => ['nullable', 'boolean'],
+        ]);
+
+        $rooms = Access::scope(Room::withTrashed(), $request->user());
+        $courses = Course::whereIn('id', (clone $rooms)->select('course_id'))->orderBy('title')->get(['id', 'title']);
+        $selectedRoom = $request->filled('session')
+            ? (clone $rooms)->where('id', (int) $request->input('session'))->first()
+            : null;
+
+        $baseParticipantQuery = $this->participantFeedbackQuery($request);
+        $totalParticipants = (int) (clone $baseParticipantQuery)->count();
+
+        $allFeedbacks = (clone $baseParticipantQuery)
+            ->whereNotNull('p.feedback_submitted_at')
+            ->select(['p.feedback_rating', 'p.feedback_comment'])
+            ->get();
+
+        $responded = $allFeedbacks->count();
+        $responseRate = $totalParticipants > 0 ? round((100.0 * $responded) / $totalParticipants, 1) : 0.0;
+        $average = $responded > 0 ? round((float) $allFeedbacks->avg('feedback_rating'), 1) : null;
+        $satisfiedCount = $allFeedbacks->filter(fn ($row) => (int) $row->feedback_rating >= 4)->count();
+        $satisfiedRate = $responded > 0 ? round((100.0 * $satisfiedCount) / $responded, 1) : null;
+        $commentCount = $allFeedbacks->filter(fn ($row) => filled($row->feedback_comment))->count();
+
+        $countsByStar = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        foreach ($allFeedbacks as $fb) {
+            $star = (int) $fb->feedback_rating;
+            if (isset($countsByStar[$star])) {
+                $countsByStar[$star]++;
+            }
+        }
+        $maxStarCount = max($countsByStar);
+        $distribution = [];
+        foreach ([5, 4, 3, 2, 1] as $star) {
+            $count = $countsByStar[$star];
+            $distribution[] = [
+                'stars' => $star,
+                'count' => $count,
+                'percent' => $responded > 0 ? round((100.0 * $count) / $responded, 1) : 0.0,
+                'is_peak' => $maxStarCount > 0 && $count === $maxStarCount,
+            ];
+        }
+
+        $listQuery = (clone $baseParticipantQuery)
+            ->whereNotNull('p.feedback_submitted_at')
+            ->select([
+                'p.id as participant_id',
+                'p.name',
+                'p.email',
+                'p.phone',
+                'p.job_title',
+                'p.company',
+                'p.feedback_rating',
+                'p.feedback_comment',
+                'p.feedback_submitted_at',
+                's.id as room_id',
+                's.title',
+                's.course_title',
+                's.company_name',
+                's.pin',
+                'latest_attempt_id' => DB::table('eduquiz_session_participants as sp')
+                    ->selectRaw('max(sp.id)')
+                    ->whereColumn('sp.participant_id', 'p.id'),
+            ])
+            ->orderByDesc('p.feedback_submitted_at')
+            ->orderByDesc('p.id');
+
+        $ratingFilter = (string) $request->input('rating', '');
+        if ($ratingFilter === '5') {
+            $listQuery->where('p.feedback_rating', 5);
+        } elseif ($ratingFilter === '4') {
+            $listQuery->where('p.feedback_rating', 4);
+        } elseif ($ratingFilter === 'low') {
+            $listQuery->where('p.feedback_rating', '<=', 3);
+        }
+
+        if ($request->boolean('with_comment')) {
+            $listQuery->whereNotNull('p.feedback_comment')->where('p.feedback_comment', '<>', '');
+        }
+
+        return view('eduquiz.admin.feedbacks', [
+            'rows' => $listQuery->paginate(20)->withQueryString(),
+            'rooms' => $rooms->latest('id')->get(['id', 'title', 'pin', 'company_name', 'deleted_at']),
+            'courses' => $courses,
+            'selectedRoom' => $selectedRoom,
+            'feedbackAnalytics' => [
+                'total_participants' => $totalParticipants,
+                'responded' => $responded,
+                'response_rate' => $responseRate,
+                'average' => $average,
+                'satisfied_count' => $satisfiedCount,
+                'satisfied_rate' => $satisfiedRate,
+                'comment_count' => $commentCount,
+                'distribution' => $distribution,
+            ],
+        ]);
+    }
+
     public function detail(Request $request, Attempt $attempt)
     {
         $attempt->load(['participant', 'result', 'answers']);
@@ -457,5 +564,43 @@ class ReportController
             'count' => $count,
             'average' => $count > 0 ? round($ratings->avg(), 1) : null,
         ];
+    }
+
+    private function participantFeedbackQuery(Request $request): Builder
+    {
+        $query = DB::table('eduquiz_participants as p')
+            ->join('eduquiz_sessions as s', 's.id', '=', 'p.session_id');
+
+        if (Access::instructor($request->user())) {
+            $query->where('s.owner_id', $request->user()->id);
+        }
+
+        $q = trim((string) $request->input('q', ''));
+        if ($q !== '') {
+            $pattern = '%'.$q.'%';
+            $phonePattern = '%'.preg_replace('/[\s().-]+/u', '', $q).'%';
+            $query->where(fn (Builder $sub) => $sub->whereLike('p.name', $pattern)
+                ->orWhereLike('p.email', $pattern)
+                ->orWhereLike('p.phone', $pattern)
+                ->orWhereLike('p.phone', str_starts_with($phonePattern, '%0') ? '%+84'.substr($phonePattern, 2) : $phonePattern)
+                ->orWhereLike('p.job_title', $pattern)
+                ->orWhereLike('p.company', $pattern)
+                ->orWhereLike('p.feedback_comment', $pattern));
+        }
+
+        if ($request->filled('session')) {
+            $query->where('s.id', (int) $request->input('session'));
+        }
+        if ($request->filled('course')) {
+            $query->where('s.course_id', (int) $request->input('course'));
+        }
+        if ($request->filled('from')) {
+            $query->where('s.created_at', '>=', CarbonImmutable::parse($request->input('from'), 'Asia/Ho_Chi_Minh')->setTimezone(config('app.timezone')));
+        }
+        if ($request->filled('to')) {
+            $query->where('s.created_at', '<', CarbonImmutable::parse($request->input('to'), 'Asia/Ho_Chi_Minh')->addDay()->setTimezone(config('app.timezone')));
+        }
+
+        return $query;
     }
 }

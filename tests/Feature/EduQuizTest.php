@@ -1028,12 +1028,35 @@ class EduQuizTest extends TestCase
 
         $attempt = Attempt::sole();
 
-        // Admin sees feedback in results table and attempt detail
+        // Admin sees compact star badge in results table, full analytics in dedicated feedbacks tab, and details in attempt view
         $this->actingAs($admin)
             ->get(route('eduquiz.staff.results'))
             ->assertOk()
-            ->assertSee('★ 5/5')
+            ->assertSee('Đánh giá bài giảng')
+            ->assertSee('★ 5/5');
+
+        $this->actingAs($admin)
+            ->get(route('eduquiz.staff.feedbacks', ['session' => $room->id]))
+            ->assertOk()
+            ->assertSee('Điểm hài lòng trung bình')
+            ->assertSee('Phân bố mức đánh giá (1 – 5 sao)')
+            ->assertSee('Nguyễn Lan Anh')
             ->assertSee('Bài giảng rất dễ hiểu và thực tế.');
+
+        $this->actingAs($admin)
+            ->get(route('eduquiz.staff.feedbacks', ['session' => $room->id, 'rating' => 'low']))
+            ->assertOk()
+            ->assertDontSee('Bài giảng rất dễ hiểu và thực tế.');
+
+        $this->actingAs($admin)
+            ->get(route('eduquiz.staff.feedbacks', ['session' => $room->id, 'rating' => '5', 'with_comment' => 1]))
+            ->assertOk()
+            ->assertSee('Bài giảng rất dễ hiểu và thực tế.');
+
+        $this->actingAs($admin)
+            ->get(route('eduquiz.staff.rooms.show', $room))
+            ->assertOk()
+            ->assertSee('Xem đánh giá bài giảng');
 
         $this->actingAs($admin)
             ->get(route('eduquiz.staff.results.detail', $attempt))

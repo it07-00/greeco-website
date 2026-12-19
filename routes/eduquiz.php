@@ -80,6 +80,7 @@ Route::prefix('quan-ly-eduquiz')->name('eduquiz.staff.')->middleware(Access::cla
     });
 
     Route::get('/hoc-vien', [ReportController::class, 'participants'])->name('participants');
+    Route::get('/danh-gia', [ReportController::class, 'feedbacks'])->name('feedbacks');
     Route::get('/ket-qua', [ReportController::class, 'index'])->name('results');
     Route::get('/ket-qua/xuat/{format}', [ReportController::class, 'export'])->whereIn('format', ['xlsx', 'pdf'])->name('results.export');
     Route::delete('/ket-qua/xoa-hang-loat', [ReportController::class, 'bulkDelete'])->name('results.bulk-delete');

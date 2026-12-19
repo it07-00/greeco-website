@@ -97,6 +97,20 @@ function startArena(root) {
     const leaders = root.querySelector('[data-leaders]');
     const analyticsPanel = root.querySelector('[data-analytics]');
     const participantsPanel = root.querySelector('[data-participants]');
+    const feedbackModal = root.querySelector('[data-feedback-modal]');
+    const feedbackForm = root.querySelector('[data-feedback-form]');
+    const feedbackStars = root.querySelector('[data-feedback-stars]');
+    const feedbackRatingLabel = root.querySelector('[data-feedback-rating-label]');
+    const feedbackCommentInput = root.querySelector('[data-feedback-comment]');
+    const feedbackError = root.querySelector('[data-feedback-error]');
+    const feedbackSubmitBtn = root.querySelector('[data-feedback-submit]');
+    const ratingLabels = {
+        1: '1/5 sao · Rất chưa hài lòng',
+        2: '2/5 sao · Chưa hài lòng',
+        3: '3/5 sao · Bình thường',
+        4: '4/5 sao · Hài lòng',
+        5: '5/5 sao · Rất hài lòng',
+    };
     const phases = {
         lobby: 'Phòng chờ', open: 'Đang mở', paused: 'Tạm dừng',
         closed: 'Đã khóa câu hỏi', revealed: 'Đã hiện đáp án', finished: 'Đã kết thúc',
@@ -117,6 +131,127 @@ function startArena(root) {
     let analyticsOpen = false;
     let participantsOpen = false;
     let autoOpenedAnalytics = false;
+    let feedbackAutoOpened = false;
+    let feedbackRating = 0;
+    let feedbackSubmitting = false;
+
+    function paintStars(value) {
+        if (!feedbackStars) return;
+        feedbackStars.querySelectorAll('[data-star]').forEach((btn) => {
+            const starVal = Number(btn.dataset.star);
+            btn.classList.toggle('is-active', starVal <= value);
+            btn.setAttribute('aria-checked', String(starVal === feedbackRating));
+        });
+        if (feedbackRatingLabel) {
+            feedbackRatingLabel.textContent = value > 0
+                ? (ratingLabels[value] || value + '/5 sao')
+                : 'Chọn số sao đánh giá';
+            feedbackRatingLabel.classList.toggle('has-rating', value > 0);
+        }
+    }
+
+    function setFeedbackModalError(text) {
+        if (!feedbackError) return;
+        feedbackError.textContent = text || '';
+        feedbackError.hidden = !text;
+    }
+
+    function openFeedbackModal() {
+        if (!feedbackModal || host) return;
+        feedbackRating = Number(state?.feedback?.rating || 0);
+        if (feedbackCommentInput) {
+            feedbackCommentInput.value = state?.feedback?.comment || '';
+        }
+        paintStars(feedbackRating);
+        setFeedbackModalError('');
+        feedbackModal.hidden = false;
+        document.body.classList.add('has-modal');
+        const firstFocus = feedbackStars?.querySelector('[data-star="' + (feedbackRating || 5) + '"]');
+        if (firstFocus) firstFocus.focus();
+    }
+
+    function closeFeedbackModal() {
+        if (!feedbackModal) return;
+        feedbackModal.hidden = true;
+        document.body.classList.remove('has-modal');
+    }
+
+    function buildCommunityQrSection() {
+        const zaloSrc = root.dataset.qrZalo;
+        const fbSrc = root.dataset.qrFacebook;
+        if (!zaloSrc && !fbSrc) return null;
+
+        const section = element('section', 'community-qr-section');
+        const head = element('div', 'community-qr-head');
+        head.append(
+            element('h2', '', 'Kết nối cùng cộng đồng GREECO'),
+            element('p', 'muted small', 'Quét mã QR bên dưới để tham gia nhóm Zalo và theo dõi trang Facebook chính thức của GREECO.'),
+        );
+        section.append(head);
+
+        const grid = element('div', 'community-qr-grid');
+        const cards = [
+            {
+                src: zaloSrc,
+                kind: 'is-zalo',
+                badge: 'Nhóm Zalo',
+                title: 'Nhóm Zalo GREECO',
+                desc: 'Cập nhật tài liệu đào tạo, trao đổi chuyên môn & lịch sự kiện mới nhất.',
+                alt: 'Mã QR Nhóm Zalo GREECO',
+            },
+            {
+                src: fbSrc,
+                kind: 'is-facebook',
+                badge: 'Facebook',
+                title: 'Facebook GREECO',
+                desc: 'Theo dõi tin tức, hoạt động và các khóa đào tạo từ Viện GREECO.',
+                alt: 'Mã QR Facebook GREECO',
+            },
+        ];
+
+        cards.forEach((item) => {
+            if (!item.src) return;
+            const card = element('article', 'community-qr-card ' + item.kind);
+            card.append(element('span', 'community-qr-badge', item.badge));
+            const frame = element('div', 'community-qr-frame');
+            const img = element('img');
+            img.src = item.src;
+            img.alt = item.alt;
+            img.loading = 'lazy';
+            frame.append(img);
+            card.append(
+                frame,
+                element('h3', 'community-qr-title', item.title),
+                element('p', 'community-qr-desc', item.desc),
+            );
+            grid.append(card);
+        });
+
+        section.append(grid);
+        return section;
+    }
+
+    function buildFeedbackBanner() {
+        const banner = element('div', 'feedback-banner' + (state.feedback ? ' is-done' : ''));
+        const info = element('div', 'feedback-banner-info');
+        if (state.feedback) {
+            const stars = '★'.repeat(state.feedback.rating) + '☆'.repeat(Math.max(0, 5 - state.feedback.rating));
+            info.append(
+                element('strong', '', 'Cảm ơn bạn đã đánh giá bài giảng!'),
+                element('span', 'feedback-stars-inline', stars + ' (' + state.feedback.rating + '/5)'),
+            );
+            const editBtn = button('Chỉnh sửa đánh giá', 'open-feedback', 'quiet sm');
+            banner.append(info, editBtn);
+        } else {
+            info.append(
+                element('strong', '', 'Bạn thấy bài giảng hôm nay thế nào?'),
+                element('span', 'muted small', 'Dành 10 giây đánh giá để giúp GREECO hoàn thiện hơn.'),
+            );
+            const openBtn = button('Đánh giá bài giảng', 'open-feedback', 'primary sm');
+            banner.append(info, openBtn);
+        }
+        return banner;
+    }
 
     function message(text, error = false) {
         feedback.textContent = text;
@@ -301,7 +436,7 @@ function startArena(root) {
     function render() {
         const selfPaced = !host && state.mode === 'self';
         const signature = JSON.stringify([state.phase, state.version, state.attempt,
-            selfPaced ? questionIndex : state.questions, state.result]);
+            selfPaced ? questionIndex : state.questions, state.result, state.feedback ?? null]);
         if (signature === renderKey) return;
         renderKey = signature;
         board.replaceChildren();
@@ -320,6 +455,15 @@ function startArena(root) {
                     : 'Kết quả đã được ghi nhận.',
                 result ? result.score + '/' + result.total + ' điểm' : undefined,
             ));
+            if (!host) {
+                if (feedbackModal) board.append(buildFeedbackBanner());
+                const qrSection = buildCommunityQrSection();
+                if (qrSection) board.append(qrSection);
+                if (feedbackModal && !state.feedback && !feedbackAutoOpened) {
+                    feedbackAutoOpened = true;
+                    openFeedbackModal();
+                }
+            }
             if (!host && state.review?.length) {
                 const reviewWrap = element('section', 'review-section');
                 reviewWrap.append(element('h2', 'review-heading', 'Xem lại bài làm & đáp án đúng'));
@@ -709,11 +853,72 @@ function startArena(root) {
         }
     }
 
+    if (feedbackStars) {
+        feedbackStars.addEventListener('click', (event) => {
+            const btn = event.target.closest('[data-star]');
+            if (!btn) return;
+            feedbackRating = Number(btn.dataset.star);
+            paintStars(feedbackRating);
+            setFeedbackModalError('');
+        });
+        feedbackStars.addEventListener('mouseover', (event) => {
+            const btn = event.target.closest('[data-star]');
+            if (btn) paintStars(Number(btn.dataset.star));
+        });
+        feedbackStars.addEventListener('mouseleave', () => {
+            paintStars(feedbackRating);
+        });
+    }
+
+    if (feedbackModal) {
+        feedbackModal.addEventListener('click', (event) => {
+            if (event.target === feedbackModal || event.target.closest('[data-feedback-close]')) {
+                closeFeedbackModal();
+            }
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !feedbackModal.hidden) closeFeedbackModal();
+        });
+    }
+
     root.addEventListener('change', (event) => {
         if (event.target.matches('[data-choice]') && state.mode === 'self') save(event.target.form);
     });
-    root.addEventListener('submit', (event) => {
+    root.addEventListener('submit', async (event) => {
         event.preventDefault();
+        if (event.target === feedbackForm) {
+            if (feedbackSubmitting) return;
+            if (!feedbackRating || feedbackRating < 1 || feedbackRating > 5) {
+                setFeedbackModalError('Vui lòng chọn số sao đánh giá bài giảng.');
+                return;
+            }
+            feedbackSubmitting = true;
+            setFeedbackModalError('');
+            if (feedbackSubmitBtn) {
+                feedbackSubmitBtn.disabled = true;
+                feedbackSubmitBtn.textContent = 'Đang gửi…';
+            }
+            try {
+                const payload = {
+                    rating: feedbackRating,
+                    comment: feedbackCommentInput ? feedbackCommentInput.value.trim() : '',
+                };
+                const res = await request(root.dataset.feedbackUrl, payload);
+                if (state) state.feedback = res?.feedback ?? {rating: feedbackRating, comment: payload.comment || null};
+                closeFeedbackModal();
+                render();
+                toast('Cảm ơn bạn đã gửi đánh giá bài giảng!', 'success');
+            } catch (error) {
+                setFeedbackModalError(error.message || 'Không gửi được đánh giá. Vui lòng thử lại.');
+            } finally {
+                feedbackSubmitting = false;
+                if (feedbackSubmitBtn) {
+                    feedbackSubmitBtn.disabled = false;
+                    feedbackSubmitBtn.textContent = 'Gửi đánh giá';
+                }
+            }
+            return;
+        }
         if (host || state.mode !== 'live') return;
         const choices = formChoices(event.target);
         if (!choices.length) {
@@ -727,6 +932,10 @@ function startArena(root) {
         if (!target) return;
         const action = target.dataset.action;
         if (action === 'send') return;
+        if (action === 'open-feedback') {
+            openFeedbackModal();
+            return;
+        }
         if (action === 'previous-question' || action === 'next-question') {
             if (busy) return;
             if (action === 'next-question' && currentSelfChoices().length === 0) {

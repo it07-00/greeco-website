@@ -79,6 +79,9 @@
         <div class="card metric">
             <span class="muted">Lượt hoàn thành</span>
             <strong>{{ $analytics['completed'] }}</strong>
+            @if (! empty($feedbackSummary['count']))
+                <span class="muted small">Đánh giá TB: ★ {{ number_format($feedbackSummary['average'], 1, ',', '.') }}/5 ({{ $feedbackSummary['count'] }})</span>
+            @endif
         </div>
         <div class="card metric">
             <span class="muted">Điểm trung bình</span>
@@ -280,6 +283,7 @@
                     <th>PIN</th>
                     <th>Lượt</th>
                     <th>Điểm</th>
+                    <th>Đánh giá</th>
                     <th>Trạng thái</th>
                     <th class="table-actions-col">Thao tác</th>
                 </tr>
@@ -309,6 +313,16 @@
                         @endif
                     </td>
                     <td>
+                        @if ($row->feedback_rating)
+                            <span class="feedback-star-pill">★ {{ $row->feedback_rating }}/5</span>
+                            @if ($row->feedback_comment)
+                                <span class="feedback-comment-preview" title="{{ $row->feedback_comment }}">{{ \Illuminate\Support\Str::limit($row->feedback_comment, 60) }}</span>
+                            @endif
+                        @else
+                            <span class="muted">—</span>
+                        @endif
+                    </td>
+                    <td>
                         <span class="review-status {{ $row->finished_at ? 'high' : 'muted' }}">
                             {{ $row->finished_at ? 'Hoàn thành' : 'Đang làm' }}
                         </span>
@@ -329,7 +343,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="10">Chưa có lượt làm bài phù hợp.</td></tr>
+                <tr><td colspan="11">Chưa có lượt làm bài phù hợp.</td></tr>
             @endforelse
             </tbody>
         </table>

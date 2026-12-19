@@ -129,6 +129,8 @@ class ParticipantController
             }
         }
 
+        $participant = $attempt->participant;
+
         return $this->private(response()->json([
             'phase' => $phase,
             'mode' => $room->mode,
@@ -140,6 +142,11 @@ class ParticipantController
             'questions' => $questions,
             'review' => $review,
             'result' => $attempt->finished_at ? $attempt->result?->only('score', 'total', 'elapsed_seconds') : null,
+            'feedback' => $participant?->feedback_submitted_at ? [
+                'rating' => $participant->feedback_rating,
+                'comment' => $participant->feedback_comment,
+                'submittedAt' => $participant->feedback_submitted_at->toIso8601String(),
+            ] : null,
             'attempt' => $attempt->attempt,
             'attemptLimit' => $room->attempt_limit,
             'retry' => $room->mode === 'self' && $attempt->finished_at && ! $room->finished_at && $attempt->attempt < $room->attempt_limit,
@@ -178,6 +185,45 @@ class ParticipantController
         $token = $this->play->retry($room, $token);
 
         return response()->noContent()->withCookie($this->cookie($request, $room, $token));
+    }
+
+    public function feedback(Request $request, Room $room): JsonResponse
+    {
+        $attempt = $this->play->attempt($room, $this->token($request, $room));
+        abort_unless($attempt, 403);
+
+        if (! $attempt->finished_at && $room->phase() !== 'finished') {
+            abort(409, 'Vui lòng hoàn thành bài kiểm tra trước khi gửi đánh giá.');
+        }
+
+        $data = $request->validate([
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'rating.required' => 'Vui lòng chọn số sao đánh giá bài giảng.',
+            'rating.integer' => 'Mức đánh giá không hợp lệ.',
+            'rating.between' => 'Mức đánh giá từ 1 đến 5 sao.',
+            'comment.max' => 'Nội dung góp ý tối đa 2000 ký tự.',
+        ]);
+
+        $comment = isset($data['comment']) && trim($data['comment']) !== ''
+            ? trim($data['comment'])
+            : null;
+
+        $participant = $attempt->participant;
+        $participant->update([
+            'feedback_rating' => (int) $data['rating'],
+            'feedback_comment' => $comment,
+            'feedback_submitted_at' => now(),
+        ]);
+
+        return $this->private(response()->json([
+            'feedback' => [
+                'rating' => $participant->feedback_rating,
+                'comment' => $participant->feedback_comment,
+                'submittedAt' => $participant->feedback_submitted_at->toIso8601String(),
+            ],
+        ]));
     }
 
     public function logo(Room $room)

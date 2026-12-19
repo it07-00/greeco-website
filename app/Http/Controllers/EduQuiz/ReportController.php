@@ -34,6 +34,8 @@ class ReportController
         'Thời gian (giây)',
         'Trạng thái',
         'Đồng ý chia sẻ dữ liệu',
+        'Đánh giá (sao)',
+        'Góp ý bài giảng',
     ];
 
     public function __construct(private Analytics $analytics) {}
@@ -65,6 +67,8 @@ class ReportController
             }
         }
 
+        $feedbackSummary = $this->feedbackSummary($query);
+
         return view('eduquiz.admin.results', [
             'section' => $section,
             'rows' => $query->paginate(25)->withQueryString(),
@@ -73,6 +77,7 @@ class ReportController
             'selectedRoom' => $selectedRoom,
             'analytics' => $analytics,
             'questionStats' => $questionStats,
+            'feedbackSummary' => $feedbackSummary,
         ]);
     }
 
@@ -235,13 +240,15 @@ class ReportController
             ? $this->analytics->questionStats($selectedRoom, (clone $query)->reorder()->select('a.id'))
             : null;
 
+        $feedbackSummary = $this->feedbackSummary($query);
+
         if ($format === 'xlsx') {
-            return response()->streamDownload(function () use ($query, $analytics, $questionStats, $selectedRoom) {
+            return response()->streamDownload(function () use ($query, $analytics, $questionStats, $selectedRoom, $feedbackSummary) {
                 $workbook = new Spreadsheet;
                 $sheet = $workbook->getActiveSheet();
                 $sheet->setTitle('Kết quả');
                 $sheet->fromArray(self::HEADERS);
-                $lastCol = 'N';
+                $lastCol = 'P';
                 $sheet->getStyle("A1:{$lastCol}1")->getFont()->setBold(true);
                 $sheet->freezePane('A2');
                 $index = 2;
@@ -252,7 +259,11 @@ class ReportController
                     $index++;
                 }
                 foreach (range('A', $lastCol) as $column) {
-                    $sheet->getColumnDimension($column)->setWidth(in_array($column, ['A', 'B', 'D', 'E', 'F', 'G'], true) ? 28 : 18);
+                    $sheet->getColumnDimension($column)->setWidth(match (true) {
+                        $column === 'P' => 36,
+                        in_array($column, ['A', 'B', 'D', 'E', 'F', 'G'], true) => 28,
+                        default => 18,
+                    });
                 }
                 $sheet->setAutoFilter("A1:{$lastCol}".max(1, $index - 1));
 
@@ -275,6 +286,12 @@ class ReportController
                             : ($analytics['highest_score'].'/'.$analytics['highest_total'].' ('.number_format($analytics['highest_percent'], 1, ',', '.').'%)'),
                     ],
                     ['Điểm thấp nhất', $analytics['lowest_percent'] === null ? '—' : number_format($analytics['lowest_percent'], 1, ',', '.').'%'],
+                    [
+                        'Đánh giá bài giảng TB',
+                        $feedbackSummary['average'] === null
+                            ? '—'
+                            : number_format($feedbackSummary['average'], 1, ',', '.').'/5 sao ('.$feedbackSummary['count'].' đánh giá)',
+                    ],
                 ];
                 foreach ($summaryRows as [$label, $val]) {
                     $statsSheet->setCellValueExplicit([1, $r], $label, DataType::TYPE_STRING);
@@ -365,6 +382,7 @@ class ReportController
             ->select([
                 'a.id', 'a.attempt', 'a.finished_at', 'a.started_at',
                 'p.name', 'p.email', 'p.phone', 'p.job_title', 'p.company', 'p.consent_accepted_at',
+                'p.feedback_rating', 'p.feedback_comment', 'p.feedback_submitted_at',
                 's.course_title', 's.company_name', 's.title', 's.pin', 's.created_at as session_date',
                 'r.score', 'r.total', 'r.elapsed_seconds',
             ])->orderByDesc('a.id');
@@ -417,6 +435,27 @@ class ReportController
             $row->consent_accepted_at
                 ? CarbonImmutable::parse($row->consent_accepted_at)->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i')
                 : 'Đã đồng ý',
+            $row->feedback_rating ? $row->feedback_rating.'/5' : '',
+            $row->feedback_comment ?? '',
+        ];
+    }
+
+    private function feedbackSummary(Builder $baseQuery): array
+    {
+        $ratings = (clone $baseQuery)
+            ->reorder()
+            ->whereNotNull('p.feedback_rating')
+            ->select(['p.id', 'p.feedback_rating'])
+            ->distinct()
+            ->get()
+            ->pluck('feedback_rating')
+            ->map(fn ($value) => (int) $value);
+
+        $count = $ratings->count();
+
+        return [
+            'count' => $count,
+            'average' => $count > 0 ? round($ratings->avg(), 1) : null,
         ];
     }
 }

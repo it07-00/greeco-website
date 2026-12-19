@@ -982,6 +982,85 @@ class EduQuizTest extends TestCase
         $this->assertDatabaseCount('eduquiz_answers', 0);
     }
 
+    public function test_learner_can_submit_post_quiz_feedback_and_admin_can_view_and_export_it(): void
+    {
+        $admin = User::factory()->create();
+        $room = $this->room($admin, 'self');
+        $this->join($room, ['name' => 'Nguyễn Lan Anh', 'email' => 'lananh@example.test']);
+
+        $this->get(route('eduquiz.room', $room->pin))
+            ->assertOk()
+            ->assertSee('data-feedback-modal', false)
+            ->assertSee('qr-zalo.jpg', false)
+            ->assertSee('qr-facebook.jpg', false);
+
+        // Cannot submit feedback before finishing the quiz
+        $this->postJson(route('eduquiz.feedback', $room->pin), [
+            'rating' => 5,
+            'comment' => 'Chưa nộp bài',
+        ])->assertConflict();
+
+        // Finish quiz
+        $this->postJson(route('eduquiz.answer', $room->pin), ['position' => 0, 'choices' => [1]])->assertNoContent();
+        $this->postJson(route('eduquiz.submit', $room->pin))->assertNoContent();
+        $this->getJson(route('eduquiz.state', $room->pin))
+            ->assertOk()
+            ->assertJsonPath('phase', 'finished')
+            ->assertJsonPath('feedback', null);
+
+        // Invalid rating rejected
+        $this->postJson(route('eduquiz.feedback', $room->pin), ['rating' => 6])->assertUnprocessable();
+        $this->postJson(route('eduquiz.feedback', $room->pin), ['rating' => 0])->assertUnprocessable();
+
+        // Submit valid feedback
+        $this->postJson(route('eduquiz.feedback', $room->pin), [
+            'rating' => 5,
+            'comment' => 'Bài giảng rất dễ hiểu và thực tế.',
+        ])
+            ->assertOk()
+            ->assertJsonPath('feedback.rating', 5)
+            ->assertJsonPath('feedback.comment', 'Bài giảng rất dễ hiểu và thực tế.');
+
+        $this->getJson(route('eduquiz.state', $room->pin))
+            ->assertOk()
+            ->assertJsonPath('feedback.rating', 5)
+            ->assertJsonPath('feedback.comment', 'Bài giảng rất dễ hiểu và thực tế.');
+
+        $attempt = Attempt::sole();
+
+        // Admin sees feedback in results table and attempt detail
+        $this->actingAs($admin)
+            ->get(route('eduquiz.staff.results'))
+            ->assertOk()
+            ->assertSee('★ 5/5')
+            ->assertSee('Bài giảng rất dễ hiểu và thực tế.');
+
+        $this->actingAs($admin)
+            ->get(route('eduquiz.staff.results.detail', $attempt))
+            ->assertOk()
+            ->assertSee('Đánh giá bài giảng của học viên')
+            ->assertSee('★ 5/5 sao')
+            ->assertSee('Bài giảng rất dễ hiểu và thực tế.');
+
+        // Excel export includes feedback columns
+        $xlsxResponse = $this->actingAs($admin)
+            ->get(route('eduquiz.staff.results.export', ['format' => 'xlsx']))
+            ->assertOk();
+
+        $tmp = tempnam(sys_get_temp_dir(), 'eduquiz_fb_');
+        file_put_contents($tmp, $xlsxResponse->streamedContent());
+        try {
+            $spreadsheet = IOFactory::load($tmp);
+            $rows = $spreadsheet->getSheet(0)->toArray();
+            $this->assertSame('Đánh giá (sao)', $rows[0][14]);
+            $this->assertSame('Góp ý bài giảng', $rows[0][15]);
+            $this->assertSame('5/5', $rows[1][14]);
+            $this->assertSame('Bài giảng rất dễ hiểu và thực tế.', $rows[1][15]);
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
     private function question(string $prompt): Question
     {
         $this->post(route('eduquiz.staff.questions.save'), $this->questionData($prompt))->assertRedirect()->assertSessionHasNoErrors();

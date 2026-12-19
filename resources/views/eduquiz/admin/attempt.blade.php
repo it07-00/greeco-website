@@ -40,6 +40,20 @@
         @endif
     </div>
 
+    @if ($attempt->participant->feedback_submitted_at)
+        <div class="feedback-detail-box">
+            <div class="feedback-detail-head">
+                <strong>Đánh giá bài giảng của học viên</strong>
+                <span class="feedback-star-pill">★ {{ $attempt->participant->feedback_rating }}/5 sao · {{ $attempt->participant->feedback_submitted_at->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}</span>
+            </div>
+            @if ($attempt->participant->feedback_comment)
+                <p style="white-space: pre-line;">{{ $attempt->participant->feedback_comment }}</p>
+            @else
+                <p class="muted small">Học viên không để lại nhận xét bổ sung.</p>
+            @endif
+        </div>
+    @endif
+
     <div class="review-list">
         @php
             $answers = $attempt->answers->keyBy('position');

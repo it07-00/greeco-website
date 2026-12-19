@@ -21,6 +21,7 @@ Route::prefix('eduquiz')->name('eduquiz.')->group(function () {
             Route::post('/answer', [ParticipantController::class, 'answer'])->name('answer');
             Route::post('/submit', [ParticipantController::class, 'submit'])->name('submit');
             Route::post('/retry', [ParticipantController::class, 'retry'])->name('retry');
+            Route::post('/feedback', [ParticipantController::class, 'feedback'])->name('feedback');
             Route::get('/image/{position}', [ParticipantController::class, 'image'])->whereNumber('position')->name('image');
         });
     });

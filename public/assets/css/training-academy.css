@@ -236,15 +236,16 @@
 }
 
 .academy-topic-badge {
-    border: 1px solid #d8e8e4;
-    color: #43645e;
-    background: #f2f8f6;
+    border: 1px solid #a3cfbb;
+    color: #0a3622;
+    background: #d1e7dd;
+    border-radius: 0.375rem;
     font-weight: 600;
     white-space: normal !important;
     text-align: left;
-    line-height: 1.4;
+    line-height: 1.35;
     display: inline-block;
-    padding: 0.4em 0.8em;
+    padding: 0.35em 0.7em;
 }
 
 .academy-category {

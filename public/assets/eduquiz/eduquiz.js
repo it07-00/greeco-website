@@ -1311,6 +1311,24 @@ document.querySelectorAll('[data-fullscreen-toggle]').forEach((btn) => {
     document.addEventListener('fullscreenchange', syncLabel);
 });
 
+document.querySelectorAll('[data-group-toggle]').forEach((header) => {
+    const groupId = header.dataset.groupToggle;
+    const toggle = () => {
+        const collapsed = header.classList.toggle('is-collapsed');
+        header.setAttribute('aria-expanded', String(!collapsed));
+        document.querySelectorAll('tr[data-group-item="' + groupId + '"]').forEach((row) => {
+            row.hidden = collapsed;
+        });
+    };
+    header.addEventListener('click', toggle);
+    header.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggle();
+        }
+    });
+});
+
 if (document.body.dataset.flashNotice) {
     toast(document.body.dataset.flashNotice, 'success');
 }

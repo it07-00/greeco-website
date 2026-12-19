@@ -287,26 +287,41 @@
                 </tr>
             </thead>
             <tbody>
-            @php $lastGroupKey = null; @endphp
-            @forelse ($rows as $row)
-                @php
-                    $groupKey = $row->pin.'|'.$row->title.'|'.($row->course_title ?? '');
-                @endphp
-                @if ($groupKey !== $lastGroupKey)
-                    @php $lastGroupKey = $groupKey; @endphp
-                    <tr class="results-group-row">
-                        <td colspan="9">
-                            <div class="results-group-bar">
-                                <span class="results-group-title">{{ $row->title }}</span>
-                                <span class="meta-chip">PIN {{ $row->pin }}</span>
-                                @if ($row->course_title)
-                                    <span class="results-group-course">Khóa đào tạo: {{ $row->course_title }}</span>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @endif
-                <tr data-bulk-row>
+            @php
+                $groupedRows = [];
+                foreach ($rows as $row) {
+                    $key = $row->pin.'|'.$row->title.'|'.($row->course_title ?? '');
+                    $lastIdx = count($groupedRows) - 1;
+                    if ($lastIdx < 0 || $groupedRows[$lastIdx]['key'] !== $key) {
+                        $groupedRows[] = [
+                            'id' => 'grp-'.count($groupedRows),
+                            'key' => $key,
+                            'title' => $row->title,
+                            'pin' => $row->pin,
+                            'course_title' => $row->course_title,
+                            'items' => [$row],
+                        ];
+                    } else {
+                        $groupedRows[$lastIdx]['items'][] = $row;
+                    }
+                }
+            @endphp
+            @forelse ($groupedRows as $group)
+                <tr class="results-group-row" data-group-toggle="{{ $group['id'] }}" role="button" tabindex="0" aria-expanded="true" title="Nhấn để thu gọn / mở rộng danh sách">
+                    <td colspan="9">
+                        <div class="results-group-bar">
+                            <span class="results-group-chevron" aria-hidden="true">▾</span>
+                            <span class="results-group-title">{{ $group['title'] }}</span>
+                            <span class="meta-chip">PIN {{ $group['pin'] }}</span>
+                            @if ($group['course_title'])
+                                <span class="results-group-course">Khóa đào tạo: {{ $group['course_title'] }}</span>
+                            @endif
+                            <span class="results-group-count">{{ count($group['items']) }} {{ $section === 'participants' ? 'học viên' : 'lượt' }}</span>
+                        </div>
+                    </td>
+                </tr>
+                @foreach ($group['items'] as $row)
+                <tr data-bulk-row data-group-item="{{ $group['id'] }}">
                     <td class="table-check-col">
                         <input type="checkbox" class="record-check" value="{{ $row->id }}" data-bulk-item aria-label="Chọn kết quả {{ $row->name }}">
                     </td>
@@ -357,6 +372,7 @@
                         </div>
                     </td>
                 </tr>
+                @endforeach
             @empty
                 <tr><td colspan="9">Chưa có lượt làm bài phù hợp.</td></tr>
             @endforelse

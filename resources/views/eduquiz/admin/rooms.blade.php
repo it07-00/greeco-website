@@ -119,6 +119,14 @@
             </div>
             <div class="bulk-bar-right">
                 <button type="button" class="button quiet sm" data-bulk-clear hidden>Bỏ chọn</button>
+                <form method="post" action="{{ route('eduquiz.staff.rooms.bulk-finish') }}" data-bulk-extra-form
+                    data-confirm-title="Kết thúc phiên thi hàng loạt"
+                    data-confirm-button="Kết thúc đã chọn"
+                    data-confirm-template="Kết thúc {count} phiên thi đã chọn và chốt điểm các bài đang làm?">
+                    @csrf
+                    <div data-bulk-extra-inputs></div>
+                    <button type="submit" class="button quiet sm" data-bulk-extra-submit disabled>Kết thúc phiên đã chọn</button>
+                </form>
                 <form method="post" action="{{ route('eduquiz.staff.rooms.bulk-delete') }}" data-bulk-form
                     data-confirm-template="Xóa {count} phòng thi đã chọn? PIN và liên kết sẽ hết hiệu lực; bài làm và điểm vẫn xem được trong báo cáo.">
                     @csrf
@@ -161,6 +169,13 @@
                     <button type="button" class="button quiet sm" data-copy="{{ route('eduquiz.room', $room->pin) }}">Sao chép link</button>
                     <a class="button quiet sm" href="{{ route('eduquiz.staff.results', ['session' => $room->id]) }}">Kết quả</a>
                     <a class="button quiet sm" href="{{ route('eduquiz.staff.rooms.edit', $room) }}">Chỉnh sửa</a>
+                    @unless ($room->finished_at)
+                        <form method="post" action="{{ route('eduquiz.staff.rooms.finish', $room) }}"
+                            data-confirm="Kết thúc phiên thi này và chốt điểm cho tất cả học viên đang làm bài?">
+                            @csrf
+                            <button class="button quiet sm" type="submit">Kết thúc phiên</button>
+                        </form>
+                    @endunless
                     <form method="post" action="{{ route('eduquiz.staff.rooms.copy', $room) }}">
                         @csrf
                         <button class="button quiet sm" type="submit">Nhân bản</button>

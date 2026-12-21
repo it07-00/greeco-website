@@ -21,12 +21,15 @@ class CourseQrSpreadsheetExporter
         private readonly CourseRegistrationQrCode $qrCode,
     ) {}
 
-    public function download(): StreamedResponse
+    /**
+     * @param  Collection<int, Course>|null  $courses
+     */
+    public function download(?Collection $courses = null): StreamedResponse
     {
         $filename = 'danh-sach-qr-khoa-hoc-'.now()->format('Y-m-d-His').'.xlsx';
 
         return response()->streamDownload(
-            fn () => $this->writeTo('php://output'),
+            fn () => $this->writeTo('php://output', $courses),
             $filename,
             [
                 'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -35,9 +38,12 @@ class CourseQrSpreadsheetExporter
         );
     }
 
-    public function writeTo(string $path): void
+    /**
+     * @param  Collection<int, Course>|null  $courses
+     */
+    public function writeTo(string $path, ?Collection $courses = null): void
     {
-        $courses = Course::query()
+        $courses ??= Course::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('title')

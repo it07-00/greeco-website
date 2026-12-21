@@ -361,6 +361,39 @@ class RoomController
             ->with('notice', 'Đã nhân bản phòng thi với mã PIN mới. Bạn có thể điều chỉnh thông tin trước khi mở.');
     }
 
+    public function finish(Request $request, Room $room)
+    {
+        Access::authorize($room, $request->user());
+        $closed = $this->play->closeRoom($room);
+
+        return redirect()->route('eduquiz.staff.rooms')
+            ->with('notice', $closed ? 'Đã kết thúc phiên thi và chốt kết quả học viên.' : 'Phiên thi này đã kết thúc trước đó.');
+    }
+
+    public function bulkFinish(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+        ], [
+            'ids.required' => 'Chọn ít nhất một phòng thi để kết thúc.',
+        ]);
+
+        $count = 0;
+        Access::scope(Room::query(), $request->user())
+            ->whereIn('id', $data['ids'])
+            ->whereNull('finished_at')
+            ->select('id')
+            ->eachById(function (Room $room) use (&$count) {
+                if ($this->play->closeRoom($room)) {
+                    $count++;
+                }
+            });
+
+        return redirect()->route('eduquiz.staff.rooms')
+            ->with('notice', $count > 0 ? "Đã kết thúc {$count} phiên thi đang mở." : 'Các phòng đã chọn đều đã kết thúc trước đó.');
+    }
+
     public function delete(Request $request, Room $room)
     {
         Access::authorize($room, $request->user());

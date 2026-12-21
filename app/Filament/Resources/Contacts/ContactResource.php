@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class ContactResource extends Resource
 {
@@ -31,6 +32,22 @@ class ContactResource extends Resource
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'email', 'phone', 'subject', 'message'];
+    }
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Contact $record */
+        return array_filter([
+            'Điện thoại' => $record->phone,
+            'Email' => $record->email,
+            'Tiêu đề' => $record->subject,
+            'Trạng thái' => $record->is_read ? 'Đã đọc' : 'Chưa đọc',
+        ]);
+    }
 
     public static function getNavigationBadge(): ?string
     {

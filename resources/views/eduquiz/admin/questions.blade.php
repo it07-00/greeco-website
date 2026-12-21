@@ -94,6 +94,17 @@
                         <button type="submit" class="button quiet sm" data-bulk-attach-submit disabled>Gắn vào bộ đề</button>
                     </form>
                 @endif
+                <form class="bulk-attach-inline" method="post" action="{{ route('eduquiz.staff.questions.bulk-seconds') }}" data-bulk-extra-form>
+                    @csrf
+                    <div data-bulk-extra-inputs></div>
+                    <select name="seconds" required aria-label="Chọn thời gian trả lời mỗi câu">
+                        <option value="">Đổi thời gian…</option>
+                        @foreach ([10, 15, 20, 30, 45, 60, 90, 120] as $sec)
+                            <option value="{{ $sec }}">{{ $sec }} giây</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="button quiet sm" data-bulk-extra-submit disabled>Cập nhật giờ</button>
+                </form>
                 <form method="post" action="{{ route('eduquiz.staff.questions.bulk-delete') }}" data-bulk-form
                     data-confirm-template="Xóa {count} câu hỏi đã chọn khỏi ngân hàng và các bộ đề? Các phiên thi đã tạo và kết quả vẫn được giữ.">
                     @csrf

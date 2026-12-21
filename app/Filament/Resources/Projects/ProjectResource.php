@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class ProjectResource extends Resource
 {
@@ -31,6 +32,21 @@ class ProjectResource extends Resource
     protected static ?int $navigationSort = 7;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'slug', 'client_name', 'location'];
+    }
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var Project $record */
+        return array_filter([
+            'Khách hàng' => $record->client_name,
+            'Địa điểm' => $record->location,
+            'Trạng thái' => $record->is_active ? 'Đang hiển thị' : 'Đang ẩn',
+        ]);
+    }
 
     public static function form(Schema $schema): Schema
     {

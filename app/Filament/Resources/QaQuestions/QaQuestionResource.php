@@ -13,6 +13,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class QaQuestionResource extends Resource
 {
@@ -31,6 +32,21 @@ class QaQuestionResource extends Resource
     protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['code', 'title', 'company_name', 'industrial_park', 'sender_name', 'phone', 'email'];
+    }
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var QaQuestion $record */
+        return array_filter([
+            'Mã' => $record->code,
+            'Doanh nghiệp' => $record->company_name,
+            'Trạng thái' => QaQuestion::STATUSES[$record->status] ?? $record->status,
+        ]);
+    }
 
     public static function getNavigationBadge(): ?string
     {

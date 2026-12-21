@@ -6,8 +6,10 @@ use App\Models\Contact;
 use App\Models\Course;
 use App\Models\CourseRegistration;
 use App\Models\Document;
+use App\Models\JobApplication;
 use App\Models\Post;
 use App\Models\Project;
+use App\Models\QaQuestion;
 use App\Models\RegistrationAttendee;
 use App\Models\Service;
 use App\Services\EduQuiz\Access;
@@ -87,6 +89,107 @@ class ActivityStatsExcelExport
 
         return $this->streamWorkbook($filename, function (Spreadsheet $workbook) use ($contacts): void {
             $this->populateContactsSheet($workbook->getActiveSheet(), $contacts);
+        });
+    }
+
+    /** @param iterable<JobApplication> $applications */
+    public function downloadJobApplications(iterable $applications): StreamedResponse
+    {
+        $this->authorizeAdmin();
+
+        $filename = 'ho-so-ung-tuyen-greeco-'.now('Asia/Ho_Chi_Minh')->format('Ymd-His').'.xlsx';
+
+        return $this->streamWorkbook($filename, function (Spreadsheet $workbook) use ($applications): void {
+            $sheet = $workbook->getActiveSheet();
+            $sheet->setTitle('Hồ sơ ứng tuyển');
+            $headers = [
+                'Họ tên ứng viên',
+                'Vị trí ứng tuyển',
+                'Phòng ban',
+                'Ngày sinh',
+                'Giới tính',
+                'Email',
+                'Số điện thoại',
+                'Địa chỉ',
+                'Trạng thái',
+                'Ghi chú nội bộ',
+                'Ngày nộp',
+            ];
+            $rowIndex = $this->writeHeaderRow($sheet, $headers);
+
+            foreach ($applications as $application) {
+                $application->loadMissing('jobPosting:id,title,department');
+                $this->writeDataRow($sheet, $rowIndex++, [
+                    $application->full_name,
+                    $application->jobPosting?->title ?? '',
+                    $application->jobPosting?->department ?? '',
+                    $application->birth_date,
+                    $application->gender,
+                    $application->email,
+                    $application->phone,
+                    $application->address,
+                    JobApplication::STATUS_LABELS[$application->status] ?? (string) $application->status,
+                    $application->admin_notes,
+                    $this->formatDateTime($application->created_at),
+                ], [3, 6]);
+            }
+
+            $this->finalizeSheet($sheet, count($headers), $rowIndex - 1, [26, 30, 22, 16, 12, 28, 16, 32, 18, 34, 18]);
+        });
+    }
+
+    /** @param iterable<QaQuestion> $questions */
+    public function downloadQaQuestions(iterable $questions): StreamedResponse
+    {
+        $this->authorizeAdmin();
+
+        $filename = 'hoi-dap-doanh-nghiep-greeco-'.now('Asia/Ho_Chi_Minh')->format('Ymd-His').'.xlsx';
+
+        return $this->streamWorkbook($filename, function (Spreadsheet $workbook) use ($questions): void {
+            $sheet = $workbook->getActiveSheet();
+            $sheet->setTitle('Hỏi đáp KCN & DN');
+            $headers = [
+                'Mã câu hỏi',
+                'Chủ đề',
+                'Tiêu đề câu hỏi',
+                'Nội dung chi tiết',
+                'Doanh nghiệp',
+                'Khu công nghiệp',
+                'Người gửi',
+                'Điện thoại',
+                'Email',
+                'Trạng thái',
+                'Công khai',
+                'Nổi bật',
+                'Người trả lời',
+                'Nội dung giải đáp',
+                'Ghi chú nội bộ',
+                'Ngày gửi',
+            ];
+            $rowIndex = $this->writeHeaderRow($sheet, $headers);
+
+            foreach ($questions as $question) {
+                $this->writeDataRow($sheet, $rowIndex++, [
+                    $question->code,
+                    QaQuestion::TOPICS[$question->topic] ?? (string) $question->topic,
+                    $question->title,
+                    $question->question,
+                    $question->company_name,
+                    $question->industrial_park,
+                    $question->sender_name,
+                    $question->phone,
+                    $question->email,
+                    QaQuestion::STATUSES[$question->status] ?? (string) $question->status,
+                    $question->is_public ? 'Công khai' : 'Đang ẩn',
+                    $question->is_featured ? 'Có' : 'Không',
+                    $question->answered_by,
+                    $question->answer,
+                    $question->admin_notes,
+                    $this->formatDateTime($question->created_at),
+                ], [0, 7]);
+            }
+
+            $this->finalizeSheet($sheet, count($headers), $rowIndex - 1, [18, 28, 34, 42, 28, 22, 22, 16, 26, 16, 14, 12, 26, 44, 30, 18]);
         });
     }
 

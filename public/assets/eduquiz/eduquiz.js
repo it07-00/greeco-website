@@ -1158,6 +1158,7 @@ function startBulkScope(scope) {
     const attachForm = scope.querySelector('[data-bulk-attach-form]');
     const attachBtn = scope.querySelector('[data-bulk-attach-submit]');
     const attachInputsWrap = scope.querySelector('[data-bulk-attach-inputs]');
+    const extraForms = [...scope.querySelectorAll('[data-bulk-extra-form]')];
 
     function selectedItems() {
         return items.filter((item) => item.checked);
@@ -1182,6 +1183,16 @@ function startBulkScope(scope) {
             attachBtn.disabled = count === 0;
             attachBtn.textContent = count > 0 ? 'Gắn vào bộ đề (' + count + ')' : 'Gắn vào bộ đề';
         }
+        extraForms.forEach((extraForm) => {
+            const btn = extraForm.querySelector('[data-bulk-extra-submit]');
+            if (!btn) return;
+            const defaultLabel = btn.dataset.labelDefault || btn.textContent;
+            if (!btn.dataset.labelDefault) btn.dataset.labelDefault = defaultLabel;
+            btn.disabled = count === 0;
+            btn.textContent = count > 0
+                ? (btn.dataset.labelSelected ? btn.dataset.labelSelected.replace('{count}', String(count)) : defaultLabel + ' (' + count + ')')
+                : defaultLabel;
+        });
         items.forEach((item) => {
             item.closest('[data-bulk-row]')?.classList.toggle('is-selected', item.checked);
         });
@@ -1213,6 +1224,56 @@ function startBulkScope(scope) {
             hidden.name = 'ids[]';
             hidden.value = item.value;
             attachInputsWrap.append(hidden);
+        });
+    });
+
+    extraForms.forEach((extraForm) => {
+        extraForm.addEventListener('submit', async (event) => {
+            if (extraForm.dataset.confirmed === 'true') {
+                extraForm.dataset.confirmed = '';
+                return;
+            }
+            const chosen = selectedItems();
+            if (!chosen.length) {
+                event.preventDefault();
+                toast('Chọn ít nhất một mục để thực hiện.', 'warning');
+                return;
+            }
+            const extraInputs = extraForm.querySelector('[data-bulk-extra-inputs]');
+            if (extraForm.dataset.confirmTemplate) {
+                event.preventDefault();
+                const msg = extraForm.dataset.confirmTemplate.replace('{count}', String(chosen.length));
+                if (!(await confirmDialog(msg, {
+                    title: extraForm.dataset.confirmTitle || 'Xác nhận thao tác hàng loạt',
+                    confirmText: extraForm.dataset.confirmButton || 'Xác nhận',
+                    danger: extraForm.dataset.confirmDanger === 'true',
+                }))) {
+                    return;
+                }
+                if (extraInputs) {
+                    extraInputs.replaceChildren();
+                    chosen.forEach((item) => {
+                        const hidden = element('input');
+                        hidden.type = 'hidden';
+                        hidden.name = 'ids[]';
+                        hidden.value = item.value;
+                        extraInputs.append(hidden);
+                    });
+                }
+                extraForm.dataset.confirmed = 'true';
+                extraForm.submit();
+                return;
+            }
+            if (extraInputs) {
+                extraInputs.replaceChildren();
+                chosen.forEach((item) => {
+                    const hidden = element('input');
+                    hidden.type = 'hidden';
+                    hidden.name = 'ids[]';
+                    hidden.value = item.value;
+                    extraInputs.append(hidden);
+                });
+            }
         });
     });
 

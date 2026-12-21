@@ -5,6 +5,8 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\Contacts\ContactResource;
 use App\Models\Contact;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -32,6 +34,21 @@ class LatestContactsWidget extends TableWidget
             )
             ->paginated(false)
             ->headerActions([
+                Action::make('markAllRead')
+                    ->label('Đánh dấu tất cả đã đọc')
+                    ->icon(Heroicon::OutlinedCheckBadge)
+                    ->color('success')
+                    ->size('sm')
+                    ->visible(fn (): bool => Contact::query()->where('is_read', false)->exists())
+                    ->requiresConfirmation()
+                    ->action(function (): void {
+                        $updated = Contact::query()->where('is_read', false)->update(['is_read' => true]);
+
+                        Notification::make()
+                            ->title("Đã đánh dấu đã đọc {$updated} liên hệ")
+                            ->success()
+                            ->send();
+                    }),
                 Action::make('viewAllContacts')
                     ->label('Xem tất cả')
                     ->url(ContactResource::getUrl('index'))
@@ -57,6 +74,23 @@ class LatestContactsWidget extends TableWidget
                     ->label('Thời gian')
                     ->since()
                     ->color('gray'),
+            ])
+            ->recordActions([
+                Action::make('quick_mark_read')
+                    ->label('Đã đọc')
+                    ->icon(Heroicon::OutlinedCheckCircle)
+                    ->color('success')
+                    ->iconButton()
+                    ->tooltip('Đánh dấu đã đọc')
+                    ->visible(fn (Contact $record): bool => ! $record->is_read)
+                    ->action(function (Contact $record): void {
+                        $record->update(['is_read' => true]);
+
+                        Notification::make()
+                            ->title('Đã đánh dấu đã đọc liên hệ từ '.$record->name)
+                            ->success()
+                            ->send();
+                    }),
             ])
             ->recordUrl(fn (Contact $record): string => ContactResource::getUrl('edit', ['record' => $record]))
             ->emptyStateHeading('Chưa có liên hệ nào')

@@ -257,6 +257,10 @@
             </div>
             <div class="bulk-bar-right">
                 <button type="button" class="button quiet sm" data-bulk-clear hidden>Bỏ chọn</button>
+                <form method="get" action="{{ route('eduquiz.staff.results.export', ['format' => 'xlsx']) }}" data-bulk-extra-form>
+                    <div data-bulk-extra-inputs></div>
+                    <button type="submit" class="button quiet sm" data-bulk-extra-submit disabled>Xuất Excel đã chọn</button>
+                </form>
                 <form method="post" action="{{ route('eduquiz.staff.results.bulk-delete') }}" data-bulk-form
                     data-confirm-template="{{ $section === 'participants' ? 'Xóa vĩnh viễn {count} học viên đã chọn cùng toàn bộ lượt làm bài và điểm số?' : 'Xóa vĩnh viễn {count} kết quả lượt làm bài đã chọn? Dữ liệu đã xóa sẽ không thể khôi phục.' }}">
                     @csrf

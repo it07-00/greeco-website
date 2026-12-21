@@ -12,6 +12,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class CourseRegistrationResource extends Resource
 {
@@ -30,6 +32,27 @@ class CourseRegistrationResource extends Resource
     protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'code';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['code', 'company_name', 'tax_code', 'contact_name', 'contact_phone', 'contact_email', 'course.title'];
+    }
+
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        /** @var CourseRegistration $record */
+        return array_filter([
+            'Khóa học' => $record->course?->title,
+            'Đơn vị / Liên hệ' => $record->company_name ?: $record->contact_name,
+            'Điện thoại' => $record->contact_phone,
+            'Trạng thái' => CourseRegistration::STATUSES[$record->status] ?? $record->status,
+        ]);
+    }
+
+    public static function getGlobalSearchEloquentQuery(): Builder
+    {
+        return parent::getGlobalSearchEloquentQuery()->with('course:id,title');
+    }
 
     public static function getNavigationBadge(): ?string
     {

@@ -5,6 +5,8 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\CourseRegistrations\CourseRegistrationResource;
 use App\Models\CourseRegistration;
 use Filament\Actions\Action;
+use Filament\Notifications\Notification;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -33,6 +35,23 @@ class LatestCourseRegistrationsWidget extends TableWidget
             )
             ->paginated(false)
             ->headerActions([
+                Action::make('confirmAllNew')
+                    ->label('Xác nhận đơn mới')
+                    ->icon(Heroicon::OutlinedCheckBadge)
+                    ->color('success')
+                    ->size('sm')
+                    ->visible(fn (): bool => CourseRegistration::query()->where('status', 'new')->exists())
+                    ->requiresConfirmation()
+                    ->action(function (): void {
+                        $updated = CourseRegistration::query()
+                            ->where('status', 'new')
+                            ->update(['status' => 'confirmed', 'is_read' => true]);
+
+                        Notification::make()
+                            ->title("Đã xác nhận {$updated} đăng ký mới")
+                            ->success()
+                            ->send();
+                    }),
                 Action::make('viewAllRegistrations')
                     ->label('Xem tất cả')
                     ->url(CourseRegistrationResource::getUrl('index'))
@@ -69,6 +88,38 @@ class LatestCourseRegistrationsWidget extends TableWidget
                     ->label('Thời gian')
                     ->since()
                     ->color('gray'),
+            ])
+            ->recordActions([
+                Action::make('quick_confirm')
+                    ->label('Xác nhận')
+                    ->icon(Heroicon::OutlinedCheckCircle)
+                    ->color('success')
+                    ->iconButton()
+                    ->tooltip('Xác nhận ngay')
+                    ->visible(fn (CourseRegistration $record): bool => $record->status !== 'confirmed')
+                    ->action(function (CourseRegistration $record): void {
+                        $record->update(['status' => 'confirmed', 'is_read' => true]);
+
+                        Notification::make()
+                            ->title('Đã xác nhận '.$record->code)
+                            ->success()
+                            ->send();
+                    }),
+                Action::make('quick_contacted')
+                    ->label('Đã liên hệ')
+                    ->icon(Heroicon::OutlinedPhoneArrowUpRight)
+                    ->color('info')
+                    ->iconButton()
+                    ->tooltip('Đánh dấu Đã liên hệ')
+                    ->visible(fn (CourseRegistration $record): bool => $record->status === 'new')
+                    ->action(function (CourseRegistration $record): void {
+                        $record->update(['status' => 'contacted', 'is_read' => true]);
+
+                        Notification::make()
+                            ->title('Đã đánh dấu Đã liên hệ '.$record->code)
+                            ->success()
+                            ->send();
+                    }),
             ])
             ->recordUrl(fn (CourseRegistration $record): string => CourseRegistrationResource::getUrl('edit', ['record' => $record]))
             ->emptyStateHeading('Chưa có đăng ký khóa học nào')

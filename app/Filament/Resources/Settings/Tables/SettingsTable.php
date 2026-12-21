@@ -5,14 +5,18 @@ namespace App\Filament\Resources\Settings\Tables;
 use App\Models\Setting;
 use App\Services\GeminiTranslator;
 use App\Support\ContentTranslations;
+use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -107,9 +111,51 @@ class SettingsTable
                     ->sortable(),
             ])
             ->filters([
-                //
+                SelectFilter::make('group')
+                    ->label('Nhóm cấu hình')
+                    ->options([
+                        'general' => 'Logo & nhận diện',
+                        'contact' => 'Liên hệ',
+                        'social' => 'Mạng xã hội',
+                        'seo' => 'SEO',
+                    ]),
             ])
             ->recordActions([
+                Action::make('quick_edit_value')
+                    ->label('Sửa nhanh')
+                    ->icon(Heroicon::OutlinedBolt)
+                    ->color('info')
+                    ->visible(fn (Setting $record): bool => in_array($record->type, ['text', 'textarea'], true))
+                    ->modalHeading(fn (Setting $record): string => 'Cập nhật nhanh: '.($record->label ?: $record->key))
+                    ->fillForm(fn (Setting $record): array => [
+                        'value' => $record->value,
+                        'value_en' => $record->value_en,
+                    ])
+                    ->form(fn (Setting $record): array => [
+                        $record->type === 'textarea'
+                            ? Textarea::make('value')->label('Giá trị (Tiếng Việt)')->rows(4)
+                            : TextInput::make('value')->label('Giá trị (Tiếng Việt)')->maxLength(1000),
+                        ...(ContentTranslations::isTranslatableSetting($record)
+                            ? [
+                                $record->type === 'textarea'
+                                    ? Textarea::make('value_en')->label('Giá trị (Tiếng Anh - EN)')->rows(4)
+                                    : TextInput::make('value_en')->label('Giá trị (Tiếng Anh - EN)')->maxLength(1000),
+                            ]
+                            : []),
+                    ])
+                    ->modalSubmitActionLabel('Lưu ngay')
+                    ->action(function (Setting $record, array $data): void {
+                        $payload = ['value' => $data['value'] ?? null];
+                        if (array_key_exists('value_en', $data)) {
+                            $payload['value_en'] = $data['value_en'];
+                        }
+                        $record->update($payload);
+
+                        Notification::make()
+                            ->title('Đã cập nhật cấu hình '.($record->label ?: $record->key))
+                            ->success()
+                            ->send();
+                    }),
                 EditAction::make(),
             ])
             ->toolbarActions([

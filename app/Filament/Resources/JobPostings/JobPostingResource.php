@@ -6,7 +6,12 @@ use App\Filament\Resources\JobPostings\Pages\CreateJobPosting;
 use App\Filament\Resources\JobPostings\Pages\EditJobPosting;
 use App\Filament\Resources\JobPostings\Pages\ListJobPostings;
 use App\Models\JobPosting;
+use App\Support\AdminQuickActions;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -15,14 +20,18 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class JobPostingResource extends Resource
@@ -42,6 +51,11 @@ class JobPostingResource extends Resource
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['title', 'title_en', 'department', 'location', 'slug'];
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -149,6 +163,7 @@ class JobPostingResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->reorderable('sort_order')
             ->defaultSort('sort_order')
             ->columns([
                 TextColumn::make('title')
@@ -178,9 +193,9 @@ class JobPostingResource extends Resource
                     ->badge()
                     ->color('info')
                     ->alignCenter(),
-                IconColumn::make('is_active')
+                ToggleColumn::make('is_active')
                     ->label('Hiển thị')
-                    ->boolean(),
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')
@@ -189,13 +204,149 @@ class JobPostingResource extends Resource
                         'open' => 'Đang tuyển',
                         'closed' => 'Hết hạn / Đã đóng',
                     ]),
+                TernaryFilter::make('is_active')
+                    ->label('Hiển thị trên website'),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make(),
+                Action::make('toggle_status')
+                    ->label(fn (JobPosting $record): string => $record->status === 'open' ? 'Đóng tuyển' : 'Mở tuyển')
+                    ->icon(fn (JobPosting $record): BackedEnum => $record->status === 'open' ? Heroicon::OutlinedLockClosed : Heroicon::OutlinedLockOpen)
+                    ->color(fn (JobPosting $record): string => $record->status === 'open' ? 'warning' : 'success')
+                    ->action(function (JobPosting $record): void {
+                        $next = $record->status === 'open' ? 'closed' : 'open';
+                        $record->update(['status' => $next]);
+
+                        Notification::make()
+                            ->title($next === 'open' ? 'Đã mở lại tin tuyển dụng' : 'Đã đóng tin tuyển dụng')
+                            ->success()
+                            ->send();
+                    }),
+                ActionGroup::make([
+                    Action::make('extend_deadline')
+                        ->label('Gia hạn nộp hồ sơ')
+                        ->icon(Heroicon::OutlinedCalendarDays)
+                        ->color('info')
+                        ->fillForm(fn (JobPosting $record): array => [
+                            'deadline' => ($record->deadline && $record->deadline->isFuture() ? $record->deadline : now())->copy()->addDays(30)->toDateString(),
+                        ])
+                        ->form([
+                            DatePicker::make('deadline')
+                                ->label('Hạn nộp hồ sơ mới')
+                                ->displayFormat('d/m/Y')
+                                ->required(),
+                        ])
+                        ->action(function (JobPosting $record, array $data): void {
+                            $record->update([
+                                'deadline' => $data['deadline'],
+                                'status' => 'open',
+                            ]);
+
+                            Notification::make()
+                                ->title('Đã gia hạn & mở tuyển dụng')
+                                ->success()
+                                ->send();
+                        }),
+                    AdminQuickActions::openPublicUrlAction(
+                        fn (Model $record): ?string => $record instanceof JobPosting && $record->is_active
+                            ? route('recruitment.show', $record->slug)
+                            : null,
+                    ),
+                    AdminQuickActions::replicateAction(
+                        titleAttribute: 'title',
+                        slugAttribute: 'slug',
+                        overrides: ['is_active' => false],
+                        editUrlResolver: fn (Model $replica): string => static::getUrl('edit', ['record' => $replica]),
+                    ),
+                    EditAction::make(),
+                    DeleteAction::make(),
+                ]),
             ])
             ->toolbarActions([
-                DeleteBulkAction::make(),
+                BulkActionGroup::make([
+                    BulkAction::make('bulk_open')
+                        ->label('Mở tuyển dụng hàng loạt')
+                        ->icon(Heroicon::OutlinedLockOpen)
+                        ->color('success')
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (EloquentCollection $records): void {
+                            $count = 0;
+                            foreach ($records as $record) {
+                                $record->update(['status' => 'open']);
+                                $count++;
+                            }
+
+                            Notification::make()
+                                ->title("Đã mở {$count} tin tuyển dụng")
+                                ->success()
+                                ->send();
+                        }),
+                    BulkAction::make('bulk_close')
+                        ->label('Đóng tuyển dụng hàng loạt')
+                        ->icon(Heroicon::OutlinedLockClosed)
+                        ->color('warning')
+                        ->requiresConfirmation()
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (EloquentCollection $records): void {
+                            $count = 0;
+                            foreach ($records as $record) {
+                                $record->update(['status' => 'closed']);
+                                $count++;
+                            }
+
+                            Notification::make()
+                                ->title("Đã đóng {$count} tin tuyển dụng")
+                                ->success()
+                                ->send();
+                        }),
+                    BulkAction::make('bulk_extend_deadline')
+                        ->label('Gia hạn hạn nộp hàng loạt')
+                        ->icon(Heroicon::OutlinedCalendarDays)
+                        ->color('info')
+                        ->form([
+                            DatePicker::make('deadline')
+                                ->label('Hạn nộp mới')
+                                ->displayFormat('d/m/Y')
+                                ->default(fn (): string => now()->addDays(30)->toDateString())
+                                ->required(),
+                        ])
+                        ->modalHeading('Gia hạn & mở tuyển dụng hàng loạt')
+                        ->modalSubmitActionLabel('Cập nhật hạn nộp')
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (EloquentCollection $records, array $data): void {
+                            $count = 0;
+                            foreach ($records as $record) {
+                                $record->update([
+                                    'deadline' => $data['deadline'],
+                                    'status' => 'open',
+                                ]);
+                                $count++;
+                            }
+
+                            Notification::make()
+                                ->title("Đã gia hạn {$count} tin tuyển dụng")
+                                ->success()
+                                ->send();
+                        }),
+                    AdminQuickActions::bulkSetBoolean(
+                        name: 'bulk_activate',
+                        attribute: 'is_active',
+                        value: true,
+                        label: 'Hiển thị trên web hàng loạt',
+                        notificationVerb: 'bật hiển thị',
+                        icon: Heroicon::OutlinedEye,
+                        color: 'success',
+                    ),
+                    AdminQuickActions::bulkSetBoolean(
+                        name: 'bulk_deactivate',
+                        attribute: 'is_active',
+                        value: false,
+                        label: 'Ẩn khỏi web hàng loạt',
+                        notificationVerb: 'ẩn tin tuyển dụng',
+                        icon: Heroicon::OutlinedEyeSlash,
+                        color: 'gray',
+                    ),
+                    DeleteBulkAction::make(),
+                ]),
             ]);
     }
 

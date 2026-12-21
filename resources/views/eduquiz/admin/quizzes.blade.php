@@ -49,6 +49,20 @@
             </div>
             <div class="bulk-bar-right">
                 <button type="button" class="button quiet sm" data-bulk-clear hidden>Bỏ chọn</button>
+                @if (! empty($courses) && $courses->isNotEmpty())
+                    <form class="bulk-attach-inline" method="post" action="{{ route('eduquiz.staff.quizzes.bulk-course') }}" data-bulk-extra-form>
+                        @csrf
+                        <div data-bulk-extra-inputs></div>
+                        <select name="course_id" required aria-label="Chọn khóa đào tạo để gán">
+                            <option value="">Chọn khóa đào tạo…</option>
+                            <option value="none">— Gỡ liên kết khóa đào tạo —</option>
+                            @foreach ($courses as $courseItem)
+                                <option value="{{ $courseItem->id }}">{{ $courseItem->title }}</option>
+                            @endforeach
+                        </select>
+                        <button type="submit" class="button quiet sm" data-bulk-extra-submit disabled>Gán khóa học</button>
+                    </form>
+                @endif
                 <form method="post" action="{{ route('eduquiz.staff.quizzes.bulk-delete') }}" data-bulk-form
                     data-confirm-template="Xóa {count} bộ đề đã chọn? Ngân hàng câu hỏi, các phiên thi đã tạo và kết quả vẫn được giữ.">
                     @csrf

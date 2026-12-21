@@ -226,6 +226,20 @@ class Play
         }, 3);
     }
 
+    public function closeRoom(Room $room): bool
+    {
+        return DB::transaction(function () use ($room) {
+            $room = Room::lockForUpdate()->find($room->id);
+            if (! $room || $room->finished_at) {
+                return false;
+            }
+
+            $this->finishRoom($room);
+
+            return true;
+        }, 3);
+    }
+
     public function deleteRoom(Room $room): bool
     {
         return DB::transaction(function () use ($room) {

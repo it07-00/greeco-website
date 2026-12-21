@@ -21,4 +21,9 @@ class TeamMember extends Model
         'order_column',
         'is_active',
     ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'order_column' => 'integer',
+    ];
 }

@@ -43,6 +43,7 @@ Route::prefix('quan-ly-eduquiz')->name('eduquiz.staff.')->middleware(Access::cla
     Route::post('/cau-hoi/{question}/nhan-ban', [LibraryController::class, 'duplicate'])->whereNumber('question')->name('questions.copy');
     Route::get('/cau-hoi/{question}/anh', [LibraryController::class, 'image'])->whereNumber('question')->name('questions.image');
     Route::post('/cau-hoi/gan-bo-de', [LibraryController::class, 'bulkAttachQuestions'])->name('questions.bulk-attach');
+    Route::post('/cau-hoi/cap-nhat-thoi-gian', [LibraryController::class, 'bulkUpdateSeconds'])->name('questions.bulk-seconds');
     Route::delete('/cau-hoi/xoa-hang-loat', [LibraryController::class, 'bulkDeleteQuestions'])->name('questions.bulk-delete');
     Route::delete('/cau-hoi', [LibraryController::class, 'deleteAllQuestions'])->name('questions.delete-all');
     Route::delete('/cau-hoi/{question}', [LibraryController::class, 'deleteQuestion'])->whereNumber('question')->name('questions.delete');
@@ -51,6 +52,7 @@ Route::prefix('quan-ly-eduquiz')->name('eduquiz.staff.')->middleware(Access::cla
     Route::get('/bo-de/soan/{quiz?}', [LibraryController::class, 'editQuiz'])->whereNumber('quiz')->name('quizzes.edit');
     Route::post('/bo-de/soan/{quiz?}', [LibraryController::class, 'saveQuiz'])->whereNumber('quiz')->name('quizzes.save');
     Route::post('/bo-de/{quiz}/nhan-ban', [LibraryController::class, 'duplicateQuiz'])->whereNumber('quiz')->name('quizzes.copy');
+    Route::post('/bo-de/gan-khoa-dao-tao', [LibraryController::class, 'bulkAssignCourse'])->name('quizzes.bulk-course');
     Route::delete('/bo-de/xoa-hang-loat', [LibraryController::class, 'bulkDeleteQuizzes'])->name('quizzes.bulk-delete');
     Route::delete('/bo-de', [LibraryController::class, 'deleteAllQuizzes'])->name('quizzes.delete-all');
     Route::delete('/bo-de/{quiz}', [LibraryController::class, 'deleteQuiz'])->whereNumber('quiz')->name('quizzes.delete');
@@ -61,6 +63,7 @@ Route::prefix('quan-ly-eduquiz')->name('eduquiz.staff.')->middleware(Access::cla
 
     Route::get('/phong', [RoomController::class, 'index'])->name('rooms');
     Route::post('/phong', [RoomController::class, 'create'])->name('rooms.create');
+    Route::post('/phong/ket-thuc-hang-loat', [RoomController::class, 'bulkFinish'])->name('rooms.bulk-finish');
     Route::delete('/phong/xoa-hang-loat', [RoomController::class, 'bulkDelete'])->name('rooms.bulk-delete');
     Route::delete('/phong', [RoomController::class, 'deleteAll'])->name('rooms.delete-all');
     Route::prefix('phong/{room}')->whereNumber('room')->name('rooms.')->group(function () {
@@ -68,6 +71,7 @@ Route::prefix('quan-ly-eduquiz')->name('eduquiz.staff.')->middleware(Access::cla
         Route::get('/chinh-sua', [RoomController::class, 'edit'])->name('edit');
         Route::post('/chinh-sua', [RoomController::class, 'update'])->name('update');
         Route::post('/nhan-ban', [RoomController::class, 'duplicate'])->name('copy');
+        Route::post('/ket-thuc', [RoomController::class, 'finish'])->name('finish');
         Route::delete('/', [RoomController::class, 'delete'])->name('delete');
         Route::get('/state', [RoomController::class, 'state'])->middleware('throttle:120,1')->name('state');
         Route::post('/control', [RoomController::class, 'control'])->name('control');

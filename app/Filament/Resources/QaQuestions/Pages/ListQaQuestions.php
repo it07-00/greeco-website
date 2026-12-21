@@ -3,12 +3,16 @@
 namespace App\Filament\Resources\QaQuestions\Pages;
 
 use App\Filament\Resources\QaQuestions\QaQuestionResource;
+use App\Models\QaQuestion;
+use App\Services\ActivityStatsExcelExport;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 
 class ListQaQuestions extends ListRecords
 {
@@ -17,6 +21,15 @@ class ListQaQuestions extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('export_excel')
+                ->label('Xuất Excel (.xlsx)')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->color('success')
+                ->action(function () {
+                    $records = $this->getFilteredTableQuery()->get();
+
+                    return app(ActivityStatsExcelExport::class)->downloadQaQuestions($records);
+                }),
             Action::make('share_kcn_link')
                 ->label('Tạo link gửi KCN')
                 ->icon(Heroicon::OutlinedLink)
@@ -41,6 +54,28 @@ class ListQaQuestions extends ListRecords
                         ->send();
                 }),
             CreateAction::make(),
+        ];
+    }
+
+    public function getTabs(): array
+    {
+        return [
+            'all' => Tab::make('Tất cả')
+                ->badge(fn (): int => QaQuestion::query()->count()),
+            'pending' => Tab::make('Chờ trả lời')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', 'pending'))
+                ->badge(fn (): ?int => ($c = QaQuestion::query()->where('status', 'pending')->count()) > 0 ? $c : null)
+                ->badgeColor('warning'),
+            'answered' => Tab::make('Đã trả lời')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', 'answered'))
+                ->badge(fn (): ?int => ($c = QaQuestion::query()->where('status', 'answered')->count()) > 0 ? $c : null)
+                ->badgeColor('success'),
+            'public' => Tab::make('Đang công khai')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->published())
+                ->badgeColor('info'),
+            'archived' => Tab::make('Lưu trữ')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', 'archived'))
+                ->badgeColor('gray'),
         ];
     }
 }

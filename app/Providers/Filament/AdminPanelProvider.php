@@ -102,7 +102,10 @@ class AdminPanelProvider extends PanelProvider
             }
 
             $table->stackedOnMobile($page::getResource() !== PostResource::class)
-                ->persistSortInSession()->persistColumnsInSession();
+                ->paginated([10, 25, 50, 100])
+                ->defaultPaginationPageOption(25)
+                ->persistSortInSession()
+                ->persistColumnsInSession();
         });
 
         TextColumn::configureUsing(function (TextColumn $column): void {

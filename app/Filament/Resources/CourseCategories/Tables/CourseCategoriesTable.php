@@ -4,6 +4,7 @@ namespace App\Filament\Resources\CourseCategories\Tables;
 
 use App\Support\ContentTranslations;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
@@ -14,7 +15,8 @@ class CourseCategoriesTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->defaultSort('created_at', 'desc')
+            ->reorderable('sort_order')
+            ->defaultSort('sort_order', 'asc')
             ->columns([
                 TextColumn::make('name')
                     ->label('Tên danh mục')
@@ -23,16 +25,25 @@ class CourseCategoriesTable
                 TextColumn::make('slug')
                     ->label('Slug')
                     ->searchable(),
+                TextColumn::make('courses_count')
+                    ->label('Số khóa học')
+                    ->counts('courses')
+                    ->badge()
+                    ->color('info')
+                    ->sortable(),
                 ContentTranslations::statusColumn('CourseCategory'),
                 TextColumn::make('icon')
                     ->label('Icon Class')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('color')
                     ->label('Màu chữ')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('bg')
                     ->label('Màu nền')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('sort_order')
                     ->label('Thứ tự sắp xếp')
                     ->numeric()
@@ -48,11 +59,10 @@ class CourseCategoriesTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                //
-            ])
+            ->filters([])
             ->recordActions([
                 EditAction::make(),
+                DeleteAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

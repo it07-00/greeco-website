@@ -483,6 +483,8 @@ class ReportController
             'course' => ['nullable', 'integer'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'ids' => ['nullable', 'array'],
+            'ids.*' => ['integer'],
         ]);
         $query = DB::table('eduquiz_session_participants as a')
             ->join('eduquiz_participants as p', 'p.id', '=', 'a.participant_id')
@@ -520,6 +522,9 @@ class ReportController
         }
         if (! empty($data['to'])) {
             $query->where('s.created_at', '<', CarbonImmutable::parse($data['to'], 'Asia/Ho_Chi_Minh')->addDay()->setTimezone(config('app.timezone')));
+        }
+        if (! empty($data['ids'])) {
+            $query->whereIn('a.id', array_map('intval', $data['ids']));
         }
 
         return $query;

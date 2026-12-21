@@ -178,6 +178,26 @@ class LibraryController
             ->with('notice', "Đã gắn {$added} câu hỏi vào bộ đề \"{$quiz->title}\".");
     }
 
+    public function bulkUpdateSeconds(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+            'seconds' => ['required', 'integer', 'between:5,600'],
+        ], [
+            'ids.required' => 'Chọn ít nhất một câu hỏi để cập nhật thời gian.',
+            'seconds.required' => 'Chọn hoặc nhập thời gian trả lời.',
+            'seconds.between' => 'Thời gian mỗi câu phải từ 5 đến 600 giây.',
+        ]);
+
+        $count = Access::scope(Question::query(), $request->user())
+            ->whereIn('id', $data['ids'])
+            ->update(['seconds' => (int) $data['seconds']]);
+
+        return redirect()->route('eduquiz.staff.questions')
+            ->with('notice', "Đã cập nhật thời gian trả lời ({$data['seconds']} giây) cho {$count} câu hỏi.");
+    }
+
     public function image(Request $request, Question $question)
     {
         Access::authorize($question, $request->user());
@@ -246,7 +266,10 @@ class LibraryController
             $quizzes->whereLike('title', '%'.$search.'%');
         }
 
-        return view('eduquiz.admin.quizzes', ['quizzes' => $quizzes->paginate(20)->withQueryString()]);
+        return view('eduquiz.admin.quizzes', [
+            'quizzes' => $quizzes->paginate(20)->withQueryString(),
+            'courses' => Course::orderBy('title')->get(['id', 'title']),
+        ]);
     }
 
     public function courses(Request $request)
@@ -447,6 +470,35 @@ class LibraryController
             ->delete();
 
         return redirect()->route('eduquiz.staff.quizzes')->with('notice', "Đã xóa {$count} bộ đề đã chọn.");
+    }
+
+    public function bulkAssignCourse(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer'],
+            'course_id' => ['required', 'string'],
+        ], [
+            'ids.required' => 'Chọn ít nhất một bộ đề.',
+            'course_id.required' => 'Chọn khóa đào tạo cần gán.',
+        ]);
+
+        $targetCourseId = null;
+        $courseLabel = 'Chưa gán khóa đào tạo';
+        if ($data['course_id'] !== 'none') {
+            $course = Course::findOrFail((int) $data['course_id']);
+            $targetCourseId = $course->id;
+            $courseLabel = $course->title;
+        }
+
+        $count = Access::scope(Quiz::query(), $request->user())
+            ->whereIn('id', $data['ids'])
+            ->update(['course_id' => $targetCourseId]);
+
+        return redirect()->route('eduquiz.staff.quizzes')
+            ->with('notice', $targetCourseId
+                ? "Đã gán {$count} bộ đề vào khóa \"{$courseLabel}\"."
+                : "Đã gỡ liên kết khóa đào tạo khỏi {$count} bộ đề.");
     }
 
     private function syncQuestionQuizzes(Question $question, array $targetQuizIds, bool $onlyAttach = false): void

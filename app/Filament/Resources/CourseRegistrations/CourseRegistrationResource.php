@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CourseRegistrations;
 
+use App\Filament\Resources\CourseRegistrations\Pages\CreateCourseRegistration;
 use App\Filament\Resources\CourseRegistrations\Pages\EditCourseRegistration;
 use App\Filament\Resources\CourseRegistrations\Pages\ListCourseRegistrations;
 use App\Filament\Resources\CourseRegistrations\Schemas\CourseRegistrationForm;
@@ -80,6 +81,7 @@ class CourseRegistrationResource extends Resource
     {
         return [
             'index' => ListCourseRegistrations::route('/'),
+            'create' => CreateCourseRegistration::route('/create'),
             'edit' => EditCourseRegistration::route('/{record}/edit'),
         ];
     }

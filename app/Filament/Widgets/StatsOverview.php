@@ -69,7 +69,10 @@ class StatsOverview extends StatsOverviewWidget
         $newRegistrations = CourseRegistration::where('status', 'new')->count();
         $todayRegistrations = CourseRegistration::whereDate('created_at', today())->count();
         $totalRegistrations = CourseRegistration::count();
-        $totalAttendees = RegistrationAttendee::count();
+        $totalAttendees = max(
+            RegistrationAttendee::count(),
+            (int) CourseRegistration::sum('attendee_count'),
+        );
         $regTrend = $this->buildSevenDayTrend(
             CourseRegistration::where('created_at', '>=', $weekStart)->pluck('created_at'),
         );

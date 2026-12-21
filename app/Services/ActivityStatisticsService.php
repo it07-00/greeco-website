@@ -19,7 +19,6 @@ use App\Models\EduQuiz\Result;
 use App\Models\EduQuiz\Room;
 use App\Models\Post;
 use App\Models\Project;
-use App\Models\RegistrationAttendee;
 use App\Models\Service;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -71,7 +70,7 @@ class ActivityStatisticsService
         $registrationStats = $this->summarizePeriods(CourseRegistration::query(), $ranges);
         $newRegistrations = CourseRegistration::query()->where('status', 'new')->count();
 
-        $attendeeStats = $this->summarizePeriods(RegistrationAttendee::query(), $ranges);
+        $attendeeStats = $this->summarizeColumnPeriods(CourseRegistration::query(), 'attendee_count', $ranges);
 
         $contactStats = $this->summarizePeriods(Contact::query(), $ranges);
         $unreadContacts = Contact::query()->where('is_read', false)->count();
@@ -180,6 +179,42 @@ class ActivityStatisticsService
                 .'SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as week_count, '
                 .'SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as month_count, '
                 .'SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END) as year_count',
+                [
+                    $ranges['today_start'],
+                    $ranges['today_end'],
+                    $ranges['week_start'],
+                    $ranges['week_end'],
+                    $ranges['month_start'],
+                    $ranges['month_end'],
+                    $ranges['year_start'],
+                    $ranges['year_end'],
+                ],
+            )
+            ->first();
+
+        return [
+            'today' => (int) ($row?->today_count ?? 0),
+            'week' => (int) ($row?->week_count ?? 0),
+            'month' => (int) ($row?->month_count ?? 0),
+            'year' => (int) ($row?->year_count ?? 0),
+            'total' => (int) ($row?->total_count ?? 0),
+        ];
+    }
+
+    /**
+     * @param  Builder<*>  $query
+     * @param  array<string, string>  $ranges
+     * @return array{today: int, week: int, month: int, year: int, total: int}
+     */
+    private function summarizeColumnPeriods(Builder $query, string $column, array $ranges): array
+    {
+        $row = $query
+            ->selectRaw(
+                "COALESCE(SUM({$column}), 0) as total_count, "
+                ."COALESCE(SUM(CASE WHEN created_at BETWEEN ? AND ? THEN {$column} ELSE 0 END), 0) as today_count, "
+                ."COALESCE(SUM(CASE WHEN created_at BETWEEN ? AND ? THEN {$column} ELSE 0 END), 0) as week_count, "
+                ."COALESCE(SUM(CASE WHEN created_at BETWEEN ? AND ? THEN {$column} ELSE 0 END), 0) as month_count, "
+                ."COALESCE(SUM(CASE WHEN created_at BETWEEN ? AND ? THEN {$column} ELSE 0 END), 0) as year_count",
                 [
                     $ranges['today_start'],
                     $ranges['today_end'],

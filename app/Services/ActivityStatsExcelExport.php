@@ -284,7 +284,9 @@ class ActivityStatsExcelExport
                 $registration->company_name,
                 $registration->tax_code,
                 $registration->company_address,
-                $registration->contact_name,
+                $registration->contact_job_title
+                    ? $registration->contact_name.' ('.$registration->contact_job_title.')'
+                    : $registration->contact_name,
                 $registration->contact_email,
                 $registration->contact_phone,
                 (int) $registration->attendee_count,

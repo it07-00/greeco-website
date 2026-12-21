@@ -853,3 +853,426 @@
         padding: 34px 20px;
     }
 }
+
+/* Upgraded Course Registration Form & Picker Enhancements */
+.picker-search-wrap {
+    position: relative;
+}
+
+.picker-search-icon {
+    color: #5b7871;
+    left: 14px;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.picker-search-input {
+    background: #f8fbfa;
+    border: 1.5px solid #b5cbc4;
+    border-radius: 7px;
+    color: #111111;
+    font-size: .9rem;
+    min-height: 46px;
+    padding: 8px 14px 8px 38px;
+    width: 100%;
+}
+
+.picker-search-input:focus {
+    background: #ffffff;
+    border-color: var(--picker-green);
+    box-shadow: 0 0 0 3px rgba(15, 81, 62, .12);
+    outline: none;
+}
+
+.picker-course-preview {
+    background: #f3faf7;
+    border: 1px solid #c6e2d9;
+    border-radius: 10px;
+    margin-top: 14px;
+    padding: 14px 16px;
+}
+
+.registration-progress-bar {
+    background: #f5f9f8;
+    border: 1px solid #dde9e5;
+    border-radius: 10px;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 10px 12px;
+}
+
+.registration-progress-step {
+    align-items: center;
+    color: #64748b;
+    display: flex;
+    font-size: .8rem;
+    font-weight: 700;
+    gap: 8px;
+}
+
+.registration-progress-step .step-dot {
+    align-items: center;
+    background: #e2ebe8;
+    border-radius: 50%;
+    color: #334155;
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: .72rem;
+    font-weight: 800;
+    height: 22px;
+    justify-content: center;
+    width: 22px;
+}
+
+.registration-progress-step.is-active {
+    color: #0F513E;
+}
+
+.registration-progress-step.is-active .step-dot {
+    background: #dff2ec;
+    border: 1.5px solid #0F513E;
+    color: #0F513E;
+}
+
+.registration-progress-step.is-complete {
+    color: #0F513E;
+}
+
+.registration-progress-step.is-complete .step-dot {
+    background: #0F513E;
+    color: #ffffff;
+}
+
+.registration-draft-banner {
+    align-items: center;
+    background: #eefaf4;
+    border: 1px solid #bce3cf;
+    border-radius: 8px;
+    color: #0b3b2e;
+    display: flex;
+    font-size: .82rem;
+    gap: 10px;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding: 9px 14px;
+}
+
+.course-quick-switcher {
+    position: relative;
+}
+
+.course-switcher-trigger {
+    align-items: center;
+    background: #f3f8f6;
+    border: 1px solid #cfe0db;
+    border-radius: 999px;
+    color: #0F513E;
+    cursor: pointer;
+    display: inline-flex;
+    font-size: .78rem;
+    font-weight: 700;
+    gap: 6px;
+    list-style: none;
+    padding: 5px 12px;
+}
+
+.course-switcher-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.course-switcher-popover {
+    background: #ffffff;
+    border: 1px solid #cfe0db;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(7, 40, 31, .14);
+    margin-top: 6px;
+    min-width: min(320px, 86vw);
+    padding: 12px;
+    position: absolute;
+    right: 0;
+    z-index: 20;
+}
+
+.attendee-stepper {
+    align-items: stretch;
+    border: 1.5px solid #c6d8d3;
+    border-radius: 8px;
+    display: inline-flex;
+    overflow: hidden;
+}
+
+.attendee-stepper-btn {
+    align-items: center;
+    background: #f3f8f6;
+    border: 0;
+    color: #0F513E;
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 1.1rem;
+    font-weight: 800;
+    justify-content: center;
+    min-width: 38px;
+    padding: 0 10px;
+    transition: background-color .15s ease;
+}
+
+.attendee-stepper-btn:hover:not(:disabled) {
+    background: #dff2ec;
+}
+
+.attendee-stepper-btn:disabled {
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.attendee-count-input {
+    border: 0 !important;
+    border-left: 1px solid #d5e3df !important;
+    border-right: 1px solid #d5e3df !important;
+    border-radius: 0 !important;
+    font-weight: 700;
+    text-align: center;
+    width: 66px !important;
+}
+
+.attendee-preset-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.attendee-preset-chip,
+.registration-inline-chip {
+    background: #f4f9f7;
+    border: 1px solid #cbe0da;
+    border-radius: 999px;
+    color: #0F513E;
+    cursor: pointer;
+    font-size: .76rem;
+    font-weight: 700;
+    padding: 4px 11px;
+    transition: all .15s ease;
+}
+
+.attendee-preset-chip:hover,
+.attendee-preset-chip.is-active,
+.registration-inline-chip:hover {
+    background: #0F513E;
+    border-color: #0F513E;
+    color: #ffffff;
+}
+
+.attendee-primary-badge {
+    background: #e4f5ed;
+    border-radius: 999px;
+    color: #0F513E;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 2px 9px;
+}
+
+.attendee-remove-btn {
+    background: transparent;
+    border: 1px solid #f1c0c5;
+    border-radius: 999px;
+    color: #c92a2a;
+    cursor: pointer;
+    font-size: .74rem;
+    font-weight: 700;
+    padding: 3px 10px;
+}
+
+.attendee-remove-btn:hover {
+    background: #fff5f5;
+    border-color: #e03131;
+}
+
+.registration-add-attendee-btn {
+    border-style: dashed;
+    border-width: 1.5px;
+    font-weight: 700;
+    padding: 7px 16px;
+}
+
+.bulk-paste-box {
+    background: #f8fbfa;
+    border: 1px dashed #b9d3cb;
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+.company-roster-note {
+    align-items: flex-start;
+    background: #effaf5;
+    border: 1px solid #c5e6d8;
+    border-radius: 8px;
+    color: #0b3b2e;
+    display: flex;
+    font-size: .8rem;
+    gap: 8px;
+    line-height: 1.45;
+    padding: 9px 12px;
+}
+
+.bulk-paste-summary {
+    color: #0F513E;
+    cursor: pointer;
+    font-size: .83rem;
+    font-weight: 700;
+}
+
+.bulk-paste-body {
+    margin-top: 10px;
+}
+
+.consultation-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.registration-consent-box {
+    background: #f7fbf9;
+    border: 1px solid #dceae5;
+    border-radius: 10px;
+    padding: 12px 14px 12px 38px;
+}
+
+.summary-meta-pill {
+    background: #e7f5ef;
+    border-radius: 999px;
+    color: #0F513E;
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 800;
+    padding: 3px 10px;
+}
+
+.summary-meta-pill.is-accent {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.summary-instructor-row {
+    align-items: center;
+    background: #f8fbfa;
+    border: 1px solid #e3eeeb;
+    border-radius: 8px;
+    display: flex;
+    gap: 10px;
+    padding: 8px 11px;
+}
+
+.summary-pricing-box {
+    background: #f6fbf9;
+    border: 1px solid #dbeae5;
+    border-radius: 10px;
+    padding: 12px 14px;
+}
+
+.summary-support-box {
+    background: #f9fbfa;
+    border-top: 1px solid #e0e9e7;
+    padding-top: 12px;
+}
+
+.summary-support-link {
+    align-items: center;
+    color: #0F513E !important;
+    display: flex;
+    font-size: .82rem;
+    font-weight: 700;
+    gap: 7px;
+    margin-top: 4px;
+    text-decoration: none;
+}
+
+.registration-code-wrap {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.registration-copy-code-btn {
+    background: #0F513E;
+    border: 0;
+    border-radius: 10px;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: .82rem;
+    font-weight: 700;
+    padding: 12px 16px;
+}
+
+.registration-copy-code-btn:hover {
+    background: #0B3B2E;
+}
+
+.registration-receipt-box {
+    background: #f8fbfa;
+    border: 1px solid #dce8e4;
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.receipt-box-title {
+    color: #0F513E;
+    font-size: .85rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+
+.receipt-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.receipt-label {
+    color: #64748b;
+    display: block;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.receipt-value {
+    color: #0f172a;
+    display: block;
+    font-size: .88rem;
+}
+
+@media (max-width: 575px) {
+    .registration-progress-bar,
+    .receipt-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    header,
+    footer,
+    .d-print-none {
+        display: none !important;
+    }
+
+    .registration-success-page {
+        background: #ffffff !important;
+        padding: 0 !important;
+    }
+
+    .registration-success-card {
+        border: 1px solid #cccccc !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        padding: 24px !important;
+    }
+}

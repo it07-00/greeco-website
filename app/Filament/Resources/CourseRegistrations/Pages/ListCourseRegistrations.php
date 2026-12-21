@@ -6,6 +6,7 @@ use App\Filament\Resources\CourseRegistrations\CourseRegistrationResource;
 use App\Models\CourseRegistration;
 use App\Services\ActivityStatsExcelExport;
 use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -68,6 +69,7 @@ class ListCourseRegistrations extends ListRecords
 
                     return app(ActivityStatsExcelExport::class)->downloadCourseRegistrations($records);
                 }),
+            CreateAction::make()->label('Tạo đăng ký mới'),
         ];
     }
 

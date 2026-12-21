@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class CourseRegistration extends Model
 {
@@ -31,6 +32,7 @@ class CourseRegistration extends Model
         'company_address',
         'tax_code',
         'contact_name',
+        'contact_job_title',
         'contact_email',
         'contact_phone',
         'attendee_count',
@@ -48,6 +50,36 @@ class CourseRegistration extends Model
         'is_read' => 'boolean',
         'consent_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $registration): void {
+            if (blank($registration->code)) {
+                $registration->code = self::generateUniqueCode();
+            }
+
+            if ($registration->consent_at === null) {
+                $registration->consent_at = now();
+            }
+
+            if (blank($registration->registration_type)) {
+                $registration->registration_type = filled($registration->company_name) ? 'company' : 'individual';
+            }
+
+            if (blank($registration->source)) {
+                $registration->source = 'website';
+            }
+        });
+    }
+
+    public static function generateUniqueCode(): string
+    {
+        do {
+            $code = 'DK-'.now()->format('ymd').'-'.Str::upper(Str::random(6));
+        } while (self::query()->where('code', $code)->exists());
+
+        return $code;
+    }
 
     public function course(): BelongsTo
     {

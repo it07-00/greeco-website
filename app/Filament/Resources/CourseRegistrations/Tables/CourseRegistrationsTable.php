@@ -58,9 +58,12 @@ class CourseRegistrationsTable
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('contact_name')
-                    ->label('Người liên hệ')
-                    ->description(fn (CourseRegistration $record): ?string => $record->contact_email)
-                    ->searchable(['contact_name', 'contact_email', 'tax_code']),
+                    ->label('Người đại diện / Liên hệ')
+                    ->description(fn (CourseRegistration $record): ?string => implode(' · ', array_filter([
+                        $record->contact_job_title,
+                        $record->contact_email,
+                    ])) ?: null)
+                    ->searchable(['contact_name', 'contact_job_title', 'contact_email', 'tax_code']),
                 TextColumn::make('contact_phone')
                     ->label('Điện thoại')
                     ->searchable()
@@ -70,6 +73,9 @@ class CourseRegistrationsTable
                     ->label('Học viên')
                     ->numeric()
                     ->badge()
+                    ->description(fn (CourseRegistration $record): ?string => $record->registration_type === 'company'
+                        ? ($record->attendees->isNotEmpty() ? 'Đã chốt DS' : 'Dự kiến')
+                        : null)
                     ->sortable(),
                 TextColumn::make('source')
                     ->label('Nguồn')
@@ -142,12 +148,17 @@ class CourseRegistrationsTable
                                         .($a->email ? ' · '.e($a->email) : ''))
                                     ->implode('<br>');
 
+                                $repTitle = $record->contact_job_title ? ' ('.e($record->contact_job_title).')' : '';
+                                $rosterHtml = $attendeeLines !== ''
+                                    ? '<div class="pt-2"><strong>Danh sách học viên đã chốt ('.$record->attendees->count().'):</strong><br>'.$attendeeLines.'</div>'
+                                    : '<div class="pt-1 text-gray-600"><strong>Quy mô tham dự:</strong> '.(int) $record->attendee_count.' học viên dự kiến (chốt danh sách sau báo giá)</div>';
+
                                 $html = '<div class="space-y-1 text-sm">'
                                     .'<div><strong>Khóa học:</strong> '.e($record->course?->title ?? '—').'</div>'
                                     .'<div><strong>Đơn vị:</strong> '.e($record->company_name ?: 'Cá nhân').($record->tax_code ? ' (MST: '.e($record->tax_code).')' : '').'</div>'
-                                    .'<div><strong>Liên hệ:</strong> '.e($record->contact_name).' · '.e($record->contact_phone).' · '.e($record->contact_email).'</div>'
+                                    .'<div><strong>Người đại diện:</strong> '.e($record->contact_name).$repTitle.' · '.e($record->contact_phone).' · '.e($record->contact_email).'</div>'
+                                    .$rosterHtml
                                     .($record->consultation_question ? '<div><strong>Câu hỏi tư vấn:</strong> '.nl2br(e($record->consultation_question)).'</div>' : '')
-                                    .($attendeeLines !== '' ? '<div class="pt-2"><strong>Danh sách học viên ('.$record->attendees->count().'):</strong><br>'.$attendeeLines.'</div>' : '')
                                     .'</div>';
 
                                 return new HtmlString($html);

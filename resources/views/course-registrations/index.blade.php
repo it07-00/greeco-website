@@ -12,6 +12,16 @@
     if ($courseCategories->isEmpty()) {
         $courseCategories = $courses->pluck('title')->take(8)->values();
     }
+
+    $coursesMeta = $courses->mapWithKeys(fn ($c) => [
+        $c->slug => [
+            'title' => $c->title,
+            'category' => $c->category?->name ?: __('Khóa học chuyên đề'),
+            'price' => $c->price ?: __('Liên hệ'),
+            'description' => \Illuminate\Support\Str::limit(trim(strip_tags((string) $c->description)), 160),
+            'detailUrl' => website_route('slug.show', $c->slug),
+        ],
+    ]);
 @endphp
 
 @extends('layouts.app')
@@ -82,7 +92,24 @@
                                 $groupedCourses = $courses->groupBy(fn ($c) => $c->category?->name ?: __('Khóa học khác'));
                             @endphp
                             <form method="GET" action="{{ website_route('course-registration.index') }}">
-                            @if(app()->getLocale() === 'en')<input type="hidden" name="lang" value="en">@endif
+                                @if(app()->getLocale() === 'en')<input type="hidden" name="lang" value="en">@endif
+
+                                <div class="mb-3">
+                                    <label class="picker-form-label" for="picker-search-input">
+                                        {{ __('Tìm nhanh khóa học') }}
+                                    </label>
+                                    <div class="picker-search-wrap">
+                                        <i class="fa-solid fa-magnifying-glass picker-search-icon" aria-hidden="true"></i>
+                                        <input
+                                            type="search"
+                                            id="picker-search-input"
+                                            class="picker-search-input"
+                                            placeholder="{{ __('Nhập từ khóa (VD: ISO 14064, ESG, HSE, Workshop...)') }}"
+                                            autocomplete="off"
+                                        >
+                                    </div>
+                                </div>
+
                                 <label class="picker-form-label" for="course">
                                     {{ __('Khóa học') }} <span class="text-danger" aria-hidden="true">*</span>
                                 </label>
@@ -98,6 +125,21 @@
                                         </optgroup>
                                     @endforeach
                                 </select>
+                                <div class="small text-danger mt-1 d-none" id="picker-no-match">
+                                    {{ __('Không tìm thấy khóa học khớp từ khóa. Vui lòng thử từ khóa khác.') }}
+                                </div>
+
+                                <div class="picker-course-preview d-none" id="picker-course-preview" aria-live="polite">
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                                        <span class="summary-meta-pill" id="preview-course-category"></span>
+                                        <strong class="text-success small" id="preview-course-price"></strong>
+                                    </div>
+                                    <div class="fw-bold text-dark mb-1" id="preview-course-title"></div>
+                                    <p class="small text-secondary mb-2" id="preview-course-desc"></p>
+                                    <a href="#" target="_blank" rel="noopener" class="small fw-bold text-success text-decoration-none" id="preview-course-link">
+                                        {{ __('Xem chi tiết đề cương khóa học') }} ↗
+                                    </a>
+                                </div>
 
                                 <button class="picker-submit" type="submit">
                                     {{ __('Tiếp tục đăng ký') }}
@@ -120,6 +162,9 @@
                                      height="130"
                                      class="d-block rounded">
                             </div>
+                            <p class="small text-white-50 mb-0 mt-2">
+                                {{ __('Quét mã QR để mở nhanh biểu mẫu đăng ký trên điện thoại.') }}
+                            </p>
                         </div>
                         <a class="picker-context-link" href="{{ website_route('services.dao-tao') }}">
                             {{ __('Khám phá toàn bộ khóa học') }}
@@ -171,3 +216,87 @@
         </section>
     </main>
 @endsection
+
+@push('scripts')
+    @if ($courses->isNotEmpty())
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const coursesMeta = @json($coursesMeta);
+                const selectEl = document.getElementById('course');
+                const searchInput = document.getElementById('picker-search-input');
+                const noMatchEl = document.getElementById('picker-no-match');
+                const previewEl = document.getElementById('picker-course-preview');
+                if (!selectEl) return;
+
+                const originalGroups = Array.from(selectEl.querySelectorAll('optgroup')).map(function (group) {
+                    return {
+                        label: group.label,
+                        options: Array.from(group.querySelectorAll('option')).map(function (opt) {
+                            return { value: opt.value, text: opt.textContent.trim() };
+                        }),
+                    };
+                });
+
+                function updatePreview() {
+                    const slug = selectEl.value;
+                    const meta = slug && coursesMeta[slug];
+                    if (!meta || !previewEl) {
+                        previewEl?.classList.add('d-none');
+                        return;
+                    }
+                    document.getElementById('preview-course-category').textContent = meta.category;
+                    document.getElementById('preview-course-price').textContent = meta.price;
+                    document.getElementById('preview-course-title').textContent = meta.title;
+                    const descEl = document.getElementById('preview-course-desc');
+                    descEl.textContent = meta.description || '';
+                    descEl.classList.toggle('d-none', !meta.description);
+                    document.getElementById('preview-course-link').href = meta.detailUrl;
+                    previewEl.classList.remove('d-none');
+                }
+
+                selectEl.addEventListener('change', updatePreview);
+
+                searchInput?.addEventListener('input', function () {
+                    const keyword = this.value.trim().toLowerCase();
+                    const currentVal = selectEl.value;
+
+                    Array.from(selectEl.querySelectorAll('optgroup')).forEach(g => g.remove());
+
+                    let matchCount = 0;
+                    let firstMatchSlug = '';
+
+                    originalGroups.forEach(function (group) {
+                        const matched = group.options.filter(function (opt) {
+                            return keyword === ''
+                                || opt.text.toLowerCase().includes(keyword)
+                                || group.label.toLowerCase().includes(keyword);
+                        });
+                        if (matched.length === 0) return;
+
+                        const optgroup = document.createElement('optgroup');
+                        optgroup.label = group.label;
+                        matched.forEach(function (opt) {
+                            const option = document.createElement('option');
+                            option.value = opt.value;
+                            option.textContent = opt.text;
+                            if (opt.value === currentVal) option.selected = true;
+                            optgroup.appendChild(option);
+                            matchCount++;
+                            if (!firstMatchSlug) firstMatchSlug = opt.value;
+                        });
+                        selectEl.appendChild(optgroup);
+                    });
+
+                    if (keyword !== '' && matchCount === 1 && firstMatchSlug) {
+                        selectEl.value = firstMatchSlug;
+                    } else if (!selectEl.querySelector(`option[value="${CSS.escape(currentVal)}"]`)) {
+                        selectEl.selectedIndex = 0;
+                    }
+
+                    noMatchEl?.classList.toggle('d-none', matchCount > 0);
+                    updatePreview();
+                });
+            });
+        </script>
+    @endif
+@endpush

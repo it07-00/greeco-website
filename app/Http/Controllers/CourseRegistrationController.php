@@ -8,7 +8,6 @@ use App\Models\CourseRegistration;
 use App\Services\CourseRegistrationQrCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -44,7 +43,16 @@ class CourseRegistrationController extends Controller
     {
         abort_unless($course->is_active, 404);
 
-        return view('course-registrations.create', compact('course'));
+        $course->loadMissing('category');
+        $otherCourses = Course::query()
+            ->with('category:id,name')
+            ->where('is_active', true)
+            ->whereKeyNot($course->id)
+            ->orderBy('sort_order')
+            ->orderBy('title')
+            ->get(['id', 'course_category_id', 'title', 'slug', 'price']);
+
+        return view('course-registrations.create', compact('course', 'otherCourses'));
     }
 
     public function store(
@@ -54,31 +62,25 @@ class CourseRegistrationController extends Controller
         abort_unless($course->is_active, 404);
 
         $validated = $request->validated();
-        $attendees = array_map(
-            fn (array $attendee) => Arr::only($attendee, ['full_name', 'job_title', 'email', 'phone']),
-            array_values($validated['attendees']),
-        );
-        $primaryAttendee = $attendees[0];
 
         $registration = DB::transaction(function () use (
             $course,
-            $validated,
-            $attendees,
-            $primaryAttendee
+            $validated
         ): CourseRegistration {
             $isCompany = ($validated['registration_type'] ?? 'company') === 'company';
 
             $registration = CourseRegistration::create([
                 'course_id' => $course->id,
-                'code' => $this->generateCode(),
+                'code' => CourseRegistration::generateUniqueCode(),
                 'registration_type' => $validated['registration_type'] ?? 'company',
                 'company_name' => $isCompany ? $validated['company_name'] : null,
                 'company_address' => $isCompany ? $validated['company_address'] : null,
                 'tax_code' => $isCompany ? $validated['tax_code'] : null,
-                'contact_name' => $primaryAttendee['full_name'],
-                'contact_email' => $primaryAttendee['email'],
-                'contact_phone' => $primaryAttendee['phone'],
-                'attendee_count' => count($attendees),
+                'contact_name' => $validated['contact_name'],
+                'contact_job_title' => $validated['contact_job_title'] ?? null,
+                'contact_email' => $validated['contact_email'],
+                'contact_phone' => $validated['contact_phone'],
+                'attendee_count' => $isCompany ? (int) $validated['attendee_count'] : 1,
                 'invoice_email' => $validated['invoice_email'] ?? null,
                 'consultation_question' => $validated['consultation_question'] ?? null,
                 'source' => $validated['source'],
@@ -86,7 +88,15 @@ class CourseRegistrationController extends Controller
                 'consent_at' => now(),
             ]);
 
-            $registration->attendees()->createMany($attendees);
+            // Individual registrants are the actual attendee; corporate rosters are finalized at quotation.
+            if (! $isCompany) {
+                $registration->attendees()->create([
+                    'full_name' => $validated['contact_name'],
+                    'job_title' => $validated['contact_job_title'] ?? null,
+                    'email' => $validated['contact_email'],
+                    'phone' => $validated['contact_phone'],
+                ]);
+            }
 
             return $registration;
         });
@@ -96,7 +106,7 @@ class CourseRegistrationController extends Controller
 
     public function success(CourseRegistration $registration): View
     {
-        $registration->load('course');
+        $registration->load(['course', 'attendees']);
 
         return view('course-registrations.success', compact('registration'));
     }
@@ -139,14 +149,5 @@ class CourseRegistrationController extends Controller
             'Cache-Control' => 'public, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
         ]);
-    }
-
-    private function generateCode(): string
-    {
-        do {
-            $code = 'DK-'.now()->format('ymd').'-'.Str::upper(Str::random(6));
-        } while (CourseRegistration::query()->where('code', $code)->exists());
-
-        return $code;
     }
 }

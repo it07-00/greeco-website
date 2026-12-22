@@ -8,6 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · GREECO EduQuiz</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="stylesheet" href="{{ versioned_asset('assets/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ versioned_asset('assets/eduquiz/eduquiz.css') }}">
     <script defer src="{{ versioned_asset('assets/eduquiz/sweetalert2.all.min.js') }}"></script>
     <script type="module" src="{{ versioned_asset('assets/eduquiz/eduquiz.js') }}"></script>
@@ -17,46 +18,49 @@
     $fullStage = $fullStage ?? false;
     $staffUser = $staff ? auth()->user() : null;
     $instructor = $staff && \App\Services\EduQuiz\Access::instructor($staffUser);
-    $bodyClass = trim(($staff ? 'is-staff ' : '').($fullStage ? 'is-full-stage' : ''));
+    $bodyClass = trim('d-flex flex-column min-vh-100 '.($staff ? 'is-staff ' : '').($fullStage ? 'is-full-stage' : ''));
+    $containerClass = $fullStage ? 'container-fluid px-2 px-sm-3 px-lg-4' : ($staff ? 'container-xxl' : 'container');
 @endphp
 <body
-    @if ($bodyClass !== '') class="{{ $bodyClass }}" @endif
+    class="{{ $bodyClass }}"
     @if (session('notice')) data-flash-notice="{{ session('notice') }}" @endif
     @if ($errors->any()) data-flash-error="{{ implode("\n", $errors->all()) }}" @endif
 >
-<header class="site-header">
-    <div class="page-width header-inner">
-        <a class="brand" href="{{ route($staff ? 'eduquiz.staff.index' : 'eduquiz.join') }}">
-            <span class="brand-mark">
-                <img src="{{ asset('assets/images/logo-greeco-stacked.png') }}" alt="Logo Viện GREECO">
-            </span>
-            <span class="brand-text">
-                <span class="brand-title">GREECO <strong>EduQuiz</strong></span>
-                <span class="brand-sub">{{ $staff ? 'Quản trị đào tạo & trắc nghiệm' : 'Nền tảng trắc nghiệm trực tuyến' }}</span>
-            </span>
-        </a>
-        @if ($staff)
-            <div class="header-actions">
-                <a class="header-link" href="{{ route('eduquiz.join') }}" target="_blank" rel="noopener">Cổng học viên ↗</a>
-                @unless ($instructor)
-                    <a class="header-link" href="{{ route('filament.admin.pages.dashboard') }}">GREECO Admin</a>
-                @endunless
-                @if ($staffUser)
-                    <span class="staff-user-chip">
-                        <strong>{{ $staffUser->name }}</strong>
-                        <span class="staff-user-role">{{ $instructor ? 'Giảng viên' : 'Quản trị' }}</span>
-                    </span>
-                @endif
-                <form method="post" action="{{ route($instructor ? 'filament.instructor.auth.logout' : 'filament.admin.auth.logout') }}">
-                    @csrf
-                    <button class="button quiet sm" type="submit">Đăng xuất</button>
-                </form>
-            </div>
-        @endif
+<header class="site-header bg-white border-bottom shadow-sm sticky-top">
+    <div class="{{ $containerClass }} py-2">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <a class="brand d-inline-flex align-items-center gap-2 text-decoration-none text-dark" href="{{ route($staff ? 'eduquiz.staff.index' : 'eduquiz.join') }}">
+                <span class="brand-mark">
+                    <img src="{{ asset('assets/images/logo-greeco-stacked.png') }}" alt="Logo Viện GREECO">
+                </span>
+                <span class="d-flex flex-column lh-sm">
+                    <span class="fw-bold">GREECO <span class="text-success">EduQuiz</span></span>
+                    <small class="text-muted d-none d-sm-inline" style="font-size: 0.74rem;">{{ $staff ? 'Quản trị đào tạo & trắc nghiệm' : 'Nền tảng trắc nghiệm trực tuyến' }}</small>
+                </span>
+            </a>
+            @if ($staff)
+                <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
+                    <a class="btn btn-sm btn-light border text-dark" href="{{ route('eduquiz.join') }}" target="_blank" rel="noopener">Cổng học viên ↗</a>
+                    @unless ($instructor)
+                        <a class="btn btn-sm btn-light border text-dark d-none d-sm-inline-block" href="{{ route('filament.admin.pages.dashboard') }}">GREECO Admin</a>
+                    @endunless
+                    @if ($staffUser)
+                        <span class="badge bg-light text-dark border d-none d-lg-inline-flex align-items-center gap-2 py-2 px-3 rounded-pill fw-normal">
+                            <strong>{{ $staffUser->name }}</strong>
+                            <span class="badge bg-success">{{ $instructor ? 'Giảng viên' : 'Quản trị' }}</span>
+                        </span>
+                    @endif
+                    <form method="post" action="{{ route($instructor ? 'filament.instructor.auth.logout' : 'filament.admin.auth.logout') }}" class="m-0">
+                        @csrf
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Đăng xuất</button>
+                    </form>
+                </div>
+            @endif
+        </div>
     </div>
 </header>
 
-<main class="{{ $fullStage ? 'stage-main' : 'page-width' }} {{ $staff ? 'staff' : '' }}" id="main">
+<main class="flex-grow-1 {{ $fullStage ? 'stage-main d-flex flex-column py-2' : $containerClass.' py-3 py-md-4' }} {{ $staff ? 'staff' : '' }}" id="main">
     @if ($staff)
         @php
             $navIcons = [
@@ -71,7 +75,7 @@
                 'settings' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
             ];
         @endphp
-        <nav class="module-nav" aria-label="Quản lý trắc nghiệm">
+        <nav class="module-nav nav nav-pills flex-nowrap overflow-auto bg-white border rounded-3 p-1 mb-3 mb-md-4 shadow-sm" aria-label="Quản lý trắc nghiệm">
             @foreach ([
                 'index' => 'Tổng quan',
                 'guide' => 'Quy trình',
@@ -87,25 +91,36 @@
                     $active = request()->routeIs('eduquiz.staff.'.$item, 'eduquiz.staff.'.$item.'.*')
                         || ($item === 'results' && request()->routeIs('eduquiz.staff.feedbacks'));
                 @endphp
-                <a href="{{ route('eduquiz.staff.'.$item) }}" @if($active) aria-current="page" @endif>{!! $navIcons[$item] ?? '' !!}<span>{{ $label }}</span></a>
+                <a class="nav-link d-inline-flex align-items-center gap-2 text-nowrap {{ $active ? 'active bg-success text-white' : 'text-dark' }}"
+                   href="{{ route('eduquiz.staff.'.$item) }}"
+                   @if($active) aria-current="page" @endif>
+                    {!! $navIcons[$item] ?? '' !!}<span>{{ $label }}</span>
+                </a>
             @endforeach
         </nav>
     @endif
+
     @if (session('notice'))
-        <p class="notice" role="status">{{ session('notice') }}</p>
+        <div class="alert alert-success py-2 px-3 mb-3" role="status">{{ session('notice') }}</div>
     @endif
     @if ($errors->any())
-        <div class="notice error" role="alert">
-            <strong>Vui lòng kiểm tra thông tin</strong>
-            <ul>@foreach ($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul>
+        <div class="alert alert-danger py-2 px-3 mb-3" role="alert">
+            <strong class="d-block mb-1">Vui lòng kiểm tra thông tin</strong>
+            <ul class="mb-0 ps-3">
+                @foreach ($errors->all() as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
+
     @yield('content')
 </main>
-<footer class="site-footer">
-    <div class="page-width footer-inner">
-        <span>Viện Nghiên cứu và Phát triển Kinh tế Xanh · GREECO</span>
-        <span class="muted">Hệ thống đánh giá & kiểm tra đào tạo trực tuyến</span>
+
+<footer class="site-footer bg-white border-top py-3 mt-auto text-muted small">
+    <div class="{{ $containerClass }} d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1">
+        <span class="text-dark fw-bold">Viện Nghiên cứu và Phát triển Kinh tế Xanh · GREECO</span>
+        <span>Hệ thống đánh giá & kiểm tra đào tạo trực tuyến</span>
     </div>
 </footer>
 </body>

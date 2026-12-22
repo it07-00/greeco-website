@@ -46,7 +46,19 @@ function element(tag, className, label) {
 }
 
 function button(label, action, kind = 'quiet') {
-    const node = element('button', 'button ' + kind, label);
+    const tokens = kind.split(/\s+/).filter(Boolean);
+    const classes = ['btn'];
+    if (tokens.includes('primary')) classes.push('btn-success');
+    else if (tokens.includes('danger-outline')) classes.push('btn-outline-danger');
+    else if (tokens.includes('danger')) classes.push('btn-danger');
+    else classes.push('btn-outline-secondary', 'bg-white');
+    if (tokens.includes('sm')) classes.push('btn-sm');
+    for (const token of tokens) {
+        if (!['primary', 'quiet', 'danger', 'danger-outline', 'sm'].includes(token)) {
+            classes.push(token);
+        }
+    }
+    const node = element('button', classes.join(' '), label);
     node.type = 'button';
     node.dataset.action = action;
     return node;
@@ -182,19 +194,18 @@ function startArena(root) {
         const fbSrc = root.dataset.qrFacebook;
         if (!zaloSrc && !fbSrc) return null;
 
-        const section = element('section', 'community-qr-section');
-        const head = element('div', 'community-qr-head');
-        head.append(
-            element('h2', '', 'Kết nối cùng cộng đồng GREECO'),
-            element('p', 'muted small', 'Quét mã QR bên dưới để tham gia nhóm Zalo và theo dõi trang Facebook chính thức của GREECO.'),
+        const section = element('section', 'card shadow-sm border rounded-3 mt-3 mx-auto w-100 community-qr-section');
+        const body = element('div', 'card-body p-3 p-sm-4 text-center');
+        body.append(
+            element('h2', 'h5 fw-bold mb-1', 'Kết nối cùng cộng đồng GREECO'),
+            element('p', 'text-muted small mb-3', 'Quét mã QR bên dưới để tham gia nhóm Zalo và theo dõi trang Facebook chính thức của GREECO.'),
         );
-        section.append(head);
 
-        const grid = element('div', 'community-qr-grid');
+        const grid = element('div', 'row g-3 justify-content-center');
         const cards = [
             {
                 src: zaloSrc,
-                kind: 'is-zalo',
+                badgeClass: 'badge bg-success mb-2',
                 badge: 'Nhóm Zalo',
                 title: 'Nhóm Zalo GREECO',
                 desc: 'Cập nhật tài liệu đào tạo, trao đổi chuyên môn & lịch sự kiện mới nhất.',
@@ -202,7 +213,7 @@ function startArena(root) {
             },
             {
                 src: fbSrc,
-                kind: 'is-facebook',
+                badgeClass: 'badge bg-warning text-dark mb-2',
                 badge: 'Facebook',
                 title: 'Facebook GREECO',
                 desc: 'Theo dõi tin tức, hoạt động và các khóa đào tạo từ Viện GREECO.',
@@ -212,45 +223,50 @@ function startArena(root) {
 
         cards.forEach((item) => {
             if (!item.src) return;
-            const card = element('article', 'community-qr-card ' + item.kind);
-            card.append(element('span', 'community-qr-badge', item.badge));
-            const frame = element('div', 'community-qr-frame');
-            const img = element('img');
+            const col = element('div', 'col-12 col-sm-6');
+            const card = element('article', 'p-3 bg-light border rounded-3 h-100 d-flex flex-column align-items-center');
+            card.append(element('span', item.badgeClass, item.badge));
+            const frame = element('div', 'community-qr-frame bg-white border rounded-3 p-2 mb-2');
+            const img = element('img', 'img-fluid rounded');
             img.src = item.src;
             img.alt = item.alt;
             img.loading = 'lazy';
             frame.append(img);
             card.append(
                 frame,
-                element('h3', 'community-qr-title', item.title),
-                element('p', 'community-qr-desc', item.desc),
+                element('h3', 'h6 fw-bold mb-1', item.title),
+                element('p', 'text-muted small mb-0', item.desc),
             );
-            grid.append(card);
+            col.append(card);
+            grid.append(col);
         });
 
-        section.append(grid);
+        body.append(grid);
+        section.append(body);
         return section;
     }
 
     function buildFeedbackBanner() {
-        const banner = element('div', 'feedback-banner' + (state.feedback ? ' is-done' : ''));
-        const info = element('div', 'feedback-banner-info');
+        const banner = element('div', 'card shadow-sm border-success rounded-3 mt-3 mx-auto w-100 feedback-banner' + (state.feedback ? ' bg-success-soft' : ''));
+        const body = element('div', 'card-body p-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2');
+        const info = element('div', 'd-flex flex-column');
         if (state.feedback) {
             const stars = '★'.repeat(state.feedback.rating) + '☆'.repeat(Math.max(0, 5 - state.feedback.rating));
             info.append(
-                element('strong', '', 'Cảm ơn bạn đã đánh giá bài giảng!'),
-                element('span', 'feedback-stars-inline', stars + ' (' + state.feedback.rating + '/5)'),
+                element('strong', 'small', 'Cảm ơn bạn đã đánh giá bài giảng!'),
+                element('span', 'text-warning fw-bold', stars + ' (' + state.feedback.rating + '/5)'),
             );
             const editBtn = button('Chỉnh sửa đánh giá', 'open-feedback', 'quiet sm');
-            banner.append(info, editBtn);
+            body.append(info, editBtn);
         } else {
             info.append(
-                element('strong', '', 'Bạn thấy bài giảng hôm nay thế nào?'),
-                element('span', 'muted small', 'Dành 10 giây đánh giá để giúp GREECO hoàn thiện hơn.'),
+                element('strong', 'small', 'Bạn thấy bài giảng hôm nay thế nào?'),
+                element('span', 'text-muted small', 'Dành 10 giây đánh giá để giúp GREECO hoàn thiện hơn.'),
             );
             const openBtn = button('Đánh giá bài giảng', 'open-feedback', 'primary sm');
-            banner.append(info, openBtn);
+            body.append(info, openBtn);
         }
+        banner.append(body);
         return banner;
     }
 
@@ -369,42 +385,44 @@ function startArena(root) {
     }
 
     function placeholder(title, detail, badgeText) {
-        const panel = element('div', 'arena placeholder');
+        const panel = element('div', 'card shadow-sm border rounded-3 mx-auto w-100 arena placeholder');
+        const body = element('div', 'card-body p-4 text-center d-flex flex-column align-items-center gap-2');
         if (badgeText) {
-            const iconWrap = element('div', 'placeholder-icon');
-            iconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>';
-            panel.append(iconWrap, element('div', 'score-pill', badgeText));
+            body.append(element('span', 'badge bg-success rounded-pill fs-5 px-4 py-2', badgeText));
         }
-        panel.append(element('h2', '', title), element('p', '', detail));
+        body.append(element('h2', 'h4 fw-bold mb-0', title), element('p', 'text-muted mb-0', detail));
+        panel.append(body);
         return panel;
     }
 
     function questionPanel(question) {
-        const panel = element('section', host ? 'arena' : 'arena arena-stage-panel');
-        const top = element('div', 'arena-top');
-        top.append(element('span', 'question-count', 'Câu ' + (question.position + 1) + ' / ' + state.total));
+        const panel = element('section', host ? 'card bg-light border rounded-3 p-3 arena' : 'arena arena-stage-panel flex-grow-1 d-flex flex-column justify-content-between gap-3');
+        const top = element('div', 'd-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 arena-top');
+        top.append(element('span', 'badge bg-light text-dark border py-2 px-2', 'Câu ' + (question.position + 1) + ' / ' + state.total));
         if (!host && question.multiple) {
-            top.append(element('span', 'question-type-badge is-multiple', 'Chọn nhiều đáp án'));
+            top.append(element('span', 'badge bg-success-soft text-success border py-2 px-2', 'Chọn nhiều đáp án'));
         }
 
         if (!host) {
-            const zone = element('div', 'stage-question-zone');
+            const zone = element('div', 'stage-question-zone d-flex flex-column align-items-center justify-content-center gap-2');
             if (question.image) {
-                const frame = element('div', 'stage-image-frame');
-                const image = element('img', 'question-image');
+                const frame = element('div', 'bg-white border rounded-3 p-2 shadow-sm stage-image-frame');
+                const image = element('img', 'img-fluid rounded question-image');
                 image.src = question.image;
                 image.alt = 'Ảnh minh họa câu ' + (question.position + 1);
                 frame.append(image);
                 zone.append(frame);
             }
-            const banner = element('div', 'stage-prompt-banner');
-            banner.append(top, element('h2', '', question.prompt));
+            const banner = element('div', 'card shadow-sm border rounded-3 w-100 stage-prompt-banner');
+            const bannerBody = element('div', 'card-body p-3 p-md-4');
+            bannerBody.append(top, element('h2', 'h5 fw-bold mb-0 stage-prompt-title', question.prompt));
+            banner.append(bannerBody);
             zone.append(banner);
             panel.append(zone);
         } else {
-            panel.append(top, element('h2', '', question.prompt));
+            panel.append(top, element('h2', 'h5 fw-bold mb-3 stage-prompt-title', question.prompt));
             if (question.image) {
-                const image = element('img', 'question-image');
+                const image = element('img', 'img-fluid rounded border bg-white p-2 mb-3 d-block mx-auto question-image');
                 image.src = question.image;
                 image.alt = 'Ảnh minh họa câu ' + (question.position + 1);
                 panel.append(image);
@@ -413,11 +431,13 @@ function startArena(root) {
 
         const form = element('form', host ? '' : 'stage-options-form');
         form.dataset.position = question.position;
-        const options = element('div', 'options');
+        const options = element('div', 'row g-2 options');
         const selected = selfChoices.get(question.position) ?? question.choices ?? [];
         const locked = state.phase !== 'open' || (state.mode === 'live' && question.choices !== null);
         question.options.forEach((option, index) => {
-            const choice = element(host ? 'div' : 'label', 'option');
+            const col = element('div', 'col-12 col-md-6 d-flex option-col');
+            const choice = element(host ? 'div' : 'label', 'option w-100');
+            choice.dataset.optionIndex = String(index);
             if (!host) {
                 const input = element('input');
                 input.type = question.multiple ? 'checkbox' : 'radio';
@@ -435,9 +455,10 @@ function startArena(root) {
             );
             if (question.correct?.includes(index)) {
                 choice.dataset.correct = '';
-                choice.append(element('span', 'choice-status', 'Đáp án đúng'));
+                choice.append(element('span', 'badge bg-success choice-status', 'Đáp án đúng'));
             }
-            options.append(choice);
+            col.append(choice);
+            options.append(col);
         });
         form.append(options);
         if (!host && !locked && state.mode === 'live') {
@@ -446,16 +467,18 @@ function startArena(root) {
             send.dataset.send = '';
             form.append(send);
         } else if (!host && !locked && state.mode === 'self' && !stageProgress) {
-            const clearBtn = button('Bỏ chọn đáp án', 'clear', 'quiet sm arena-clear-btn');
+            const clearBtn = button('Bỏ chọn đáp án', 'clear', 'quiet sm mt-2');
             clearBtn.hidden = selected.length === 0;
             clearBtn.dataset.clearChoice = '';
             form.append(clearBtn);
         }
         if (!host && state.mode === 'live' && question.choices !== null) {
-            form.append(element('p', 'explanation', 'Đã ghi nhận đáp án của bạn.'));
+            form.append(element('div', 'alert alert-success py-2 px-3 mt-2 mb-0 small', 'Đã ghi nhận đáp án của bạn.'));
         }
         panel.append(form);
-        if (question.explanation) panel.append(element('p', 'explanation', question.explanation));
+        if (question.explanation) {
+            panel.append(element('div', 'alert alert-light border py-2 px-3 mt-2 mb-0 small explanation', question.explanation));
+        }
         return panel;
     }
 
@@ -491,48 +514,50 @@ function startArena(root) {
                 }
             }
             if (!host && state.review?.length) {
-                const reviewWrap = element('section', 'review-section');
-                reviewWrap.append(element('h2', 'review-heading', 'Xem lại bài làm & đáp án đúng'));
-                const list = element('div', 'review-list');
+                const reviewWrap = element('section', 'mt-3 mx-auto w-100 review-section');
+                reviewWrap.append(element('h2', 'h5 fw-bold mb-2', 'Xem lại bài làm & đáp án đúng'));
+                const list = element('div', 'd-flex flex-column gap-3');
                 state.review.forEach((item) => {
-                    const card = element('article', 'review-card ' + (item.isCorrect ? 'is-correct' : item.answered ? 'is-wrong' : 'is-unanswered'));
-                    const head = element('div', 'review-card-head');
+                    const card = element('article', 'card shadow-sm border rounded-3 ' + (item.isCorrect ? 'border-success' : item.answered ? 'border-danger' : ''));
+                    const cardBody = element('div', 'card-body p-3');
+                    const head = element('div', 'd-flex align-items-center justify-content-between gap-2 mb-2');
                     head.append(
-                        element('span', 'review-qnum', 'Câu ' + (item.position + 1) + '/' + state.total),
+                        element('span', 'small fw-bold text-secondary text-uppercase', 'Câu ' + (item.position + 1) + '/' + state.total),
                         element(
                             'span',
-                            'review-status ' + (item.isCorrect ? 'high' : item.answered ? 'low' : 'muted'),
+                            'badge ' + (item.isCorrect ? 'bg-success' : item.answered ? 'bg-danger' : 'bg-secondary'),
                             item.isCorrect ? 'Đúng' : item.answered ? 'Sai' : 'Chưa trả lời',
                         ),
                     );
-                    card.append(head, element('h3', 'review-prompt', item.prompt));
+                    cardBody.append(head, element('h3', 'h6 fw-bold mb-2 text-break review-prompt', item.prompt));
                     if (item.image) {
-                        const img = element('img', 'review-image');
+                        const img = element('img', 'img-fluid rounded border mb-2 question-image');
                         img.src = item.image;
                         img.alt = 'Ảnh minh họa câu ' + (item.position + 1);
-                        card.append(img);
+                        cardBody.append(img);
                     }
-                    const opts = element('ul', 'review-options');
+                    const opts = element('ul', 'list-group mb-0');
                     item.options.forEach((text, index) => {
                         const picked = item.choices.includes(index);
                         const isRight = item.correct.includes(index);
-                        const li = element('li', 'review-option'
-                            + (isRight ? ' is-right' : '')
-                            + (picked && !isRight ? ' is-picked-wrong' : ''));
-                        li.append(element('span', 'review-opt-text', letter(index) + '. ' + cleanOptionText(text, index)));
+                        const li = element('li', 'list-group-item py-2 d-flex flex-wrap align-items-center justify-content-between gap-2'
+                            + (isRight ? ' list-group-item-success fw-bold' : '')
+                            + (picked && !isRight ? ' list-group-item-danger fw-bold' : ''));
+                        li.append(element('span', 'small text-break', letter(index) + '. ' + cleanOptionText(text, index)));
                         if (picked && isRight) {
-                            li.append(element('span', 'review-tag right', 'Bạn chọn · Đúng'));
+                            li.append(element('span', 'badge bg-success', 'Bạn chọn · Đúng'));
                         } else if (isRight) {
-                            li.append(element('span', 'review-tag right', 'Đáp án đúng'));
+                            li.append(element('span', 'badge bg-success', 'Đáp án đúng'));
                         } else if (picked) {
-                            li.append(element('span', 'review-tag wrong', 'Bạn chọn'));
+                            li.append(element('span', 'badge bg-danger', 'Bạn chọn'));
                         }
                         opts.append(li);
                     });
-                    card.append(opts);
+                    cardBody.append(opts);
                     if (item.explanation) {
-                        card.append(element('p', 'review-explanation', 'Giải thích: ' + item.explanation));
+                        cardBody.append(element('div', 'mt-2 p-2 px-3 bg-light border rounded-3 small text-muted explanation', 'Giải thích: ' + item.explanation));
                     }
+                    card.append(cardBody);
                     list.append(card);
                 });
                 reviewWrap.append(list);
@@ -634,91 +659,93 @@ function startArena(root) {
         if (participantsPanel) participantsPanel.hidden = !showParticipants;
         if (showParticipants) {
             participantsPanel.replaceChildren();
-            participantsPanel.append(element('h2', '', 'Học viên trong phòng (' + state.members + ')'));
+            participantsPanel.append(element('h2', 'h6 fw-bold mb-2', 'Học viên trong phòng (' + state.members + ')'));
             const rows = state.participants || [];
             if (!rows.length) {
-                participantsPanel.append(element('p', 'muted small', 'Chưa có học viên nào tham gia phòng thi.'));
+                participantsPanel.append(element('p', 'text-muted small mb-0', 'Chưa có học viên nào tham gia phòng thi.'));
             } else {
-                const list = element('ul', 'participant-roster-list');
+                const list = element('ul', 'list-group');
                 rows.forEach((p) => {
-                    const li = element('li');
-                    const info = element('div');
+                    const li = element('li', 'list-group-item py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2');
+                    const info = element('div', 'small');
                     info.append(element('strong', '', p.name));
                     if (p.company) {
-                        info.append(element('span', 'muted small', ' · ' + p.company));
+                        info.append(element('span', 'text-muted', ' · ' + p.company));
                     }
                     const statusText = p.finished
                         ? (p.score !== null ? p.score + '/' + p.total + ' điểm' : 'Hoàn thành')
                         : 'Đang làm · Lượt ' + p.attempt;
-                    const badge = element('span', 'review-status ' + (p.finished ? 'high' : 'muted'), statusText);
+                    const badge = element('span', 'badge ' + (p.finished ? 'bg-success' : 'bg-secondary'), statusText);
                     li.append(info, badge);
                     list.append(li);
                 });
                 participantsPanel.append(list);
                 if (state.members > rows.length) {
-                    participantsPanel.append(element('p', 'muted small', 'Đang hiển thị ' + rows.length + ' học viên mới nhất trên tổng số ' + state.members + '.'));
+                    participantsPanel.append(element('p', 'text-muted small mt-2 mb-0', 'Đang hiển thị ' + rows.length + ' học viên mới nhất trên tổng số ' + state.members + '.'));
                 }
             }
         }
         if (showChart) {
-            const heading = element('h2', '', 'Tỷ lệ lựa chọn đáp án');
-            chart.replaceChildren(heading);
+            chart.replaceChildren(element('h2', 'h6 fw-bold mb-2', 'Tỷ lệ lựa chọn đáp án'));
             if (state.correctRate !== null && state.correctRate !== undefined) {
-                const rateNote = element(
+                chart.append(element(
                     'p',
-                    'muted small',
+                    'text-muted small mb-2',
                     'Tỉ lệ trả lời đúng câu này: ' + state.correctCount + '/' + state.answered + ' lượt (' + state.correctRate + '%)',
-                );
-                rateNote.style.marginBottom = '12px';
-                chart.append(rateNote);
+                ));
             }
-            const list = element('div');
+            const list = element('div', 'd-flex flex-column gap-2');
             question.options.forEach((option, index) => {
                 const votes = state.counts[index] ?? 0;
                 const percent = state.answered ? Math.round(100 * votes / state.answered) : 0;
-                const row = element('div', 'chart-row');
-                const track = element('div', 'chart-track');
+                const row = element('div', 'chart-row small fw-bold');
+                row.dataset.optionIndex = String(index);
+                const track = element('div', 'progress mt-1');
+                track.style.height = '10px';
                 track.setAttribute('aria-hidden', 'true');
-                const bar = element('div', 'chart-bar');
+                const bar = element('div', 'progress-bar chart-bar');
                 bar.style.width = percent + '%';
                 track.append(bar);
-                row.append(element('span', '', letter(index) + '. ' + cleanOptionText(option, index) + ' · ' + votes + ' lượt (' + percent + '%)'), track);
+                row.append(element('span', 'd-block text-break', letter(index) + '. ' + cleanOptionText(option, index) + ' · ' + votes + ' lượt (' + percent + '%)'), track);
                 list.append(row);
             });
             chart.append(list);
         }
         if (showLeaders) {
-            const list = element('ol');
-            state.leaders.forEach((row) => list.append(element('li', '', row.label + ' · ' + row.score + ' điểm')));
-            leaders.replaceChildren(element('h2', '', 'Bảng xếp hạng'), list.childElementCount ? list : element('p', '', 'Chưa có điểm được ghi nhận.'));
+            const list = element('ol', 'list-group list-group-numbered');
+            state.leaders.forEach((row) => list.append(element('li', 'list-group-item py-2 px-3 small fw-bold', row.label + ' · ' + row.score + ' điểm')));
+            leaders.replaceChildren(element('h2', 'h6 fw-bold mb-2', 'Bảng xếp hạng'), list.childElementCount ? list : element('p', 'text-muted small mb-0', 'Chưa có điểm được ghi nhận.'));
         }
         if (showAnalytics) {
             const summary = state.analytics.summary;
             const qStats = state.analytics.questions;
             analyticsPanel.replaceChildren();
-            analyticsPanel.append(element('h2', '', 'Phổ điểm & Tỉ lệ đúng từng câu'));
+            analyticsPanel.append(element('h2', 'h6 fw-bold mb-2', 'Phổ điểm & Tỉ lệ đúng từng câu'));
 
-            const kpi = element('div', 'room-analytics-kpi');
+            const kpi = element('div', 'd-flex flex-wrap gap-2 mb-3');
             kpi.append(
-                element('span', 'status-badge', 'Hoàn thành: ' + summary.completed + ' lượt'),
-                element('span', 'status-badge', 'Điểm cao nhất: ' + (summary.highest_percent !== null ? summary.highest_score + '/' + summary.highest_total + ' (' + summary.highest_percent + '%)' : '—')),
-                element('span', 'status-badge', 'Điểm TB: ' + (summary.average !== null ? summary.average + '%' : '—')),
+                element('span', 'badge bg-success py-2 px-2', 'Hoàn thành: ' + summary.completed + ' lượt'),
+                element('span', 'badge bg-light text-dark border py-2 px-2', 'Điểm cao nhất: ' + (summary.highest_percent !== null ? summary.highest_score + '/' + summary.highest_total + ' (' + summary.highest_percent + '%)' : '—')),
+                element('span', 'badge bg-light text-dark border py-2 px-2', 'Điểm TB: ' + (summary.average !== null ? summary.average + '%' : '—')),
             );
             analyticsPanel.append(kpi);
 
             if (summary.completed > 0) {
-                const distTitle = element('h3', 'room-analytics-sub', 'Phổ điểm');
-                const distWrap = element('div', 'dist-grid');
+                const distTitle = element('h3', 'h6 fw-bold mt-2 mb-2', 'Phổ điểm');
+                const distWrap = element('div', 'd-flex flex-column gap-2');
                 summary.distribution.forEach((band) => {
-                    const row = element('div', 'dist-row' + (band.is_peak ? ' is-peak' : ''));
-                    const track = element('div', 'dist-track');
-                    const bar = element('div', 'dist-bar');
+                    const row = element('div', 'row g-2 align-items-center small');
+                    const colTrack = element('div', 'col-8 col-sm-6');
+                    const track = element('div', 'progress');
+                    track.style.height = '10px';
+                    const bar = element('div', 'progress-bar ' + (band.is_peak ? 'bg-success' : 'bg-primary'));
                     bar.style.width = band.percent + '%';
                     track.append(bar);
+                    colTrack.append(track);
                     row.append(
-                        element('span', 'dist-label', band.label),
-                        track,
-                        element('span', 'dist-value', band.count + ' lượt (' + band.percent + '%)'),
+                        element('div', 'col-12 col-sm-3 fw-bold', band.label),
+                        colTrack,
+                        element('div', 'col-4 col-sm-3 text-end fw-bold', band.count + ' lượt (' + band.percent + '%)'),
                     );
                     distWrap.append(row);
                 });
@@ -726,20 +753,24 @@ function startArena(root) {
             }
 
             if (qStats?.questions?.length) {
-                const qTitle = element('h3', 'room-analytics-sub', 'Tỉ lệ đúng từng câu');
-                const qList = element('div', 'dist-grid');
+                const qTitle = element('h3', 'h6 fw-bold mt-3 mb-2', 'Tỉ lệ đúng từng câu');
+                const qList = element('div', 'd-flex flex-column gap-2');
                 qStats.questions.forEach((q) => {
-                    const row = element('div', 'dist-row');
-                    const track = element('div', 'rate-track');
-                    const bar = element('div', 'rate-bar ' + q.level);
+                    const row = element('div', 'row g-2 align-items-center small');
+                    const colTrack = element('div', 'col-8 col-sm-5');
+                    const track = element('div', 'progress');
+                    track.style.height = '10px';
+                    const barColor = q.level === 'high' ? 'bg-success' : (q.level === 'medium' ? 'bg-warning' : 'bg-danger');
+                    const bar = element('div', 'progress-bar ' + barColor);
                     bar.style.width = (q.correct_rate ?? 0) + '%';
                     track.append(bar);
+                    colTrack.append(track);
                     const labelText = 'Câu ' + q.number + ': ' + (q.prompt.length > 48 ? q.prompt.slice(0, 48) + '…' : q.prompt);
                     const valText = q.correct_rate !== null ? q.correct + '/' + q.answered + ' (' + q.correct_rate + '%)' : 'Chưa có lượt';
                     row.append(
-                        element('span', 'dist-label', labelText),
-                        track,
-                        element('span', 'dist-value', valText),
+                        element('div', 'col-12 col-sm-4 fw-bold text-break', labelText),
+                        colTrack,
+                        element('div', 'col-4 col-sm-3 text-end fw-bold', valText),
                     );
                     qList.append(row);
                 });
@@ -1068,19 +1099,19 @@ function startBuilder(builder) {
     }
 
     function appendQuestion(id, label) {
-        const item = element('li');
+        const item = element('li', 'list-group-item p-2 px-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2');
         item.dataset.questionId = id;
         const input = element('input');
         input.type = 'hidden';
         input.name = 'questions[]';
         input.value = id;
-        const controls = element('div', 'actions');
-        for (const [text, action, kind] of [['Lên', 'up', 'quiet sm'], ['Xuống', 'down', 'quiet sm'], ['Bỏ', 'remove', 'danger sm']]) {
+        const controls = element('div', 'd-flex gap-1 align-self-end align-self-sm-center flex-shrink-0');
+        for (const [text, action, kind] of [['Lên', 'up', 'quiet sm'], ['Xuống', 'down', 'quiet sm'], ['Bỏ', 'remove', 'danger-outline sm']]) {
             const control = button(text, action, kind);
             control.dataset.order = action;
             controls.append(control);
         }
-        item.append(input, element('span', '', label), controls);
+        item.append(input, element('span', 'small fw-bold text-break flex-grow-1', label), controls);
         list.append(item);
     }
 

@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Course;
 use App\Models\EduQuiz\Attempt;
 use App\Models\EduQuiz\Question;
 use App\Models\EduQuiz\Quiz;
 use App\Models\EduQuiz\Room;
 use App\Models\User;
+use App\Services\EduQuiz\Access;
 use App\Services\EduQuiz\Play;
 use App\Services\EduQuiz\Privacy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -847,7 +849,7 @@ class EduQuizTest extends TestCase
             'description' => 'Mô tả ban đầu',
         ])->assertRedirect(route('eduquiz.staff.courses'));
 
-        $internalCourse = \App\Models\Course::where('title', 'Khóa nội bộ A')->sole();
+        $internalCourse = Course::where('title', 'Khóa nội bộ A')->sole();
         $this->post(route('eduquiz.staff.courses.update', $internalCourse), [
             'title' => 'Khóa nội bộ A (đã sửa)',
             'description' => 'Mô tả mới',
@@ -855,7 +857,7 @@ class EduQuizTest extends TestCase
         $this->assertSame('Khóa nội bộ A (đã sửa)', $internalCourse->fresh()->title);
 
         // Active public website course cannot be edited or deleted from EduQuiz
-        $publicCourse = \App\Models\Course::create([
+        $publicCourse = Course::create([
             'title' => 'Khóa công khai Website',
             'slug' => 'khoa-cong-khai-website',
             'price' => 'Liên hệ',
@@ -897,7 +899,7 @@ class EduQuizTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $instructor = User::where('email', 'gv.moi@greeco.test')->sole();
-        $this->assertTrue(\App\Services\EduQuiz\Access::instructor($instructor));
+        $this->assertTrue(Access::instructor($instructor));
 
         // Instructor cannot create/delete instructors
         $this->actingAs($instructor)->post(route('eduquiz.staff.instructors.store'), [
@@ -1082,6 +1084,26 @@ class EduQuizTest extends TestCase
         } finally {
             @unlink($tmp);
         }
+    }
+
+    public function test_quiz_join_and_participant_pages_include_mobile_viewport_and_autosave_hooks(): void
+    {
+        $admin = User::factory()->create();
+        $room = $this->room($admin, 'self');
+
+        $this->get(route('eduquiz.room', $room->pin))
+            ->assertOk()
+            ->assertSee('viewport-fit=cover', false)
+            ->assertSee('inputmode="numeric"', false);
+
+        $this->join($room);
+
+        $this->get(route('eduquiz.room', $room->pin))
+            ->assertOk()
+            ->assertSee('viewport-fit=cover', false)
+            ->assertSee('data-save-status', false)
+            ->assertSee('data-stage-progress', false)
+            ->assertSee('class="stage-dock"', false);
     }
 
     private function question(string $prompt): Question

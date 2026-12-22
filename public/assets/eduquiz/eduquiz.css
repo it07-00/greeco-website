@@ -4443,13 +4443,664 @@ body.has-modal {
     .community-qr-frame {
         max-width: 200px;
     }
+}
+
+/* ==========================================================================
+   MOBILE & TOUCH UX OPTIMIZATIONS (LEARNER STAGE, JOIN FORM & STAFF REMOTE)
+   ========================================================================== */
+
+/* Self-paced Question Jump Bar */
+.question-jump-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 2px 6px;
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+.question-jump-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.question-jump-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: rgba(255, 255, 255, 0.92);
+    color: #334155;
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.question-jump-pill:hover:not(:disabled) {
+    border-color: var(--green);
+    color: var(--green-dark);
+}
+
+.question-jump-pill.is-answered {
+    background: var(--green-soft);
+    border-color: #6ee7b7;
+    color: var(--green-dark);
+}
+
+.question-jump-pill.is-current {
+    background: var(--green);
+    border-color: var(--green);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(10, 123, 92, 0.25);
+}
+
+.question-jump-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Prominent Live Submit Button */
+.stage-options-form [data-send] {
+    display: flex;
+    width: min(100%, 380px);
+    min-height: 48px;
+    margin: 14px auto 0;
+    border-radius: 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(25, 135, 84, 0.24);
+}
+
+@media (max-width: 768px) {
+    /* Eliminate iOS/Android fixed-background scroll jank */
+    body {
+        background-attachment: scroll;
+    }
+
+    body::before {
+        background-size: min(300px, 68vmin) auto;
+        opacity: 0.055;
+    }
+
+    /* Prevent iOS Safari auto-zoom (<16px) & ensure 46px comfortable touch targets */
+    input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+    select,
+    textarea,
+    .feedback-comment-label textarea {
+        font-size: 16px !important;
+        min-height: 46px;
+        border-radius: 10px;
+        padding: 0.55rem 0.8rem;
+    }
+
+    /* Horizontal swipeable pill navigation for Staff/Instructor on mobile/tablet */
+    .module-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 6px 8px;
+        margin-bottom: 16px;
+        border-radius: 13px;
+    }
+
+    .module-nav::-webkit-scrollbar {
+        display: none;
+    }
+
+    .module-nav a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 38px;
+        padding: 7px 12px;
+        font-size: 0.83rem;
+    }
+
+    body.is-staff .page-width {
+        width: calc(100% - 24px);
+    }
+
+    .header-inner {
+        min-height: 56px;
+        gap: 10px;
+    }
+
+    .staff-user-chip {
+        display: none;
+    }
+
+    .toolbar-search,
+    .toolbar-search label,
+    .toolbar-search .toolbar-search-input,
+    .toolbar-search .toolbar-select,
+    .toolbar-search .toolbar-select-compact {
+        flex: 1 1 100%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .toolbar-actions {
+        width: 100%;
+    }
+
+    .toolbar-actions .button {
+        flex: 1;
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 639px) {
+    /* 1. Compact Header & Footer for Learner Mobile Screens */
+    .site-header .header-inner {
+        min-height: 50px;
+    }
+
+    .brand-mark {
+        height: 36px;
+    }
+
+    .brand-title {
+        font-size: 0.92rem;
+    }
+
+    .brand-sub {
+        display: none;
+    }
+
+    body.is-full-stage .site-header {
+        position: relative;
+    }
+
+    body.is-full-stage .header-inner {
+        min-height: 46px;
+    }
+
+    .site-footer,
+    body.is-full-stage .site-footer {
+        padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px));
+        font-size: 0.78rem;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    /* Hide footer clutter while actively answering on full-stage mobile */
+    body.is-full-stage:has(.arena-stage[data-phase-state="open"]) .site-footer,
+    body.is-full-stage:has(.arena-stage[data-phase-state="paused"]) .site-footer,
+    body.is-full-stage:has(.arena-stage[data-phase-state="closed"]) .site-footer,
+    body.is-full-stage:has(.arena-stage[data-phase-state="revealed"]) .site-footer {
+        display: none;
+    }
+
+    /* 2. Mobile Join Screen (/trac-nghiem & /trac-nghiem/{pin}) */
+    body:not(.is-staff):not(.is-full-stage) main {
+        justify-content: flex-start;
+        padding-block: 12px 28px;
+    }
+
+    .join-card {
+        padding: 18px 15px 20px;
+        border-radius: 16px;
+    }
+
+    .join-hero {
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+    }
+
+    .join-hero h1 {
+        font-size: 1.38rem;
+    }
+
+    .join-subtitle {
+        font-size: 0.9rem;
+        margin-top: 6px;
+    }
+
+    .join-meta-line {
+        font-size: 0.82rem;
+        background: #f0fdf8;
+        border: 1px solid #bbf7d0;
+        border-radius: 10px;
+        padding: 7px 10px;
+        margin-top: 10px;
+    }
+
+    .partner-banner {
+        padding: 10px 12px;
+        margin-bottom: 12px;
+    }
+
+    .join-form {
+        gap: 14px;
+    }
+
+    .pin-input {
+        font-size: 1.32rem !important;
+        letter-spacing: 0.18em;
+        min-height: 50px !important;
+    }
+
+    .contact-fieldset {
+        padding: 13px 13px 14px;
+        gap: 10px;
+    }
+
+    .field-grid {
+        gap: 12px;
+    }
+
+    .agreement-box {
+        padding: 13px;
+        gap: 10px;
+        border-radius: 14px;
+    }
+
+    .agreement-body {
+        max-height: 148px;
+        padding: 11px 12px;
+        font-size: 0.83rem;
+        line-height: 1.52;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .privacy-check {
+        padding: 11px 12px;
+        font-size: 0.86rem;
+        gap: 10px;
+    }
+
+    .privacy-check input {
+        width: 22px;
+        height: 22px;
+    }
+
+    .join-submit {
+        min-height: 52px;
+        font-size: 1rem;
+        border-radius: 12px;
+    }
+
+    /* 3. Learner Quiz Stage Topbar, Question Banner & Option Cards */
+    .arena-stage {
+        width: calc(100% - 20px);
+        gap: 10px;
+        padding-block: 8px 0;
+    }
+
+    .stage-topbar {
+        position: sticky;
+        top: 6px;
+        z-index: 42;
+        padding: 9px 12px;
+        gap: 8px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.1);
+    }
+
+    .stage-topbar-left {
+        flex: 1 1 100%;
+        gap: 10px;
+    }
+
+    .stage-company-logo {
+        height: 32px;
+        max-width: 96px;
+    }
+
+    .stage-title-wrap h1 {
+        font-size: 0.92rem;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .stage-subtitle {
+        font-size: 0.76rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .stage-topbar-right {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+        gap: 6px;
+        padding-top: 6px;
+        border-top: 1px solid #eef2f6;
+    }
+
+    .stage-timer {
+        padding: 4px 10px;
+        font-size: 0.78rem;
+        order: -1;
+    }
+
+    .stage-topbar-right .pin-badge,
+    .stage-topbar-right .status-badge,
+    .stage-topbar-right .quiz-save-pill {
+        font-size: 0.73rem;
+        padding: 0.3em 0.55em;
+    }
+
+    .question-jump-bar {
+        width: 100%;
+        margin-bottom: -2px;
+    }
+
+    .question-jump-pill {
+        min-width: 34px;
+        height: 32px;
+        font-size: 0.8rem;
+        border-radius: 9px;
+    }
+
+    .arena-stage-panel {
+        justify-content: flex-start;
+        gap: 12px;
+        padding-bottom: 12px;
+    }
+
+    .stage-question-zone {
+        flex: 0 0 auto;
+        justify-content: flex-start;
+        align-items: stretch;
+        gap: 10px;
+        padding-block: 2px;
+    }
+
+    .stage-image-frame {
+        padding: 8px;
+        border-radius: 13px;
+        width: 100%;
+    }
+
+    .stage-image-frame .question-image {
+        max-height: 190px;
+    }
+
+    .stage-prompt-banner {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        text-align: left;
+        padding: 14px 15px;
+        border-radius: 14px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .stage-prompt-banner .arena-top {
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .stage-prompt-banner h2 {
+        font-size: 1.02rem;
+        line-height: 1.48;
+    }
+
+    .arena-stage .options {
+        gap: 9px;
+    }
+
+    /* Clean non-overlapping flex layout for answer cards on mobile */
+    .arena-stage .option {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 10px 12px;
+        min-height: 62px;
+        padding: 12px 14px;
+        border-radius: 13px;
+        font-size: 0.94rem;
+        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2), 0 5px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .arena-stage .option-key {
+        position: static;
+        transform: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+
+    .arena-stage .option-text {
+        flex: 1 1 calc(100% - 52px);
+        line-height: 1.44;
+    }
+
+    .arena-stage .option .choice-status {
+        position: static;
+        margin-left: 44px;
+        font-size: 0.72rem;
+        padding: 0.28em 0.6em;
+    }
+
+    .arena-stage label.option:hover:not(:has(input:disabled)) {
+        transform: none;
+    }
+
+    .arena-stage label.option:active:not(:has(input:disabled)) {
+        transform: scale(0.988);
+    }
+
+    .stage-options-form [data-send] {
+        position: sticky;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        z-index: 30;
+        width: 100%;
+        min-height: 50px;
+        margin-top: 12px;
+        font-size: 1rem;
+        border-radius: 13px;
+    }
+
+    /* 4. Sticky Thumb-Zone Bottom Dock for Self-Paced Navigation */
+    .stage-dock {
+        position: sticky;
+        bottom: 0;
+        z-index: 38;
+        margin-top: auto;
+        margin-inline: -10px;
+        width: calc(100% + 20px);
+        border-radius: 16px 16px 0 0;
+        border-bottom: none;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 -8px 22px -6px rgba(15, 23, 42, 0.12);
+        gap: 8px;
+    }
+
+    .stage-progress {
+        flex: 1 1 100%;
+        max-width: none;
+        gap: 10px;
+    }
+
+    .stage-progress-pill {
+        font-size: 0.79rem;
+    }
+
+    .stage-controls {
+        width: 100%;
+        margin-left: 0;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .stage-controls .button {
+        min-height: 46px;
+        border-radius: 11px;
+        font-size: 0.92rem;
+        padding-inline: 14px;
+    }
+
+    .stage-controls [data-action="clear"] {
+        flex: 0 0 auto;
+        font-size: 0.83rem;
+        padding-inline: 11px;
+    }
+
+    .stage-controls [data-action="previous-question"] {
+        flex: 0 1 auto;
+    }
+
+    .stage-controls [data-action="next-question"],
+    .stage-controls [data-action="submit"],
+    .stage-controls [data-action="retry"] {
+        flex: 1 1 auto;
+        font-weight: 700;
+    }
+
+    /* 5. Post-Quiz Summary, Feedback Banner, Review Cards & Bottom-Sheet Modal */
+    .arena.placeholder {
+        min-height: 180px;
+        padding: 24px 16px;
+        border-radius: 16px;
+    }
+
+    .score-pill {
+        font-size: 1.28rem;
+        padding: 8px 18px;
+    }
+
+    .feedback-banner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 15px;
+        gap: 10px;
+    }
+
+    .feedback-banner .button {
+        width: 100%;
+        min-height: 42px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+    }
+
+    .community-qr-section {
+        padding: 18px 15px;
+        margin-top: 14px;
+        border-radius: 16px;
+    }
+
+    .review-card {
+        padding: 14px;
+        border-radius: 14px;
+    }
+
+    .review-prompt {
+        font-size: 0.95rem;
+    }
+
+    .review-option {
+        padding: 9px 11px;
+        font-size: 0.87rem;
+    }
+
+    .feedback-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
 
     .feedback-modal {
-        padding: 22px 18px 18px;
+        max-width: none;
+        max-height: 88dvh;
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+        padding: 20px 16px calc(18px + env(safe-area-inset-bottom, 0px));
     }
 
     .feedback-star {
-        width: 40px;
-        height: 40px;
+        width: 46px;
+        height: 46px;
+    }
+
+    .feedback-star svg {
+        width: 32px;
+        height: 32px;
+    }
+
+    .feedback-modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1.35fr;
+        gap: 10px;
+    }
+
+    .feedback-modal-actions .button {
+        width: 100%;
+        min-height: 46px;
+        border-radius: 11px;
+        font-size: 0.92rem;
+    }
+
+    /* 6. Instructor Live Control Screen on Mobile (/quan-ly-eduquiz/phong-thi/{id}) */
+    .staff .control-bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .staff .control-bar .button {
+        width: 100%;
+        min-height: 44px;
+        border-radius: 10px;
+    }
+
+    .staff .control-bar .button.primary,
+    .staff .control-bar [data-action="finish"] {
+        grid-column: 1 / -1;
+    }
+
+    .join-info {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 14px;
+    }
+
+    .join-info .actions {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .join-info .actions .button {
+        flex: 1 1 140px;
+        min-height: 42px;
+    }
+
+    .arena-head-top {
+        align-items: flex-start;
+    }
+
+    .arena-head-right {
+        width: 100%;
+        margin-left: 0;
     }
 }

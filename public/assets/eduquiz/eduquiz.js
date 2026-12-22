@@ -10,13 +10,14 @@ function cleanOptionText(text, index) {
 
 function toast(title, icon = 'success') {
     if (!window.Swal || !title) return;
+    const isMobile = window.matchMedia('(max-width: 639px)').matches;
     window.Swal.fire({
         toast: true,
-        position: 'top-end',
+        position: isMobile ? 'top' : 'top-end',
         icon,
         title,
         showConfirmButton: false,
-        timer: icon === 'error' ? 4200 : 2800,
+        timer: icon === 'error' ? 4200 : 2600,
         timerProgressBar: true,
     });
 }
@@ -317,11 +318,36 @@ function startArena(root) {
         }
 
         const wrap = board.querySelector('[data-self-progress]');
-        if (!wrap) return;
-        const label = wrap.querySelector('[data-self-progress-label]');
-        const bar = wrap.querySelector('[data-self-progress-bar]');
-        if (label) label.textContent = 'Tiến độ: đã trả lời ' + answeredCount + '/' + total + ' câu (' + pct + '%)';
-        if (bar) bar.style.width = pct + '%';
+        if (wrap) {
+            const label = wrap.querySelector('[data-self-progress-label]');
+            const bar = wrap.querySelector('[data-self-progress-bar]');
+            if (label) label.textContent = 'Tiến độ: đã trả lời ' + answeredCount + '/' + total + ' câu (' + pct + '%)';
+            if (bar) bar.style.width = pct + '%';
+        }
+
+        const nav = board.querySelector('[data-question-nav]');
+        if (nav) {
+            const firstUnanswered = state.questions.findIndex((q) => {
+                const picked = selfChoices.get(q.position) ?? q.choices ?? [];
+                return picked.length === 0;
+            });
+            const maxReachable = firstUnanswered === -1 ? total - 1 : Math.max(questionIndex, firstUnanswered);
+            nav.querySelectorAll('[data-jump-index]').forEach((pill) => {
+                const idx = Number(pill.dataset.jumpIndex);
+                const q = state.questions[idx];
+                const picked = q ? (selfChoices.get(q.position) ?? q.choices ?? []) : [];
+                const isDone = picked.length > 0;
+                const isCurrent = idx === questionIndex;
+                pill.classList.toggle('is-answered', isDone);
+                pill.classList.toggle('is-current', isCurrent);
+                pill.disabled = busy || (!isDone && idx > maxReachable);
+                if (isCurrent) {
+                    pill.setAttribute('aria-current', 'step');
+                } else {
+                    pill.removeAttribute('aria-current');
+                }
+            });
+        }
     }
 
     function clock() {
@@ -528,21 +554,39 @@ function startArena(root) {
             if (host && participantsPanel) actions.append(button('Học viên (' + state.members + ')', 'participants'));
             if (host && self && state.analytics) actions.append(button('Phổ điểm & Tỉ lệ đúng từng câu', 'analytics'));
         } else {
-            if (selfPaced && state.questions.length > 1 && !stageProgress) {
-                const progress = element('div', 'self-progress');
-                progress.dataset.selfProgress = '';
-                const label = element('span', 'self-progress-label', '');
-                label.dataset.selfProgressLabel = '';
-                const track = element('div', 'self-progress-track');
-                const bar = element('div', 'self-progress-bar');
-                bar.dataset.selfProgressBar = '';
-                track.append(bar);
-                progress.append(label, track);
-                board.append(progress);
+            if (selfPaced && state.questions.length > 1) {
+                if (!stageProgress) {
+                    const progress = element('div', 'self-progress');
+                    progress.dataset.selfProgress = '';
+                    const label = element('span', 'self-progress-label', '');
+                    label.dataset.selfProgressLabel = '';
+                    const track = element('div', 'self-progress-track');
+                    const bar = element('div', 'self-progress-bar');
+                    bar.dataset.selfProgressBar = '';
+                    track.append(bar);
+                    progress.append(label, track);
+                    board.append(progress);
+                }
+                const nav = element('nav', 'question-jump-bar');
+                nav.setAttribute('aria-label', 'Danh sách câu hỏi');
+                nav.dataset.questionNav = '';
+                state.questions.forEach((q, idx) => {
+                    const pill = element('button', 'question-jump-pill', String(idx + 1));
+                    pill.type = 'button';
+                    pill.dataset.action = 'jump-question';
+                    pill.dataset.jumpIndex = String(idx);
+                    pill.setAttribute('aria-label', 'Câu ' + (idx + 1));
+                    nav.append(pill);
+                });
+                board.append(nav);
             }
             const questions = selfPaced ? state.questions.slice(questionIndex, questionIndex + 1) : state.questions;
             for (const question of questions) board.append(questionPanel(question));
             syncSelfProgress();
+            const activePill = board.querySelector('.question-jump-pill.is-current');
+            if (activePill) {
+                activePill.scrollIntoView({block: 'nearest', inline: 'center'});
+            }
         }
 
         if (host) {
@@ -936,6 +980,30 @@ function startArena(root) {
             openFeedbackModal();
             return;
         }
+        if (action === 'jump-question') {
+            if (busy || target.disabled) return;
+            const nextIdx = Number(target.dataset.jumpIndex);
+            if (Number.isNaN(nextIdx) || nextIdx === questionIndex || nextIdx < 0 || nextIdx >= (state?.questions?.length || 0)) {
+                return;
+            }
+            if (pending.size) {
+                await flush();
+                if (pending.size) return;
+            }
+            questionIndex = nextIdx;
+            render();
+            clock();
+            syncSelfButtons();
+            const heading = board.querySelector('h2');
+            if (heading) {
+                heading.tabIndex = -1;
+                heading.focus({preventScroll: true});
+            }
+            if (window.scrollY > 60) {
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }
+            return;
+        }
         if (action === 'previous-question' || action === 'next-question') {
             if (busy) return;
             if (action === 'next-question' && currentSelfChoices().length === 0) {
@@ -952,8 +1020,13 @@ function startArena(root) {
             clock();
             syncSelfButtons();
             const heading = board.querySelector('h2');
-            heading.tabIndex = -1;
-            heading.focus();
+            if (heading) {
+                heading.tabIndex = -1;
+                heading.focus({preventScroll: true});
+            }
+            if (window.scrollY > 60) {
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }
             return;
         }
         if (action === 'clear') {
@@ -1388,6 +1461,27 @@ document.querySelectorAll('[data-group-toggle]').forEach((header) => {
             toggle();
         }
     });
+});
+
+document.querySelectorAll('.pin-input:not([readonly])').forEach((pinInput) => {
+    pinInput.addEventListener('paste', (event) => {
+        const pasted = (event.clipboardData || window.clipboardData)?.getData('text') || '';
+        const digits = pasted.replace(/\D+/g, '').slice(0, 8);
+        if (digits) {
+            event.preventDefault();
+            pinInput.value = digits;
+        }
+    });
+    pinInput.addEventListener('input', () => {
+        const cleaned = pinInput.value.replace(/\D+/g, '').slice(0, 8);
+        if (pinInput.value !== cleaned) {
+            pinInput.value = cleaned;
+        }
+    });
+});
+
+document.querySelectorAll('.module-nav a[aria-current="page"]').forEach((activeNav) => {
+    activeNav.scrollIntoView({block: 'nearest', inline: 'center'});
 });
 
 if (document.body.dataset.flashNotice) {

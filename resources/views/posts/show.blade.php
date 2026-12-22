@@ -56,7 +56,7 @@
     <div class="no-bottom no-top posts-show-page greeco-article-page" id="content">
         <div id="top"></div>
 
-        <!-- Clean Editorial Article Header (Bao Chau-inspired, No Cover Image) -->
+        <!-- Clean Editorial Article Header -->
         <section class="greeco-article-header no-top no-bottom">
             <div class="greeco-article-container">
                 <div class="greeco-bc-header-inner">

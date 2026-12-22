@@ -40,7 +40,7 @@ class QaQuestionForm
                             ->maxLength(191),
                         TextInput::make('industrial_park')
                             ->label('Khu công nghiệp (KCN)')
-                            ->placeholder('VD: KCN VSIP 1, KCN Amata...')
+                            ->placeholder('Nhập tên Khu công nghiệp / Cụm công nghiệp...')
                             ->maxLength(191),
                         TextInput::make('phone')
                             ->label('Số điện thoại / Zalo')

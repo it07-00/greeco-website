@@ -121,7 +121,7 @@
                                         id="qa_industrial_park"
                                         name="industrial_park"
                                         value="{{ old('industrial_park', $prefilledKcn) }}"
-                                        placeholder="{{ __('VD: KCN VSIP 1, KCN Amata, KCN Cát Lái...') }}"
+                                        placeholder="{{ __('Nhập tên Khu công nghiệp / Cụm công nghiệp...') }}"
                                         class="form-control @error('industrial_park') is-invalid @enderror"
                                         maxlength="191"
                                     >

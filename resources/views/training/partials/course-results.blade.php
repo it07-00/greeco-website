@@ -1,68 +1,89 @@
 <div id="course-results" aria-live="polite">
     @if($programs->isNotEmpty())
-        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="courses-catalog-grid">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4" id="courses-catalog-grid">
             @foreach ($programs as $program)
                 @php
-                    $displayTitle = app()->getLocale() === 'en' ? $program['title'] : (string) \Illuminate\Support\Str::of($program['title'])
-                        ->lower()
-                        ->ucfirst()
-                        ->replace(
-                            ['iso', 'hse', 'esg', 'qhse', 'psm', 'pdca'],
-                            ['ISO', 'HSE', 'ESG', 'QHSE', 'PSM', 'PDCA']
-                        );
+                    $displayTitle = format_course_heading($program['title'] ?? '');
                     $rawCardDesc = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) ($program['description'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-                    $isCardAllCaps = $rawCardDesc !== ''
-                        && mb_strtoupper($rawCardDesc, 'UTF-8') === $rawCardDesc
-                        && mb_strtolower($rawCardDesc, 'UTF-8') !== $rawCardDesc;
-                    if ($isCardAllCaps && app()->getLocale() !== 'en') {
-                        $rawCardDesc = (string) \Illuminate\Support\Str::of($rawCardDesc)
-                            ->lower()
-                            ->ucfirst()
-                            ->replace(
-                                ['iso', 'hse', 'esg', 'qhse', 'psm', 'pdca', 'ghg'],
-                                ['ISO', 'HSE', 'ESG', 'QHSE', 'PSM', 'PDCA', 'GHG']
-                            );
-                    }
-                    if (preg_match_all('/(?:^|\s)\d+\s*[-–—\.\)]\s+([^\n\r]+?)(?=(?:\s+\d+\s*[-–—\.\)]\s+)|$)/u', $rawCardDesc, $cardMatches) && count($cardMatches[1]) >= 2) {
+                    $rawCardDesc = format_course_heading($rawCardDesc);
+
+                    if (preg_match_all('/(?:^|\s)(?:Giai đoạn|Ngày|Phần|Module)?\s*\d+\s*[-–—\.\)]\s+([^\n\r]+?)(?=(?:\s+(?:Giai đoạn|Ngày|Phần|Module)?\s*\d+\s*[-–—\.\)]\s+)|$)/iu', $rawCardDesc, $cardMatches) && count($cardMatches[1]) >= 2) {
                         $displayDescription = collect($cardMatches[1])
-                            ->map(fn ($item) => trim($item, " \t\n\r\0\x0B;.,-"))
+                            ->map(fn ($item) => format_course_heading(trim($item, " \t\n\r\0\x0B;.,-")))
                             ->filter()
-                            ->implode(' • ');
+                            ->implode(' · ');
                     } else {
                         $displayDescription = $rawCardDesc;
                     }
+
+                    $authorLabel = !empty($program['instructor_name'])
+                        ? $program['instructor_name']
+                        : __('Viện GREECO');
+                    $topicLabel = $program['category_name'] ?: ($program['tag'] ?? __('Đào tạo chuyên môn'));
+                    $chaptersCount = (int) ($program['chapters_count'] ?? 0);
+                    $lessonsCount = (int) ($program['lessons_count'] ?? 0);
                 @endphp
                 <div class="col course-catalog-item">
                     <article class="course-catalog-card h-100 d-flex flex-column">
                         <div class="course-card-img-wrapper">
                             <a href="{{ website_route('slug.show', $program['slug']) }}">
-                                <img src="{{ $program['image'] }}" width="1024" height="1024" alt="{{ $program['title'] }}" loading="lazy" decoding="async">
+                                <img src="{{ $program['image'] }}" width="1024" height="576" alt="{{ $program['title'] }}" loading="lazy" decoding="async">
                             </a>
+                            @if(!empty($program['discount']))
+                                <span class="course-card-discount-badge">{{ $program['discount'] }}</span>
+                            @endif
                         </div>
+
                         <div class="course-card-body">
-                            <div class="course-card-topic">{{ $program['tag'] ?? __('Đào tạo chuyên môn') }}</div>
                             <h3 class="course-card-title">
-                                <a href="{{ website_route('slug.show', $program['slug']) }}"
-                                    class="text-reset text-decoration-none">
+                                <a href="{{ website_route('slug.show', $program['slug']) }}">
                                     {{ $displayTitle }}
                                 </a>
                             </h3>
-                            <p class="text-dark small mb-3 flex-grow-1 course-description">
-                                {{ $displayDescription }}
-                            </p>
+
+                            <div class="course-card-author">
+                                <span>{{ $authorLabel }}</span>
+                                @if($topicLabel)
+                                    <span class="course-author-dot" aria-hidden="true">·</span>
+                                    <span class="course-card-topic-inline">{{ \Illuminate\Support\Str::limit($topicLabel, 38) }}</span>
+                                @endif
+                            </div>
+
+                            <div class="course-card-meta-row">
+                                @if($chaptersCount > 0)
+                                    <span class="course-meta-chip">
+                                        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                                        {{ $chaptersCount }} {{ __('học phần') }}{{ $lessonsCount > 0 ? ' · ' . $lessonsCount . ' ' . __('chuyên đề') : '' }}
+                                    </span>
+                                @else
+                                    <span class="course-meta-chip">
+                                        <i class="fa-solid fa-certificate" aria-hidden="true"></i>
+                                        {{ __('Chứng nhận Viện GREECO') }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            @if($displayDescription !== '')
+                                <p class="course-description flex-grow-1">
+                                    <span class="course-outcome-prefix">{{ __('Nội dung:') }}</span>
+                                    {{ $displayDescription }}
+                                </p>
+                            @else
+                                <div class="flex-grow-1"></div>
+                            @endif
+
                             <div class="course-card-footer">
-                                <div>
-                                    <span class="course-card-price-label">{{ __('Học phí') }}</span>
+                                <div class="course-price-group">
                                     <strong class="course-card-price">{{ $program['price'] }}</strong>
                                     @if(!empty($program['original_price']))
-                                        <small class="text-secondary text-decoration-line-through">{{ $program['original_price'] }}</small>
+                                        <del class="course-card-original-price">{{ $program['original_price'] }}</del>
                                     @endif
                                 </div>
                                 <a href="{{ website_route('slug.show', $program['slug']) }}"
                                     class="btn btn-sm btn-register-now"
                                     aria-label="{{ __('Xem chi tiết') }} {{ $program['title'] }}">
-                                    <span class="visually-hidden">{{ __('Xem chi tiết') }}</span>
-                                    <i class="fa-solid fa-arrow-right"></i>
+                                    <span>{{ __('Xem chi tiết') }}</span>
+                                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>

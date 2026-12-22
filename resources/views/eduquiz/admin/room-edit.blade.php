@@ -44,7 +44,7 @@
         <p class="muted small">Tên và logo doanh nghiệp hiển thị ở trang tham gia, màn hình phòng thi và báo cáo kết quả.</p>
         <div class="field-grid">
             <label>Tên công ty / doanh nghiệp
-                <input type="text" name="company_name" value="{{ old('company_name', $room->company_name) }}" placeholder="VD: Công ty TNHH ABC" maxlength="150">
+                <input type="text" name="company_name" value="{{ old('company_name', $room->company_name) }}" placeholder="Nhập tên đơn vị tham gia đào tạo..." maxlength="150">
             </label>
             <label>Logo công ty (PNG, JPG, WEBP · tối đa 2MB)
                 <input type="file" name="company_logo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">

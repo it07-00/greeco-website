@@ -403,7 +403,7 @@
 }
 
 /* ==========================================================================
-   3. NEWS DETAIL — CLEAN BAO CHAU-INSPIRED HEADER + STICKY TOC + WIDE PROSE
+   3. NEWS DETAIL — GREECO EDITORIAL HEADER + STICKY TOC + WIDE PROSE
    ========================================================================== */
 .greeco-article-page {
     position: relative;
@@ -526,7 +526,7 @@
     justify-content: center;
 }
 
-/* Left Sticky Card TOC (Bao Chau-inspired Nested Tree + Timeline Dots) */
+/* Left Sticky Card TOC (Nested Tree + Timeline Dots) */
 .greeco-article-toc-aside {
     position: sticky;
     top: 104px;

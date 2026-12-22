@@ -39,7 +39,7 @@ class ListQaQuestions extends ListRecords
                 ->form([
                     TextInput::make('kcn_name')
                         ->label('Tên Khu công nghiệp (tùy chọn)')
-                        ->placeholder('VD: KCN VSIP 1, KCN Amata, KCN Cát Lái...'),
+                        ->placeholder('Nhập tên Khu công nghiệp / Cụm công nghiệp...'),
                 ])
                 ->modalSubmitActionLabel('Tạo link')
                 ->action(function (array $data): void {

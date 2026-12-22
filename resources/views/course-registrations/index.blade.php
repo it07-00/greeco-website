@@ -132,7 +132,7 @@
                                 <div class="picker-course-preview d-none" id="picker-course-preview" aria-live="polite">
                                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
                                         <span class="summary-meta-pill" id="preview-course-category"></span>
-                                        <strong class="text-success small" id="preview-course-price"></strong>
+                                        <strong class="gc-price-accent small" id="preview-course-price"></strong>
                                     </div>
                                     <div class="fw-bold text-dark mb-1" id="preview-course-title"></div>
                                     <p class="small text-secondary mb-2" id="preview-course-desc"></p>

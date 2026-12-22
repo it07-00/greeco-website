@@ -53,7 +53,7 @@
                 </datalist>
             </label>
             <label>Tên công ty / doanh nghiệp đối tác (tùy chọn)
-                <input type="text" name="company_name" value="{{ old('company_name') }}" placeholder="VD: Công ty Cổ phần Tập đoàn DAT" maxlength="150">
+                <input type="text" name="company_name" value="{{ old('company_name') }}" placeholder="Nhập tên đơn vị tham gia đào tạo..." maxlength="150">
             </label>
         </div>
         <div class="field-grid">

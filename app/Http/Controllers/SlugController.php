@@ -35,10 +35,18 @@ class SlugController extends Controller
         }
 
         // 2. Courses (đào tạo & bồi dưỡng)
-        if ($course = Course::where('slug', $slug)->where('is_active', true)->first()) {
+        if ($course = Course::with('category')->where('slug', $slug)->where('is_active', true)->first()) {
             $chapters = $course->curriculum ?? [];
+            $relatedCourses = Course::query()
+                ->with('category')
+                ->where('is_active', true)
+                ->whereKeyNot($course->id)
+                ->when($course->course_category_id, fn ($q) => $q->where('course_category_id', $course->course_category_id))
+                ->orderBy('sort_order')
+                ->limit(4)
+                ->get();
 
-            return view('training.show', compact('course', 'chapters'));
+            return view('training.show', compact('course', 'chapters', 'relatedCourses'));
         }
 
         // 3. Projects (dự án)

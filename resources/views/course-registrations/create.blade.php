@@ -458,16 +458,16 @@
                         <div class="summary-pricing-box mt-3" data-unit-price="{{ $numericPrice ?? '' }}">
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="text-secondary small">{{ __('Học phí') }}</span>
-                                <strong class="text-success">{{ $course->price ?: __('Liên hệ') }}</strong>
+                                <strong class="gc-price-accent">{{ $course->price ?: __('Liên hệ') }}</strong>
                             </div>
                             <div class="d-flex justify-content-between align-items-center mt-1">
                                 <span class="text-secondary small" id="summary-count-label">{{ $initialType === 'individual' ? __('Số lượng đăng ký') : __('Số lượng dự kiến') }}</span>
-                                <strong class="small" id="summary-attendee-badge">{{ $initialCount }} {{ __('người') }}</strong>
+                                <strong class="small text-dark" id="summary-attendee-badge">{{ $initialCount }} {{ __('người') }}</strong>
                             </div>
                             @if ($numericPrice !== null)
                                 <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2" id="summary-estimated-row">
                                     <span class="small fw-semibold">{{ __('Tạm tính') }}</span>
-                                    <strong class="text-success" id="summary-estimated-total">{{ number_format($numericPrice * $initialCount, 0, ',', '.') }}đ</strong>
+                                    <strong class="gc-price-accent fs-6" id="summary-estimated-total">{{ number_format($numericPrice * $initialCount, 0, ',', '.') }}đ</strong>
                                 </div>
                             @endif
                         </div>

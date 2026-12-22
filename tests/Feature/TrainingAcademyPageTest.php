@@ -20,6 +20,7 @@ class TrainingAcademyPageTest extends TestCase
         $this->get(route('services.dao-tao'))
             ->assertOk()
             ->assertSee('class="academy-catalog-page"', false)
+            ->assertSee('Tất cả khóa học')
             ->assertSee('Nâng cao năng lực Phát triển bền vững')
             ->assertSee('id="course-search-suggestions"', false)
             ->assertSee('id="chuong-trinh-dao-tao"', false)
@@ -29,8 +30,21 @@ class TrainingAcademyPageTest extends TestCase
             ->assertSee('Xem chi tiết')
             ->assertDontSee('Tiến độ học tập')
             ->assertSee('<header class="transparent scroll-light">', false)
-            ->assertSee('<footer class="footer-light">', false)
+            ->assertSee('<footer class="greeco-footer">', false)
             ->assertSee('assets/css/custom.css', false);
+    }
+
+    public function test_course_detail_page_renders_curriculum_anchor_and_sticky_enrollment_card(): void
+    {
+        $this->seed(CourseSeeder::class);
+        $course = Course::query()->where('is_active', true)->firstOrFail();
+
+        $this->get(route('slug.show', ['slug' => $course->slug]))
+            ->assertOk()
+            ->assertSee('id="noi-dung"', false)
+            ->assertSee('Nội dung khóa học')
+            ->assertSee('gc-sticky-enroll-card', false)
+            ->assertSee(route('course-registration.create', $course), false);
     }
 
     public function test_training_inquiry_returns_to_the_inline_form(): void
